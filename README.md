@@ -34,6 +34,8 @@ Run once with the regular build above to cache dependencies. Replay uses Maven o
 
 Each text report has a fixture containing its source SHA-256, exact model request and returned response. The validator runs again on replay. A removed field disappears. A new field or newly invalid value becomes unknown with a reason. To experiment without replacing committed output, add `--out=.local/trial` to the Java command.
 
+A case containing bare field values triggers one targeted request for properly cited fields. Its recording lives under `fixtures/repairs/<id>/`. Replay uses the same case selector, and preserves any already structured fields from the first response.
+
 ## Extract a new report
 
 The committed model is **Qwen2.5-7B-Instruct**, Q4_K_M quantization, served locally by **llama.cpp** using its chat completions endpoint. The model files are separate from the repository. For local inference, install llama.cpp, obtain the model and run:

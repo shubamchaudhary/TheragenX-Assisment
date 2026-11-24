@@ -9,12 +9,16 @@ import java.nio.file.Path;
  * catalog.
  */
 final class Recording implements LanguageModel {
-  public Prediction predict(Path fixture, String digest, JsonNode catalog, String text)
+  public Prediction predict(
+      Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws IOException {
     JsonNode record = Json.read(fixture);
     if (!record.required("source_sha256").asText().equals(digest))
       throw new IOException("Source differs from the recording for " + fixture.getFileName());
     var input = Json.parse(record.at("/request/messages/1/content").asText());
+    if (selector != null
+        && !record.at("/request/messages/2/content").asText().equals(Prompt.focusMessage(selector)))
+      throw new IOException("Case selector differs from its repair recording: " + fixture);
     var numbered = input.required("report");
     var evidence = Evidence.index(text);
     var passages = evidence.passages();

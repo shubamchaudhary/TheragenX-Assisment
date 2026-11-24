@@ -16,8 +16,12 @@ const env = {
   ...process.env,
   ...(configured ? { JAVA_HOME: configured } : {}),
 };
-function run(command, args, options = {}) {
-  const r = spawnSync(command, args, { env, stdio: "inherit", ...options });
+function run(command, args) {
+  if (win && command.endsWith(".cmd")) {
+    args = ["/d", "/c", command, ...args];
+    command = process.env.ComSpec || "cmd.exe";
+  }
+  const r = spawnSync(command, args, { env, stdio: "inherit" });
   if (r.error) console.error(r.error.message);
   if (r.status !== 0) process.exit(r.status ?? 1);
 }
@@ -28,11 +32,9 @@ if (Number(/version "(\d+)/.exec(javaVersion)?.[1] ?? 0) < 21) {
   process.exit(1);
 }
 if (!existsSync("node_modules/vite"))
-  run(win ? "npm.cmd" : "npm", ["ci"], { shell: win });
-run(win ? "npm.cmd" : "npm", ["run", "build"], { shell: win });
-run(win ? "mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"], {
-  shell: win,
-});
+  run(win ? "npm.cmd" : "npm", ["ci"]);
+run(win ? "npm.cmd" : "npm", ["run", "build"]);
+run(win ? "mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"]);
 console.log("Opening the review service at http://127.0.0.1:8080");
 const service = spawn(java, ["-jar", "target/case-intake.jar"], {
   stdio: "inherit",

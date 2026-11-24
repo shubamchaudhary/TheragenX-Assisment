@@ -1,5 +1,22 @@
 # Live-session rehearsal
 
+```mermaid
+flowchart LR
+    Text[Report text] --> Prompt[Numbered passages and catalog]
+    Catalog[Field catalog] --> Prompt
+    Prompt --> Model[Live model]
+    Model --> Fixture[Recorded exchange]
+    Fixture --> Check[Validate fields and locate evidence]
+    Catalog --> Check
+    Check --> Output[Extraction JSON]
+    Output --> API[Spring REST API]
+    API --> Desk[React review desk]
+    Desk -->|PATCH| API
+    API --> Review[Local reviewer decisions]
+```
+
+For a screen share, start the model server before the walkthrough. The local CPU takes several minutes per report. You can demonstrate evidence navigation or a catalog replay while an unseen report is processing.
+
 ## Explain one field in two minutes
 
 1. Open a report, select a field and read its highlighted evidence. Open **Edit** to see the control selected by the field's catalog type. The model's original value stays visible after an edit.

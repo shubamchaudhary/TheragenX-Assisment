@@ -11,8 +11,8 @@ def main():
     args = parser.parse_args()
     inputs = outputs = attempts = 0
     seconds = []
-    docs = sorted(args.fixtures.glob("*.json"))
-    print(f"{'Report':8} {'Attempts':>8} {'Input':>8} {'Output':>8} {'Model s':>9}")
+    docs = sorted(args.fixtures.rglob("*.json"))
+    print(f"{'Recording':24} {'Attempts':>8} {'Input':>8} {'Output':>8} {'Model s':>9}")
     for doc in docs:
         record = json.loads(doc.read_text(encoding="utf-8"))
         calls = record["attempts"]
@@ -27,7 +27,8 @@ def main():
             duration = (timing["prompt_ms"] + timing["predicted_ms"]) / 1000
             seconds.append(duration)
         elapsed = f"{duration:.1f}" if duration is not None else "n/a"
-        print(f"{doc.stem:8} {len(calls):8} {input_tokens:8} {output_tokens:8} {elapsed:>9}")
+        label = doc.relative_to(args.fixtures).with_suffix("").as_posix()
+        print(f"{label:24} {len(calls):8} {input_tokens:8} {output_tokens:8} {elapsed:>9}")
         inputs += input_tokens
         outputs += output_tokens
         attempts += len(calls)

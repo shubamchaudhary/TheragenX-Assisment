@@ -55,6 +55,8 @@ public class Intake {
       var text = input.text();
       var fixture = Path.of(option(options, "fixtures", "fixtures")).resolve(id + ".json");
       var prediction = provider.predict(fixture, input.digest(), catalog, text);
+      CaseRepair.apply(
+          provider, prediction.reply(), fixture.getParent(), id, input.digest(), catalog, text);
       Json.write(dest, Extraction.build(id, text, catalog, prediction.model(), prediction.reply()));
     }
     var directory = Path.of(option(options, "out", "out"));

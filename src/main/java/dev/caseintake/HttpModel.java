@@ -29,9 +29,11 @@ final class HttpModel implements LanguageModel {
     spacing = Math.max(0, spacingMs);
   }
 
-  public Prediction predict(Path fixture, String digest, JsonNode catalog, String text)
+  public Prediction predict(
+      Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws Exception {
     var request = Prompt.request(model, catalog, text);
+    if (selector != null) Prompt.focus(request, selector);
     var record = Json.object().put("source_sha256", digest).put("provider", provider);
     record.set("request", request);
     var attempts = record.putArray("attempts");
@@ -43,7 +45,7 @@ final class HttpModel implements LanguageModel {
         throw new IOException("Different existing recording. Choose a fresh --fixtures directory.");
       var previous = saved.required("attempts");
       if (previous.path(previous.size() - 1).path("status").asInt() == 200)
-        return new Recording().predict(fixture, digest, catalog, text);
+        return new Recording().predict(fixture, digest, catalog, text, selector);
       previous.forEach(attempts::add);
     }
     var builder =
@@ -76,7 +78,7 @@ final class HttpModel implements LanguageModel {
       }
       Json.write(fixture, record);
       if (result.statusCode() == 200)
-        return new Recording().predict(fixture, digest, catalog, text);
+        return new Recording().predict(fixture, digest, catalog, text, selector);
       if (attempt == 2 || (result.statusCode() != 429 && result.statusCode() < 500))
         throw new IOException(
             "Model returned HTTP " + result.statusCode() + "; inspect the recording.");

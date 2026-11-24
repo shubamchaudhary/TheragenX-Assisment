@@ -13,6 +13,7 @@ Read **README.md** for commands, **NOTES.md** for measured results and **docs/LI
 | Add or change an extraction field | `catalog/field_catalog.json` | Replay with a scratch catalog, then run the catalog drill in the UI. |
 | Change the prompt or provider | `Prompt.java`, `LanguageModel.java`, `HttpModel.java` | ProviderTest exercises recording, quota and redaction on loopback. Use fresh fixtures for a new prompt. |
 | Change evidence handling | `Evidence.java`, `Extraction.java`, `ui/Source.tsx` | ExtractionTest, ReplayTest, Source.test.tsx and tools/verify.py. |
+| Change one-case recovery or confidence | `CaseRepair.java`, `Confidence.java`, `Canonicalization.java` | CaseRepairTest, ConfidenceTest and CanonicalizationTest. Keep both original and recovery recordings. |
 | Change validation | `Rules.java` | CatalogTest and an API edit. Extractor and reviewer edits share these checks. |
 | Change review handling | `ReviewApi.java`, `ui/App.tsx`, `ui/Fields.tsx`, `ui/FieldEditor.tsx` | ReviewApiTest, UI tests and a browser round trip. |
 | Understand the command line | `Intake.java`, `Sources.java`, `replay.sh` | Run against a temporary document folder. |
