@@ -4,7 +4,7 @@ import java.nio.file.Path;
 
 record Pipeline(Path documents, Path catalogFile, Path fixtures, Path output) {
   void run(String mode, LanguageModel provider, String only) throws Exception {
-    var catalog = Json.read(catalogFile);
+    var catalog = CatalogCheck.verified(Json.read(catalogFile));
     var sources = Sources.discover(documents);
     if (sources.isEmpty())
       throw new IllegalArgumentException("No TXT or PDF reports in the documents directory.");

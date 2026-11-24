@@ -35,7 +35,9 @@ class ReplayTest {
     var cat =
         Json.parse(
             """
-            {"catalog_version":"v1","confidence_levels":["high","medium","low"],"fields":[{"id":"sample","type":"integer"}]}
+            {"catalog_version":"v1","confidence_levels":["high","medium","low"],
+             "sections":[{"id":"s","label":"Sample"}],
+             "fields":[{"id":"sample","label":"Sample","section":"s","type":"integer"}]}
             """);
     Json.write(catalog, cat);
     String[] args = {
@@ -56,6 +58,8 @@ class ReplayTest {
     ((com.fasterxml.jackson.databind.node.ArrayNode) cat.get("fields"))
         .addObject()
         .put("id", "additional")
+        .put("label", "Additional")
+        .put("section", "s")
         .put("type", "date");
     Json.write(catalog, cat);
     Intake.main(args);

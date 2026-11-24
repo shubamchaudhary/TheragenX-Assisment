@@ -21,7 +21,12 @@ class ReviewApiTest {
     var docs = Files.createDirectory(temp.resolve("reports"));
     out = Files.createDirectory(temp.resolve("out"));
     var cat = temp.resolve("catalog.json");
-    Files.writeString(cat, "{\"fields\":[{\"id\":\"size\",\"type\":\"integer\"}]}");
+    Files.writeString(
+        cat,
+        """
+        {"catalog_version":"t","sections":[{"id":"m","label":"Measurements"}],
+         "fields":[{"id":"size","label":"Size","section":"m","type":"integer"}]}
+        """);
     Files.writeString(docs.resolve("X.txt"), "Subject: Example report\n\nExample text.");
     Files.writeString(
         out.resolve("X.json"),
@@ -54,6 +59,19 @@ class ReviewApiTest {
         .andExpect(jsonPath("$.reviews['0/size'].value").value(3))
         .andExpect(jsonPath("$.extraction.cases[0].fields.size.status").value("unknown"));
     api.perform(get("/api/documents")).andExpect(jsonPath("$[0].reviewed").value(1));
+  }
+
+  @Test
+  void invalidCatalogFailsLoudlyWithTheFieldName() throws Exception {
+    Files.writeString(
+        temp.resolve("catalog.json"),
+        """
+        {"catalog_version":"t","sections":[{"id":"m","label":"Measurements"}],
+         "fields":[{"id":"size","label":"Size","section":"other","type":"integer"}]}
+        """);
+    api.perform(get("/api/catalog"))
+        .andExpect(status().isInternalServerError())
+        .andExpect(status().reason(org.hamcrest.Matchers.containsString("Field 'size'")));
   }
 
   @Test

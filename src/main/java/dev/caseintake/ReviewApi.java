@@ -31,7 +31,11 @@ public class ReviewApi {
 
   @GetMapping("/catalog")
   JsonNode catalog() throws IOException {
-    return Json.read(definitions);
+    try {
+      return CatalogCheck.verified(Json.read(definitions));
+    } catch (IllegalArgumentException invalid) {
+      throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, invalid.getMessage());
+    }
   }
 
   @GetMapping("/duplicates")
