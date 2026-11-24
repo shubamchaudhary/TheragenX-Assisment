@@ -21,6 +21,8 @@ final class Extraction {
               if (f.isTextual()) flags.add(f.asText());
             });
     var evidence = Evidence.index(text);
+    if (!evidence.excluded().isEmpty() && !Rules.contains(flags, "embedded_instruction_ignored"))
+      flags.add("embedded_instruction_ignored");
     var cases = out.putArray("cases");
     for (var candidate : reply.path("cases")) {
       if (!candidate.path("fields").isObject())

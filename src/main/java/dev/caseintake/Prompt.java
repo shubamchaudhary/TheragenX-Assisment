@@ -43,9 +43,9 @@ final class Prompt {
     var input = Json.object();
     input.set("catalog", catalog.required("fields"));
     var report = input.putArray("report");
-    var spans = Evidence.index(text).passages();
-    for (int i = 0; i < spans.size(); i++)
-      report.addObject().put("id", i + 1).put("text", spans.get(i).quote());
+    var evidence = Evidence.index(text);
+    for (int i = 0; i < evidence.passages().size(); i++)
+      report.addObject().put("id", i + 1).put("text", evidence.modelText(i));
     var request = Json.object().put("model", model).put("temperature", 0).put("max_tokens", 3800);
     request.putObject("response_format").put("type", "json_object");
     var messages = request.putArray("messages");

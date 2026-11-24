@@ -55,4 +55,20 @@ class ExtractionTest {
             """);
     assertThat(result.at("/amount/status").asText()).isEqualTo("unknown");
   }
+
+  @Test
+  void explicitSourceConflictKeepsAlternativesAndEvidenceWithoutChoosingAValue() {
+    var reply =
+        Json.parse(
+            """
+            {"cases":[{"fields":{"amount":{"status":"conflict","note":"8 versus 9","quotes":[1,2]}}}],"flags":[]}
+            """);
+    var result =
+        Extraction.build("sample", "Measured 8.\nRecorded 9.", catalog, "test/model", reply)
+            .at("/cases/0/fields/amount");
+    assertThat(result.path("status").asText()).isEqualTo("conflict");
+    assertThat(result.get("provenance")).hasSize(2);
+    assertThat(result.has("value")).isFalse();
+    assertThat(result.has("confidence")).isFalse();
+  }
 }

@@ -27,7 +27,7 @@ final class Recording implements LanguageModel {
     for (int i = 0; i < passages.size(); i++) {
       var saved = numbered.get(i);
       if (saved.path("id").asInt() != i + 1
-          || !saved.path("text").asText().equals(passages.get(i).quote()))
+          || !saved.path("text").asText().equals(evidence.modelText(i)))
         throw new IOException(
             "Source passage " + (i + 1) + " differs from the recording: " + fixture);
     }

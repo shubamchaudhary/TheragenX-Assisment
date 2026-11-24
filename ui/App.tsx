@@ -311,6 +311,9 @@ export function App() {
                   <b>{id}</b>
                   <span> / </span>
                   {data.format === "PDF" ? "Scanned document" : "Original report"}
+                  {data.extraction.flags.includes("embedded_instruction_ignored") && (
+                    <span className="excluded-note" title="A paragraph addressed to automated systems was excluded from the model input. The original report is displayed below.">Instruction excluded</span>
+                  )}
                 </div>
                 <div className="paper-scroll">
                   {data.text ? (

@@ -244,6 +244,7 @@ h2 {
 .source-meta > span {
   color: #b0bbb0;
 }
+.source-meta > .excluded-note {margin-left:auto;color:#805f26;font-size:11px}
 .paper-scroll,
 .fields-scroll {
   overflow: auto;

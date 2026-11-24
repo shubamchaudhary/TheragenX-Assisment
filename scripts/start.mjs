@@ -34,7 +34,9 @@ if (Number(/version "(\d+)/.exec(javaVersion)?.[1] ?? 0) < 21) {
 if (!existsSync("node_modules/vite")) run(win ? "npm.cmd" : "npm", ["ci"]);
 run(win ? "npm.cmd" : "npm", ["run", "build"]);
 run(win ? "mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"]);
-console.log("Opening the review service at http://127.0.0.1:8080");
+console.log(
+  `Starting the review desk at http://127.0.0.1:${env.SERVER_PORT || "8080"}`,
+);
 const service = spawn(java, ["-jar", "target/case-intake.jar"], {
   stdio: "inherit",
   env,
