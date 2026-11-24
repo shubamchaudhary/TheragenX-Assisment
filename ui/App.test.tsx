@@ -100,3 +100,19 @@ it("saves a decision through the review API and updates progress", async () => {
     previous: null,
   });
 });
+it("explains when the extraction predates the active catalog", async () => {
+  mockApi([doc], {
+    ...data,
+    extraction: {
+      catalog_version: "older",
+      flags: [],
+      cases: [{ case_index: 0, label: "Example", fields: {} }],
+    },
+  });
+  render(<App />);
+  const note = await screen.findByText(/Extraction predates the active catalog/);
+  expect(note.parentElement?.textContent).toContain("catalog older");
+  expect(note.parentElement?.textContent).toContain(
+    "Not evaluated: Catalog label",
+  );
+});

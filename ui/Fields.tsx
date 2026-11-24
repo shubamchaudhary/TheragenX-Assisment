@@ -1,6 +1,13 @@
 import { useState } from "react";
-import { Check, ChevronRight, Link2, Pencil, X } from "lucide-react";
-import { displayValue, needsAttention } from "./types";
+import {
+  Check,
+  ChevronRight,
+  Link2,
+  MessageSquareText,
+  Pencil,
+  X,
+} from "lucide-react";
+import { displayValue, fieldFor, needsAttention } from "./types";
 import type {
   Catalog,
   Field,
@@ -24,6 +31,8 @@ interface Props {
   reviews: Record<string, Review>;
   save: (action: Review["action"], value?: Value) => Promise<boolean>;
   busy: boolean;
+  /** Opens the assistant about the selected field. */
+  ask?: () => void;
 }
 export function Fields({
   catalog,
@@ -34,14 +43,16 @@ export function Fields({
   reviews,
   save,
   busy,
+  ask,
 }: Props) {
   const [editing, setEditing] = useState("");
   const renderRow = (s: FieldSpec) => {
-    const f = patient.fields[s.id];
+    const f = fieldFor(patient, s);
     const review = reviews[patient.case_index + "/" + s.id];
     const active = selected === s.id;
-    const label =
-      f.status === "extracted"
+    const label = f.notEvaluated
+      ? "Not evaluated"
+      : f.status === "extracted"
         ? displayValue(s, f.value)
         : f.status === "conflict"
           ? "Conflicting values"
@@ -72,10 +83,10 @@ export function Fields({
           </span>
           <span
             className={"signal " + (f.confidence ?? f.status)}
-            title={statusLabel(f)}
+            title={f.notEvaluated ? "Not in this extraction" : statusLabel(f)}
           >
             <i />
-            {f.confidence ?? f.status}
+            {f.notEvaluated ? "not evaluated" : (f.confidence ?? f.status)}
           </span>
           <ChevronRight size={13} className="row-arrow" />
         </button>
@@ -96,7 +107,7 @@ export function Fields({
             </div>
             {f.note && <p>{f.note}</p>}
             {review?.action === "edited" && <p>Model value · {label}</p>}
-            {editing === s.id ? (
+            {f.notEvaluated ? null : editing === s.id ? (
               <FieldEditor
                 spec={s}
                 initial={review?.action === "edited" ? review.value : f.value}
@@ -124,6 +135,12 @@ export function Fields({
                   <Pencil />
                   Edit
                 </button>
+                {ask && (
+                  <button className="ask-action" onClick={ask}>
+                    <MessageSquareText />
+                    Ask
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -132,9 +149,7 @@ export function Fields({
     );
   };
   const shown = catalog.fields.filter(
-    (s) =>
-      patient.fields[s.id] &&
-      (!attention || needsAttention(patient.fields[s.id])),
+    (s) => !attention || needsAttention(fieldFor(patient, s)),
   );
   return (
     <>

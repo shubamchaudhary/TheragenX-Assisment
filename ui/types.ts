@@ -32,6 +32,8 @@ export interface Field {
   confidence?: "high" | "medium" | "low";
   provenance?: Span[];
   note?: string;
+  /** Set by the desk, never by the API: the active catalog has a field this extraction lacks. */
+  notEvaluated?: true;
 }
 export interface Patient {
   case_index: number;
@@ -55,11 +57,18 @@ export interface Detail {
   title: string;
   text: string;
   revision: string;
-  extraction: { flags: string[]; cases: Patient[] };
+  extraction: { flags: string[]; cases: Patient[]; catalog_version?: string };
   reviews: Record<string, Review>;
 }
 export const needsAttention = (f: Field) =>
   f.status !== "extracted" || f.confidence !== "high";
+/** A catalog field missing from the extraction is shown, never hidden. */
+export const fieldFor = (patient: Patient, spec: FieldSpec): Field =>
+  patient.fields[spec.id] ?? {
+    status: "unknown",
+    notEvaluated: true,
+    note: "This field is in the active catalog but not in this extraction. Replay with the active catalog to evaluate it.",
+  };
 export function displayValue(spec: FieldSpec, value?: Value): string {
   const name = (v: string | number) =>
     spec.options?.find((o) => o.code === v)?.label ?? String(v);

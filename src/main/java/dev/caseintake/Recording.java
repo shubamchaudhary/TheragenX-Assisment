@@ -31,6 +31,17 @@ final class Recording implements LanguageModel {
         throw new IOException(
             "Source passage " + (i + 1) + " differs from the recording: " + fixture);
     }
+    var reply = reply(record, fixture);
+    Canonicalization.apply(reply, input.required("catalog"), evidence);
+    return new Prediction(
+        record.required("provider").asText()
+            + "/"
+            + record.required("request").required("model").asText(),
+        reply);
+  }
+
+  /** The JSON content of the final successful chat completion in a recording. */
+  static JsonNode reply(JsonNode record, Path fixture) throws IOException {
     var attempts = record.required("attempts");
     var last = attempts.path(attempts.size() - 1);
     if (last.path("status").asInt() != 200)
@@ -40,12 +51,6 @@ final class Recording implements LanguageModel {
     var choice = envelope.required("choices").required(0);
     if ("length".equals(choice.path("finish_reason").asText()))
       throw new IOException("Model response exceeded token budget");
-    var reply = Json.parse(choice.required("message").required("content").asText());
-    Canonicalization.apply(reply, input.required("catalog"), evidence);
-    return new Prediction(
-        record.required("provider").asText()
-            + "/"
-            + record.required("request").required("model").asText(),
-        reply);
+    return Json.parse(choice.required("message").required("content").asText());
   }
 }

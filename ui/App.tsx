@@ -10,6 +10,7 @@ import {
   Keyboard,
   Layers3,
   ListFilter,
+  MessageSquareText,
   PanelRight,
   ScanText,
   ShieldCheck,
@@ -18,8 +19,9 @@ import { Source } from "./Source";
 import { WorkspaceDialog, type DialogName } from "./WorkspaceDialog";
 import type { Pair } from "./Comparison";
 import { Fields } from "./Fields";
-import type { Catalog, Detail, Review, Summary, Value } from "./types";
-import { needsAttention } from "./types";
+import { AskPanel } from "./AskPanel";
+import type { Catalog, Detail, Review, Span, Summary, Value } from "./types";
+import { fieldFor, needsAttention } from "./types";
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
@@ -48,6 +50,8 @@ export function App() {
     [retry, setRetry] = useState(0);
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [pairs, setPairs] = useState<Pair[]>([]);
+  const [asking, setAsking] = useState(false),
+    [cited, setCited] = useState<Span>();
   const activePair = pairs.find((p) => p.document_ids.includes(id));
   useEffect(() => {
     const controller = new AbortController();
@@ -105,16 +109,33 @@ export function App() {
   const patient = data?.extraction.cases[patientNo];
   const [passageIndex, setPassageIndex] = useState(0);
   const passageCount = patient?.fields[selected]?.provenance?.length ?? 0;
-  useEffect(() => setPassageIndex(0), [id, patientNo, selected]);
+  useEffect(() => {
+    setPassageIndex(0);
+    setCited(undefined);
+  }, [id, patientNo, selected]);
+  const selectedSpec = catalog?.fields.find((s) => s.id === selected);
   const visible =
-    catalog?.fields.filter(
-      (s) =>
-        patient?.fields[s.id] &&
-        (!attention || needsAttention(patient.fields[s.id])),
-    ) ?? [];
-  const riskCount = Object.values(patient?.fields ?? {}).filter(
-    needsAttention,
-  ).length;
+    (patient &&
+      catalog?.fields.filter(
+        (s) => !attention || needsAttention(fieldFor(patient, s)),
+      )) ||
+    [];
+  const riskCount =
+    (patient &&
+      catalog?.fields.filter((s) => needsAttention(fieldFor(patient, s)))
+        .length) ||
+    0;
+  const notEvaluated = new Set(
+    (data?.extraction.cases ?? []).flatMap((c) =>
+      (catalog?.fields ?? [])
+        .filter((s) => !c.fields[s.id])
+        .map((s) => s.label),
+    ),
+  );
+  const extractedWith = data?.extraction.catalog_version;
+  const catalogDrift =
+    notEvaluated.size > 0 ||
+    (!!extractedWith && !!catalog && extractedWith !== catalog.catalog_version);
   const index = docs.findIndex((d) => d.id === id);
   const total = (data?.extraction.cases ?? []).reduce(
     (n, c) => n + Object.keys(c.fields).length,
@@ -134,6 +155,12 @@ export function App() {
   }
   async function save(action: Review["action"], value?: Value) {
     if (!data || !patient || !selected || busy) return false;
+    if (!patient.fields[selected]) {
+      setSaveError(
+        "This field is not in the extraction yet. Replay with the active catalog, then review it.",
+      );
+      return false;
+    }
     const key = patient.case_index + "/" + selected;
     const sourceId = data.id;
     setBusy(true);
@@ -208,9 +235,7 @@ export function App() {
     if (!patient) return;
     const choices =
       catalog?.fields.filter(
-        (s) =>
-          patient.fields[s.id] &&
-          (!risk || needsAttention(patient.fields[s.id])),
+        (s) => !risk || needsAttention(fieldFor(patient, s)),
       ) ?? [];
     if (!choices.some((s) => s.id === selected)) select(choices[0]?.id ?? "");
   };
@@ -226,6 +251,16 @@ export function App() {
         <span className="divider" />
         <span className="product">Case intake</span>
         <div className="top-actions">
+          <button
+            aria-pressed={asking}
+            onClick={() => {
+              setAsking((open) => !open);
+              setCited(undefined);
+            }}
+          >
+            <MessageSquareText size={16} />
+            Ask the report
+          </button>
           {activePair && (
             <button onClick={() => setDialog("compare")}>
               Compare reports
@@ -305,7 +340,7 @@ export function App() {
         ) : (
           data &&
           catalog && (
-            <div className="workbench">
+            <div className={"workbench" + (asking ? " asking" : "")}>
               <section className="panel source-panel">
                 <div className="panel-title">
                   <span className="tile">
@@ -339,6 +374,7 @@ export function App() {
                       fields={patient?.fields ?? {}}
                       selected={selected}
                       passageIndex={passageIndex}
+                      cited={cited}
                       onSelect={(k) => pickField(k, true)}
                     />
                   ) : (
@@ -427,6 +463,18 @@ export function App() {
                         Needs attention <b>{riskCount}</b>
                       </button>
                     </div>
+                    {catalogDrift && (
+                      <div role="status" className="catalog-note">
+                        <b>Extraction predates the active catalog.</b>{" "}
+                        {extractedWith &&
+                          extractedWith !== catalog.catalog_version &&
+                          `It was validated with catalog ${extractedWith}; the desk shows ${catalog.catalog_version}. `}
+                        {notEvaluated.size > 0 &&
+                          `Not evaluated: ${[...notEvaluated].join(", ")}. `}
+                        Run replay with the active catalog to re-validate every
+                        field.
+                      </div>
+                    )}
                     {saveError && (
                       <div role="alert" className="save-error">
                         {saveError}{" "}
@@ -446,6 +494,7 @@ export function App() {
                         reviews={data.reviews}
                         save={save}
                         busy={busy}
+                        ask={() => setAsking(true)}
                       />
                     </div>
                     <div className="progress">
@@ -476,6 +525,26 @@ export function App() {
                   </div>
                 )}
               </section>
+              {asking && (
+                <AskPanel
+                  key={data.id}
+                  documentId={data.id}
+                  caseIndex={patient?.case_index}
+                  caseLabel={patient?.label}
+                  spec={patient ? selectedSpec : undefined}
+                  field={
+                    patient && selectedSpec
+                      ? fieldFor(patient, selectedSpec)
+                      : undefined
+                  }
+                  cited={cited}
+                  onCite={setCited}
+                  close={() => {
+                    setAsking(false);
+                    setCited(undefined);
+                  }}
+                />
+              )}
             </div>
           )
         )}

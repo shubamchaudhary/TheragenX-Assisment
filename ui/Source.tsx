@@ -1,11 +1,13 @@
 import { Fragment, useEffect, useMemo, useRef } from "react";
-import type { Field } from "./types";
+import type { Field, Span } from "./types";
 
 interface Props {
   text: string;
   fields: Record<string, Field>;
   selected: string;
   passageIndex?: number;
+  /** A passage cited by the assistant, outlined and scrolled into view. */
+  cited?: Span;
   onSelect: (id: string) => void;
 }
 export function Source({
@@ -13,6 +15,7 @@ export function Source({
   fields,
   selected,
   passageIndex = 0,
+  cited,
   onSelect,
 }: Props) {
   const paper = useRef<HTMLDivElement>(null);
@@ -23,17 +26,27 @@ export function Source({
     const spans = Object.entries(fields).flatMap(([id, f]) =>
       (f.provenance ?? []).map((p) => ({ ...p, id })),
     );
+    const bounds = cited ? [cited.start, cited.end] : [];
     const edges = [
-      ...new Set([0, chars.length, ...spans.flatMap((s) => [s.start, s.end])]),
-    ].sort((a, b) => a - b);
+      ...new Set([
+        0,
+        chars.length,
+        ...bounds,
+        ...spans.flatMap((s) => [s.start, s.end]),
+      ]),
+    ]
+      .filter((n) => n >= 0 && n <= chars.length)
+      .sort((a, b) => a - b);
     return edges.slice(0, -1).map((start, i) => ({
       start,
       text: chars.slice(start, edges[i + 1]).join(""),
       ids: spans
         .filter((s) => s.start <= start && s.end >= edges[i + 1])
         .map((s) => s.id),
+      cited: !!cited && cited.start <= start && cited.end >= edges[i + 1],
     }));
-  }, [text, fields]);
+  }, [text, fields, cited]);
+  const focusStart = cited ? cited.start : focus?.start;
   useEffect(() => {
     const match = paper.current?.querySelector<HTMLElement>(
       '[data-focus="true"]',
@@ -49,18 +62,27 @@ export function Source({
           behavior: "instant",
         });
     }
-  }, [pieces, selected, passageIndex]);
+  }, [pieces, selected, passageIndex, focusStart]);
   return (
     <div className="paper-text" ref={paper}>
       {pieces.map((p) => {
-        if (!p.ids.length) return <Fragment key={p.start}>{p.text}</Fragment>;
+        const focused = focusStart !== undefined && p.start === focusStart;
+        if (!p.ids.length)
+          return p.cited ? (
+            <mark className="cited" data-cited="true" data-focus={focused} key={p.start}>
+              {p.text}
+            </mark>
+          ) : (
+            <Fragment key={p.start}>{p.text}</Fragment>
+          );
         const active = p.ids.includes(selected);
         return (
           <mark
             role="button"
             tabIndex={0}
             data-active={active}
-            data-focus={!!focus && p.start === focus.start}
+            data-cited={p.cited}
+            data-focus={focused}
             key={p.start}
             onClick={() => onSelect(active ? selected : p.ids[0])}
             onKeyDown={(e) => {

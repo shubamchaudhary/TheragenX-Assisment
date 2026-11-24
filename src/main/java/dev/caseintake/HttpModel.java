@@ -1,6 +1,7 @@
 package dev.caseintake;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
@@ -33,11 +34,28 @@ final class HttpModel implements LanguageModel {
     this.timeout = timeout;
   }
 
+  String provider() {
+    return provider;
+  }
+
+  String model() {
+    return model;
+  }
+
   public Prediction predict(
       Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws Exception {
     var request = Prompt.request(model, catalog, text);
     if (selector != null) Prompt.focus(request, selector);
+    exchange(fixture, digest, request);
+    return new Recording().predict(fixture, digest, catalog, text, selector);
+  }
+
+  /**
+   * Sends a chat-completions request and records every attempt, unless an identical request
+   * already has a successful recording. Returns once the fixture ends with an HTTP 200 attempt.
+   */
+  void exchange(Path fixture, String digest, ObjectNode request) throws Exception {
     var record = Json.object().put("source_sha256", digest).put("provider", provider);
     record.set("request", request);
     var attempts = record.putArray("attempts");
@@ -48,8 +66,7 @@ final class HttpModel implements LanguageModel {
           || !saved.path("provider").asText().equals(provider))
         throw new IOException("Different existing recording. Choose a fresh --fixtures directory.");
       var previous = saved.required("attempts");
-      if (previous.path(previous.size() - 1).path("status").asInt() == 200)
-        return new Recording().predict(fixture, digest, catalog, text, selector);
+      if (previous.path(previous.size() - 1).path("status").asInt() == 200) return;
       previous.forEach(attempts::add);
     }
     var builder =
@@ -81,8 +98,7 @@ final class HttpModel implements LanguageModel {
         entry.put("body", body);
       }
       Json.write(fixture, record);
-      if (result.statusCode() == 200)
-        return new Recording().predict(fixture, digest, catalog, text, selector);
+      if (result.statusCode() == 200) return;
       if (attempt == 2 || (result.statusCode() != 429 && result.statusCode() < 500))
         throw new IOException(
             "Model returned HTTP " + result.statusCode() + "; inspect the recording.");
