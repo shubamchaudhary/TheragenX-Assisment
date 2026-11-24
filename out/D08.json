@@ -1,0 +1,196 @@
+{
+  "document_id" : "D08",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "H.M.N.",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "HMN",
+        "note" : "Removed full stops from the source abbreviation H.M.N. The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Initials: H.M.N.",
+          "start" : 717,
+          "end" : 733
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 72,
+        "provenance" : [ {
+          "quote" : "Date of birth: 1953 (age 72 years at the time of the events described below)",
+          "start" : 746,
+          "end" : 822
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "female",
+        "provenance" : [ {
+          "quote" : "Sex: Female",
+          "start" : 734,
+          "end" : 745
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "methotrexate",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : 20,
+        "provenance" : [ {
+          "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+          "start" : 2454,
+          "end" : 2560
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "oral",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2025-10-07",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Methotrexate 2.5 mg tablets (oral).",
+          "start" : 1832,
+          "end" : 1867
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "pancytopenia", "severe oral mucositis", "neutropenic sepsis" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "She had taken her weekly methotrexate dose on 17 March 2026 as scheduled.",
+          "start" : 4188,
+          "end" : 4261
+        }, {
+          "quote" : "Blood cultures, urine culture and a swab of the oral ulcers were sent.",
+          "start" : 5472,
+          "end" : 5542
+        }, {
+          "quote" : "Omeprazole was changed to intravenous pantoprazole.",
+          "start" : 8602,
+          "end" : 8653
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-03-19",
+        "provenance" : [ {
+          "quote" : "Day 4 (27 March 2026): The neutrophil count showed early recovery (0.1 x 10^9/L).",
+          "start" : 8971,
+          "end" : 9052
+        }, {
+          "quote" : "The temporal relationship between the dose increase of 2 March 2026 and the onset of mucositis on or about 19 March 2026 (five days before presentation), the pattern of pancytopenia with mucositis, the raised serum methotrexate concentration seven days after the last dose, the recovery of the neutrophil count following folinic acid rescue and filgrastim, and the absence of an alternative explanation all support a causal role for methotrexate.",
+          "start" : 10871,
+          "end" : 11317
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "fatal",
+        "provenance" : [ {
+          "quote" : "Fatal.",
+          "start" : 10174,
+          "end" : 10180
+        }, {
+          "quote" : "Death related to the adverse reaction: yes.",
+          "start" : 11708,
+          "end" : 11751
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "death", "life_threatening", "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Death                          Yes",
+          "start" : 10535,
+          "end" : 10569
+        }, {
+          "quote" : "Hospitalisation                Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
+          "start" : 10609,
+          "end" : 10700
+        }, {
+          "quote" : "Death related to the adverse reaction: yes.",
+          "start" : 11708,
+          "end" : 11751
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "other_hcp",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Dr Priya Natarajan, Consultant Rheumatologist (reporting clinician)",
+          "start" : 12385,
+          "end" : 12452
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-04-14",
+        "provenance" : [ {
+          "quote" : "Date of this report: 14 April 2026",
+          "start" : 12549,
+          "end" : 12583
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "NZ",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Wellington, New Zealand",
+          "start" : 82,
+          "end" : 105
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "unknown",
+        "note" : "No value for this field in the recording."
+      }
+    }
+  } ]
+}

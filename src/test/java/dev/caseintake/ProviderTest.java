@@ -6,6 +6,7 @@ import com.sun.net.httpserver.HttpServer;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.time.Duration;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -40,7 +41,8 @@ class ProviderTest {
             "local",
             "demo",
             "sample-test-only",
-            0);
+            0,
+            Duration.ofSeconds(10));
     var fixture = temp.resolve("sample.json");
     var catalog = Json.parse("{\"fields\":[]}");
     try {

@@ -15,9 +15,10 @@ final class HttpModel implements LanguageModel {
   private final URI endpoint;
   private final String provider, model, key;
   private final long spacing;
+  private final Duration timeout;
   private long nextRequest;
 
-  HttpModel(URI endpoint, String provider, String model, String key, long spacingMs) {
+  HttpModel(URI endpoint, String provider, String model, String key, long spacingMs, Duration timeout) {
     if (!"https".equals(endpoint.getScheme())
         && !("http".equals(endpoint.getScheme())
             && Set.of("localhost", "127.0.0.1", "[::1]").contains(endpoint.getHost())))
@@ -27,6 +28,9 @@ final class HttpModel implements LanguageModel {
     this.model = model;
     this.key = key;
     spacing = Math.max(0, spacingMs);
+    if (timeout.isNegative() || timeout.isZero())
+      throw new IllegalArgumentException("Model request timeout must be positive");
+    this.timeout = timeout;
   }
 
   public Prediction predict(
@@ -50,7 +54,7 @@ final class HttpModel implements LanguageModel {
     }
     var builder =
         HttpRequest.newBuilder(endpoint)
-            .timeout(Duration.ofMinutes(30))
+            .timeout(timeout)
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(request.toString()));
     if (!key.isBlank()) builder.header("Authorization", "Bearer " + key);

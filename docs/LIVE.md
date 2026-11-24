@@ -24,7 +24,7 @@ For a screen share, start the model server before the walkthrough. The local CPU
 2. In `Prompt.java`, show the system instructions and separately serialized report passages. In `Evidence.java`, show where the original text is split and positions counted in Unicode code points. A model supplies passage IDs. Java assigns the offsets.
 3. In `Extraction.java`, follow the loop over the active catalog. It resolves each citation through the same index, checks types and constraints in `Rules.java`, and fills gaps with an explanation. An in-range citation still needs semantic review.
 4. Open the matching `fixtures/` and `out/` files. The fixture captures provider I/O. The output is a deterministic projection. Show the source fingerprint check in `Recording.java`.
-5. Show the three GET routes in `ReviewApi.java`, then the selected field flowing through `App.tsx`, `Fields.tsx` and `Source.tsx`. The UI slices by code point so characters beyond the BMP have the same offsets in Java and JavaScript.
+5. Show the catalog, document list and document detail GET routes in `ReviewApi.java`, then the selected field flowing through `App.tsx`, `Fields.tsx` and `Source.tsx`. The UI slices by code point so characters beyond the BMP have the same offsets in Java and JavaScript. A fourth GET route supplies duplicate candidates for the comparison view.
 
 ## Drill 1 · An unseen report
 

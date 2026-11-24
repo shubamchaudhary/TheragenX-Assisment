@@ -69,6 +69,8 @@ export function Comparison({
         Loading comparison…
       </p>
     );
+  if (detail.some((d) => d.extraction.cases.length !== 1))
+    return <p className="empty" role="alert">The reports changed after this pair was indexed. Replay the reports to refresh the comparison.</p>;
   const [a, b] = detail.map((d) => d.extraction.cases[0].fields);
   return (
     <div className="comparison">

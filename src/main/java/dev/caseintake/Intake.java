@@ -2,6 +2,7 @@ package dev.caseintake;
 
 import java.net.URI;
 import java.nio.file.*;
+import java.time.Duration;
 import java.util.*;
 import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -24,7 +25,8 @@ public class Intake {
                   env("MODEL_PROVIDER", "llama.cpp"),
                   env("MODEL_NAME", "qwen2.5-7b-instruct"),
                   env("MODEL_API_KEY", ""),
-                  Long.parseLong(env("MODEL_INTERVAL_MS", "1000")));
+                  Long.parseLong(env("MODEL_INTERVAL_MS", "1000")),
+                  Duration.ofMinutes(Long.parseLong(env("MODEL_TIMEOUT_MINUTES", "60"))));
           default -> throw new IllegalArgumentException("Use --mode=live or --mode=replay.");
         };
     new Pipeline(

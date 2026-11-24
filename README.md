@@ -49,6 +49,16 @@ For a hosted provider, set `MODEL_ENDPOINT` to its full HTTPS chat completions U
 
 On the prepared Windows machine, `npm run model` starts the downloaded model on port 8931. On another machine, set `MODEL_FILE` and `LLAMA_SERVER` to use the same launcher. Start it in its own terminal and stop it with Ctrl+C after the live extraction.
 
+To record a hosted run in PowerShell 7, enter the provider settings at the prompts. Use the filename stem of the new report for `YOUR_DOCUMENT_ID`.
+
+```powershell
+$env:MODEL_ENDPOINT = Read-Host 'Full HTTPS chat completions URL'
+$env:MODEL_PROVIDER = Read-Host 'Provider name'
+$env:MODEL_NAME = Read-Host 'Model ID'
+$env:MODEL_API_KEY = Read-Host 'API key' -MaskInput
+java -jar target/case-intake.jar --mode=live --only=YOUR_DOCUMENT_ID --fixtures=.local/hosted-fixtures --out=.local/hosted-out
+```
+
 | CLI option | Default | Purpose |
 | --- | --- | --- |
 | `--docs` | `documents` | Recursively discover reports. TXT takes precedence over a companion PDF. |
@@ -57,7 +67,7 @@ On the prepared Windows machine, `npm run model` starts the downloaded model on 
 | `--fixtures` | `fixtures` | Save live exchanges or read them during replay. |
 | `--out` | `out` | Destination for schema-shaped output. |
 
-An identical successful live request reuses its recording. To collect a new prediction, use a new `--fixtures` directory. Rate limits and server errors are recorded with capped retries. `MODEL_INTERVAL_MS` sets the minimum interval between request starts. A daily quota or prolonged throttle can be resumed on a later run.
+An identical successful live request reuses its recording. To collect a new prediction, use a new `--fixtures` directory. Rate limits and server errors are recorded with capped retries. `MODEL_INTERVAL_MS` sets the minimum interval between request starts. `MODEL_TIMEOUT_MINUTES` bounds a request including time in the inference queue (default 60). A daily quota or prolonged throttle can be resumed on a later run.
 
 ## Test and measure
 

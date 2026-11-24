@@ -47,6 +47,8 @@ The first Java test run failed before the validator existed. The initial React e
 
 ## Measured results
 
+**Long-report spot check.** D08 produced one case, the 20 mg dose, the three diagnosis terms and the fatal outcome. Its reaction list points to three passages about dosing, sampling and treatment. The working diagnosis gives better evidence. The start date points to the product description, the clinician was categorized as another healthcare professional and the list of concomitant medicines was withheld. Reviewers can navigate each passage and correct the proposed values. The local model took about 28 minutes on this report.
+
 The public losses came from two reaction lists, one missed age conflict and two concomitant-medicine gaps. D01 returned a broad swelling term. D02 returned jaundice and omitted the diagnosed liver injury. D05 chose the header age of 54 despite a narrative age of 45. On D03 and D05 the model omitted concomitant medicines, including the explicit absence of any regular medicine in D03. The four withheld answers remain unavailable.
 
 ### Official checker transcript
