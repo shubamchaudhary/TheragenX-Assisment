@@ -71,6 +71,10 @@ java -jar target/case-intake.jar --mode=live --only=YOUR_DOCUMENT_ID --fixtures=
 
 An identical successful live request reuses its recording. To collect a new prediction, use a new `--fixtures` directory. Rate limits and server errors are recorded with capped retries. `MODEL_INTERVAL_MS` sets the minimum interval between request starts. `MODEL_TIMEOUT_MINUTES` bounds a request including time in the inference queue (default 60). A daily quota or prolonged throttle can be resumed on a later run.
 
+`MODEL_MAX_TOKENS` sets the completion budget. It defaults to 3,800, the budget of the local recordings. Groq's free tier counts that budget against an 8K tokens-per-minute limit, so use 1,500 there, with `MODEL_INTERVAL_MS=62000` for a whole-corpus run. [`.env.example`](.env.example) holds the Groq settings without a key. Copy it to the ignored `.env`, add one key and load it into the shell as its comments show.
+
+**Scanned reports.** An image-only PDF such as S03 goes to the configured model, which must accept images (Groq's `qwen/qwen3.8-27b` does). Java pulls the embedded JPEG pages out of the PDF without extra libraries. The model returns a verbatim transcript, recorded under `fixtures/transcripts/` against the PDF's SHA-256, and extraction then runs on that transcript. Offsets address the transcript, and the output carries the `machine_transcribed` flag. The desk labels the text as a machine transcription and links to the original scan. Replay without that recording keeps the `unsupported_format` result.
+
 ## Test and measure
 
 ```sh

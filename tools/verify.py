@@ -3,6 +3,7 @@
 Usage: python tools/verify.py [--out out] [--compare other-output-directory]
 """
 import argparse
+import hashlib
 import json
 from collections import Counter
 from pathlib import Path
@@ -12,7 +13,19 @@ def load(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify(outputs, docs, catalog):
+def transcript(fixtures, pdf):
+    """The recorded transcript of a scanned report, checked against the PDF bytes."""
+    record_path = fixtures / "transcripts" / f"{pdf.stem}.json"
+    if pdf.suffix != ".pdf" or not record_path.exists():
+        return None
+    record = load(record_path)
+    assert record["source_sha256"] == hashlib.sha256(pdf.read_bytes()).hexdigest(), pdf.stem
+    body = record["attempts"][-1]["body"]
+    body = json.loads(body) if isinstance(body, str) else body
+    return json.loads(body["choices"][0]["message"]["content"])["text"]
+
+
+def verify(outputs, docs, catalog, fixtures=Path("fixtures")):
     fields = {spec["id"] for spec in load(catalog)["fields"]}
     paths = {p.stem: p for p in docs.rglob("*.pdf")}
     paths.update({p.stem: p for p in docs.rglob("*.txt")})
@@ -27,6 +40,11 @@ def verify(outputs, docs, catalog):
             text = path.read_bytes().decode("utf-8") if path.suffix == ".txt" else None
         except UnicodeDecodeError:
             text = None
+        if text is None:
+            text = transcript(fixtures, path)
+            if text is not None:
+                assert "machine_transcribed" in result["flags"], name
+                stats["transcribed"] += 1
         if text is None:
             assert result["cases"] == [] and "unsupported_format" in result["flags"], name
             text = ""
@@ -55,9 +73,10 @@ def main():
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--docs", type=Path, default=Path("documents"))
     parser.add_argument("--catalog", type=Path, default=Path("catalog/field_catalog.json"))
+    parser.add_argument("--fixtures", type=Path, default=Path("fixtures"))
     parser.add_argument("--compare", type=Path)
     args = parser.parse_args()
-    stats = verify(args.out, args.docs, args.catalog)
+    stats = verify(args.out, args.docs, args.catalog, args.fixtures)
     if args.compare:
         original = {p.name: load(p) for p in args.out.glob("*.json")}
         rebuilt = {p.name: load(p) for p in args.compare.glob("*.json")}

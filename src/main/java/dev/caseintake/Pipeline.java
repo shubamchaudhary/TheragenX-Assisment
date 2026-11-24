@@ -17,6 +17,11 @@ record Pipeline(Path documents, Path catalogFile, Path fixtures, Path output) {
       System.out.println(mode + " " + id);
       var dest = output.resolve(id + ".json");
       var sourceText = Sources.read(path);
+      boolean transcribed = false;
+      if (sourceText.isEmpty() && path.toString().endsWith(".pdf")) {
+        sourceText = Scans.transcribe(provider, fixtures, id, path);
+        transcribed = sourceText.isPresent();
+      }
       if (sourceText.isEmpty()) {
         var out =
             Json.object()
@@ -33,7 +38,9 @@ record Pipeline(Path documents, Path catalogFile, Path fixtures, Path output) {
       var prediction = provider.predict(fixture, input.digest(), catalog, text);
       CaseRepair.apply(
           provider, prediction.reply(), fixture.getParent(), id, input.digest(), catalog, text);
-      Json.write(dest, Extraction.build(id, text, catalog, prediction.model(), prediction.reply()));
+      var result = Extraction.build(id, text, catalog, prediction.model(), prediction.reply());
+      if (transcribed) result.withArrayProperty("flags").add(Scans.FLAG);
+      Json.write(dest, result);
     }
     Json.write(
         output.resolve("duplicates.json"), Duplicates.find(output, sources.keySet(), catalog));

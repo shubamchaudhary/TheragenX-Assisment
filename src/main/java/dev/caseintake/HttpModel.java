@@ -17,9 +17,23 @@ final class HttpModel implements LanguageModel {
   private final String provider, model, key;
   private final long spacing;
   private final Duration timeout;
+  private final int maxTokens;
   private long nextRequest;
 
   HttpModel(URI endpoint, String provider, String model, String key, long spacingMs, Duration timeout) {
+    this(endpoint, provider, model, key, spacingMs, timeout, Prompt.DEFAULT_MAX_TOKENS);
+  }
+
+  HttpModel(
+      URI endpoint,
+      String provider,
+      String model,
+      String key,
+      long spacingMs,
+      Duration timeout,
+      int maxTokens) {
+    if (maxTokens <= 0) throw new IllegalArgumentException("MODEL_MAX_TOKENS must be positive");
+    this.maxTokens = maxTokens;
     if (!"https".equals(endpoint.getScheme())
         && !("http".equals(endpoint.getScheme())
             && Set.of("localhost", "127.0.0.1", "[::1]").contains(endpoint.getHost())))
@@ -45,10 +59,17 @@ final class HttpModel implements LanguageModel {
   public Prediction predict(
       Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws Exception {
-    var request = Prompt.request(model, catalog, text);
+    var request = Prompt.request(model, catalog, text, maxTokens);
     if (selector != null) Prompt.focus(request, selector);
     exchange(fixture, digest, request);
     return new Recording().predict(fixture, digest, catalog, text, selector);
+  }
+
+  @Override
+  public String transcribe(Path fixture, String digest, java.util.List<byte[]> pages)
+      throws Exception {
+    exchange(fixture, digest, Scans.request(model, pages, maxTokens));
+    return new Recording().transcribe(fixture, digest, pages);
   }
 
   /**

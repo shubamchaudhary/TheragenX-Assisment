@@ -40,6 +40,17 @@ final class Recording implements LanguageModel {
         reply);
   }
 
+  @Override
+  public String transcribe(Path fixture, String digest, java.util.List<byte[]> pages)
+      throws IOException {
+    if (!java.nio.file.Files.exists(fixture))
+      throw new java.nio.file.NoSuchFileException(fixture.toString());
+    JsonNode record = Json.read(fixture);
+    if (!record.required("source_sha256").asText().equals(digest))
+      throw new IOException("Scanned report differs from the recording " + fixture.getFileName());
+    return Scans.transcript(record, fixture);
+  }
+
   /** The JSON content of the final successful chat completion in a recording. */
   static JsonNode reply(JsonNode record, Path fixture) throws IOException {
     var attempts = record.required("attempts");

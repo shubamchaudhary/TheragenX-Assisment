@@ -15,6 +15,7 @@ Read **README.md** for commands, **NOTES.md** for measured results and **docs/LI
 | Change evidence handling | `Evidence.java`, `Extraction.java`, `ui/Source.tsx` | ExtractionTest, ReplayTest, Source.test.tsx and tools/verify.py. |
 | Change one-case recovery or confidence | `CaseRepair.java`, `Confidence.java`, `Canonicalization.java` | CaseRepairTest, ConfidenceTest and CanonicalizationTest. Keep both original and recovery recordings. |
 | Change validation | `Rules.java` | CatalogTest and an API edit. Extractor and reviewer edits share these checks. |
+| Change scanned-report reading | `Scans.java`, `Pipeline.java` | ScanTest covers JPEG extraction, live transcription, replay and the API. `tools/verify.py` checks spans against the recorded transcript. |
 | Change catalog structure rules | `CatalogCheck.java` | CatalogTest and ReviewApiTest. The committed catalog must pass. |
 | Change the reviewer assistant | `Assistant.java`, `AssistantApi.java`, `ui/AskPanel.tsx` | AssistantTest on loopback and AskPanel.test.tsx. Recorded answers live in `fixtures/assistant/`. |
 | Change review handling | `ReviewApi.java`, `ui/App.tsx`, `ui/Fields.tsx`, `ui/FieldEditor.tsx` | ReviewApiTest, UI tests and a browser round trip. |

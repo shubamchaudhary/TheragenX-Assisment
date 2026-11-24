@@ -26,7 +26,9 @@ public class Intake {
                   env("MODEL_NAME", "qwen2.5-7b-instruct"),
                   env("MODEL_API_KEY", ""),
                   Long.parseLong(env("MODEL_INTERVAL_MS", "1000")),
-                  Duration.ofMinutes(Long.parseLong(env("MODEL_TIMEOUT_MINUTES", "60"))));
+                  Duration.ofMinutes(Long.parseLong(env("MODEL_TIMEOUT_MINUTES", "60"))),
+                  Integer.parseInt(
+                      env("MODEL_MAX_TOKENS", String.valueOf(Prompt.DEFAULT_MAX_TOKENS))));
           default -> throw new IllegalArgumentException("Use --mode=live or --mode=replay.");
         };
     new Pipeline(

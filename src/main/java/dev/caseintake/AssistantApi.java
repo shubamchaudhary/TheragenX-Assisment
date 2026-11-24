@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api")
 public class AssistantApi {
-  private final Path docs, outputs, definitions;
+  private final Path docs, outputs, definitions, fixtures;
   private final Assistant assistant;
 
   @Autowired
@@ -21,11 +21,22 @@ public class AssistantApi {
       @Value("${intake.docs:documents}") Path docs,
       @Value("${intake.out:out}") Path outputs,
       @Value("${intake.catalog:catalog/field_catalog.json}") Path definitions,
-      @Value("${intake.assistant:fixtures/assistant}") Path recordings) {
-    this(docs, outputs, definitions, new Assistant(recordings, Assistant.liveFromEnvironment()));
+      @Value("${intake.assistant:fixtures/assistant}") Path recordings,
+      @Value("${intake.fixtures:fixtures}") Path fixtures) {
+    this(
+        docs,
+        outputs,
+        definitions,
+        new Assistant(recordings, Assistant.liveFromEnvironment()),
+        fixtures);
   }
 
   AssistantApi(Path docs, Path outputs, Path definitions, Assistant assistant) {
+    this(docs, outputs, definitions, assistant, Path.of("fixtures"));
+  }
+
+  AssistantApi(Path docs, Path outputs, Path definitions, Assistant assistant, Path fixtures) {
+    this.fixtures = fixtures;
     this.docs = docs;
     this.outputs = outputs;
     this.definitions = definitions;
@@ -50,7 +61,7 @@ public class AssistantApi {
     if (path == null || !Files.isRegularFile(output))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found");
     var source =
-        Sources.read(path)
+        ReviewApi.readable(path, fixtures, id)
             .orElseThrow(
                 () ->
                     new ResponseStatusException(

@@ -354,8 +354,21 @@ export function App() {
                   <b>{id}</b>
                   <span> / </span>
                   {data.format === "PDF"
-                    ? "Scanned document"
+                    ? data.transcribed
+                      ? "Machine transcription of a scan"
+                      : "Scanned document"
                     : "Original report"}
+                  {data.transcribed && (
+                    <a
+                      className="scan-link"
+                      href={`/api/documents/${encodeURIComponent(data.id)}/original`}
+                      target="_blank"
+                      rel="noreferrer"
+                      title="A vision model transcribed this scan. Compare quotes with the original before accepting."
+                    >
+                      Open the scan
+                    </a>
+                  )}
                   {data.extraction.flags.includes(
                     "embedded_instruction_ignored",
                   ) && (

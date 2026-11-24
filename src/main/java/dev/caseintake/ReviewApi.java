@@ -15,18 +15,43 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api")
 public class ReviewApi {
-  private final Path docs, outputs, definitions, reviews;
+  private final Path docs, outputs, definitions, reviews, fixtures;
   private static final Pattern HEADING = Pattern.compile("(?im)^(?:Subject|Re):\\s*(.+)$");
 
+  ReviewApi(Path docs, Path outputs, Path definitions, Path reviews) {
+    this(docs, outputs, definitions, reviews, Path.of("fixtures"));
+  }
+
+  @org.springframework.beans.factory.annotation.Autowired
   ReviewApi(
       @Value("${intake.docs:documents}") Path docs,
       @Value("${intake.out:out}") Path outputs,
       @Value("${intake.catalog:catalog/field_catalog.json}") Path definitions,
-      @Value("${intake.reviews:review-state}") Path reviews) {
+      @Value("${intake.reviews:review-state}") Path reviews,
+      @Value("${intake.fixtures:fixtures}") Path fixtures) {
     this.docs = docs;
     this.outputs = outputs;
     this.definitions = definitions;
     this.reviews = reviews;
+    this.fixtures = fixtures;
+  }
+
+  /** Report text, or the recorded transcript of a scanned report. */
+  static Optional<Sources.SourceText> readable(Path source, Path fixtures, String id)
+      throws IOException {
+    var text = Sources.read(source);
+    return text.isPresent() ? text : Scans.recorded(fixtures, id, source);
+  }
+
+  @GetMapping("/documents/{id}/original")
+  org.springframework.http.ResponseEntity<byte[]> original(@PathVariable String id)
+      throws IOException {
+    Path file = source(id);
+    var type =
+        file.toString().endsWith(".pdf")
+            ? org.springframework.http.MediaType.APPLICATION_PDF
+            : new org.springframework.http.MediaType("text", "plain", StandardCharsets.UTF_8);
+    return org.springframework.http.ResponseEntity.ok().contentType(type).body(Files.readAllBytes(file));
   }
 
   @GetMapping("/catalog")
@@ -76,7 +101,8 @@ public class ReviewApi {
   }
 
   private ObjectNode detail(String id, Path source) throws IOException {
-    String text = Sources.read(source).map(Sources.SourceText::text).orElse("");
+    boolean scanned = Sources.read(source).isEmpty();
+    String text = readable(source, fixtures, id).map(Sources.SourceText::text).orElse("");
     var extraction = Json.read(outputs.resolve(id + ".json"));
     String fingerprint =
         Sources.digest(
@@ -92,6 +118,7 @@ public class ReviewApi {
             .put("title", title)
             .put("format", source.toString().endsWith(".pdf") ? "PDF" : "TXT")
             .put("text", text)
+            .put("transcribed", scanned && !text.isEmpty())
             .put("revision", fingerprint);
     detail.set("extraction", extraction);
     Path file = reviews.resolve(fingerprint + ".json");

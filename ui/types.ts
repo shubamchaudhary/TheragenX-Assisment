@@ -56,6 +56,8 @@ export interface Detail {
   id: string;
   title: string;
   text: string;
+  /** The text is a vision model's transcript of a scanned report. */
+  transcribed?: boolean;
   revision: string;
   extraction: { flags: string[]; cases: Patient[]; catalog_version?: string };
   reviews: Record<string, Review>;

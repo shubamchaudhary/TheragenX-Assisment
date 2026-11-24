@@ -15,4 +15,10 @@ interface LanguageModel {
 
   Prediction predict(Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws Exception;
+
+  /** A verbatim transcript of scanned page images. The digest identifies the original file. */
+  default String transcribe(Path fixture, String digest, java.util.List<byte[]> pages)
+      throws Exception {
+    throw new java.io.IOException("This provider cannot read scanned pages.");
+  }
 }

@@ -244,6 +244,11 @@ h2 {
 .source-meta > span {
   color: #b0bbb0;
 }
+.source-meta > .scan-link {
+  margin-left: auto;
+  color: #3c5f86;
+  font-size: 11px;
+}
 .source-meta > .excluded-note {
   margin-left: auto;
   color: #805f26;

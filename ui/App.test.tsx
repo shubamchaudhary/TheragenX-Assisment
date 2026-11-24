@@ -116,3 +116,13 @@ it("explains when the extraction predates the active catalog", async () => {
     "Not evaluated: Catalog label",
   );
 });
+it("marks a transcribed scan and links to the original", async () => {
+  mockApi([doc], { ...data, format: "PDF", transcribed: true });
+  render(<App />);
+  expect(
+    await screen.findByText("Machine transcription of a scan"),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("Open the scan").getAttribute("href"),
+  ).toBe("/api/documents/DEMO/original");
+});
