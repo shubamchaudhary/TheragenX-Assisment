@@ -49,7 +49,7 @@ def main() -> None:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        print(f"\n== {doc} · {question}")
+        print(f"\n== {doc} - {question}")
         try:
             answer = json.load(urllib.request.urlopen(request, timeout=180))
         except urllib.error.HTTPError as failed:
