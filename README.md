@@ -65,6 +65,7 @@ npm test
 npx tsc --noEmit
 python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
 python tools/verify.py
+python tools/metrics.py
 java -jar target/case-intake.jar --mode=replay --out=.local/replay-check
 python tools/verify.py --compare .local/replay-check
 ```
@@ -73,9 +74,12 @@ Use `mvnw.cmd` on Windows. `./mvnw -o test` exercises the cached build without r
 
 ## API and storage
 
+For the optional real-browser regression, install Python Playwright and its Chromium browser, then run `python tools/browser_smoke.py` after building. It starts an isolated backend with disposable review state and checks a persisted edit, navigation, filtering, case switching and mobile width.
+
 | Method | Path | Response |
 | --- | --- | --- |
 | GET | `/api/catalog` | Current catalog |
+| GET | `/api/duplicates` | Candidate groups and their matching evidence |
 | GET | `/api/documents` | Summaries with titles, case counts, flags and review counts |
 | GET | `/api/documents/{id}` | Source text, extraction, revision and reviewer decisions |
 | PATCH | `/api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Updated decision map |

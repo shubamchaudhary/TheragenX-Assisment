@@ -60,7 +60,7 @@ final class Extraction {
     }
     var result = Json.object();
     if (conflict) {
-      if (raw.path("note").asText().isBlank() || citations.size() < 2)
+      if (raw.path("note").asText().isBlank())
         return unknown("Conflicting alternatives lack evidence.");
       result.put("status", "conflict").put("note", raw.get("note").asText());
     } else {
@@ -72,6 +72,15 @@ final class Extraction {
         return unknown("Missing or invalid confidence.");
       result.put("status", "extracted").put("confidence", confidence).set("value", value);
       if (raw.path("note").isTextual()) result.put("note", raw.get("note").asText());
+      if (confidence.equals("high")
+          && !Confidence.direct(value, citations, spec.path("type").asText())) {
+        result.put("confidence", "medium");
+        String note = result.path("note").asText();
+        result.put(
+            "note",
+            (note.isBlank() ? "" : note + " ")
+                + "The cited wording needs interpretation. Check the proposed value.");
+      }
     }
     var spans = result.putArray("provenance");
     citations.forEach(s -> spans.add(evidence.asJson(s)));

@@ -9,9 +9,9 @@
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "MK",
-        "note" : "Removed full stops from the source abbreviation M.K.",
+        "note" : "Removed full stops from the source abbreviation M.K. The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
           "start" : 201,
@@ -30,8 +30,9 @@
       },
       "patient_sex" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "female",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
           "start" : 201,
@@ -70,8 +71,9 @@
       },
       "suspect_drug_route" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
           "start" : 349,
@@ -110,8 +112,9 @@
       },
       "event_outcome" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "recovered",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "The rash and the facial swelling resolved completely by 7 March 2026 and she was discharged home.",
           "start" : 868,
@@ -120,8 +123,9 @@
       },
       "seriousness_criteria" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "She attended the emergency department and was admitted for observation.",
           "start" : 686,
@@ -130,8 +134,9 @@
       },
       "reporter_type" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "In my opinion the reaction is probably related to amoxicillin.",
           "start" : 1036,
@@ -150,8 +155,9 @@
       },
       "country" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : "GB",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Leeds, United Kingdom",
           "start" : 45,
@@ -160,8 +166,9 @@
       },
       "concomitant_drugs" : {
         "status" : "extracted",
-        "confidence" : "high",
+        "confidence" : "medium",
         "value" : [ ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "She was not taking any other medication at the time of the reaction.",
           "start" : 966,

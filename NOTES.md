@@ -29,6 +29,8 @@ These are my readings of the supplied reports. They are an independent reference
 
 ## Development and AI use
 
+The confidence gate reserves high confidence for model-high proposals with direct lexical support in the cited passages. It compares numerical quantities, dates in unambiguous formats and each proposed list member. An indirectly supported code, an approximate date or a normalized abbreviation can still be extracted at medium confidence. The original model confidence is available in the fixture. A literal match can still refer to the wrong patient or medicine.
+
 Codex read the requirements, inspected the bundle, authored the implementation and tests, and exercised the local tools. Qwen runs only as the extraction model. The public answers are inputs to the supplied scorer.
 
 The UI design and critique prompt I used with Codex, distilled from the assignment:

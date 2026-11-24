@@ -1,0 +1,180 @@
+{
+  "document_id" : "D02",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Case 1",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "JTO",
+        "note" : "Removed full stops from the source abbreviation J.T.O. The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Patient: Mr J.T.O.",
+          "start" : 44,
+          "end" : 62
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 67,
+        "provenance" : [ {
+          "quote" : "Age: 67 years          Sex: Male",
+          "start" : 72,
+          "end" : 104
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "male",
+        "provenance" : [ {
+          "quote" : "Age: 67 years          Sex: Male",
+          "start" : 72,
+          "end" : 104
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "atorvastatin",
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 40,
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2025-11-20",
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "jaundice" ],
+        "provenance" : [ {
+          "quote" : "Jaundiced.",
+          "start" : 828,
+          "end" : 838
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-01-04",
+        "provenance" : [ {
+          "quote" : "Onset of symptoms was approximately 4 January 2026.",
+          "start" : 1229,
+          "end" : 1280
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "recovering",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Improving at discharge, not yet fully recovered.",
+          "start" : 1516,
+          "end" : 1564
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Improving at discharge, not yet fully recovered.",
+          "start" : 1516,
+          "end" : 1564
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Dr A.",
+          "start" : 1710,
+          "end" : 1715
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-02-02",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Patient advised not to be rechallenged with statins without specialist review.",
+          "start" : 1630,
+          "end" : 1708
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "IE",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Dr A.",
+          "start" : 1710,
+          "end" : 1715
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "metformin", "amlodipine" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
+          "start" : 537,
+          "end" : 666
+        } ]
+      }
+    }
+  } ]
+}
