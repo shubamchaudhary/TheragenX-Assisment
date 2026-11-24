@@ -14,6 +14,13 @@ Open [the review desk](http://127.0.0.1:8080). This command installs frontend de
 
 ## Replay the recordings
 
+For direct `java` commands, put the JDK's `bin` directory first on PATH. In this prepared Windows workspace, PowerShell can load the local JDK with:
+
+```powershell
+$env:JAVA_HOME = (Get-Content -Raw .local/java-home).Trim()
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+```
+
 ```sh
 ./replay.sh
 ./replay.sh path/to/modified-catalog.json
@@ -37,6 +44,8 @@ java -jar target/case-intake.jar --mode=live --docs=documents --only=YOUR_DOCUME
 ```
 
 For a hosted provider, set `MODEL_ENDPOINT` to its full HTTPS chat completions URL, `MODEL_PROVIDER` to a descriptive name, `MODEL_NAME` to the provider's model ID and `MODEL_API_KEY` in your shell environment. Supply a model that supports JSON-object output, temperature and a 3,800-token completion. Then run the same `--mode=live` command. The application sends the catalog and the numbered source passages to the configured endpoint. Authentication is carried in the HTTP header.
+
+On the prepared Windows machine, `npm run model` starts the downloaded model on port 8931. On another machine, set `MODEL_FILE` and `LLAMA_SERVER` to use the same launcher. Start it in its own terminal and stop it with Ctrl+C after the live extraction.
 
 | CLI option | Default | Purpose |
 | --- | --- | --- |

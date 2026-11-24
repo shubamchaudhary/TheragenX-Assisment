@@ -48,7 +48,7 @@ final class HttpModel implements LanguageModel {
     }
     var builder =
         HttpRequest.newBuilder(endpoint)
-            .timeout(Duration.ofMinutes(15))
+            .timeout(Duration.ofMinutes(30))
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(request.toString()));
     if (!key.isBlank()) builder.header("Authorization", "Bearer " + key);

@@ -34,6 +34,12 @@ public class ReviewApi {
     return Json.read(definitions);
   }
 
+  @GetMapping("/duplicates")
+  JsonNode duplicates() throws IOException {
+    Path file = outputs.resolve("duplicates.json");
+    return Files.exists(file) ? Json.read(file) : Json.parse("{\"groups\":[]}");
+  }
+
   @GetMapping("/documents")
   JsonNode documents() throws IOException {
     var list = Json.array();
@@ -66,7 +72,7 @@ public class ReviewApi {
   }
 
   private ObjectNode detail(String id, Path source) throws IOException {
-    String text = source.toString().endsWith(".txt") ? Files.readString(source) : "";
+    String text = Sources.read(source).map(Sources.SourceText::text).orElse("");
     var extraction = Json.read(outputs.resolve(id + ".json"));
     String fingerprint =
         Sources.digest(
@@ -80,6 +86,7 @@ public class ReviewApi {
         Json.object()
             .put("id", id)
             .put("title", title)
+            .put("format", source.toString().endsWith(".pdf") ? "PDF" : "TXT")
             .put("text", text)
             .put("revision", fingerprint);
     detail.set("extraction", extraction);

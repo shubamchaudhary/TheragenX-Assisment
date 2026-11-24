@@ -14,6 +14,19 @@ final class Recording implements LanguageModel {
     JsonNode record = Json.read(fixture);
     if (!record.required("source_sha256").asText().equals(digest))
       throw new IOException("Source differs from the recording for " + fixture.getFileName());
+    var input = Json.parse(record.at("/request/messages/1/content").asText());
+    var numbered = input.required("report");
+    var evidence = Evidence.index(text);
+    var passages = evidence.passages();
+    if (numbered.size() != passages.size())
+      throw new IOException("Passage count differs from the recording: " + fixture);
+    for (int i = 0; i < passages.size(); i++) {
+      var saved = numbered.get(i);
+      if (saved.path("id").asInt() != i + 1
+          || !saved.path("text").asText().equals(passages.get(i).quote()))
+        throw new IOException(
+            "Source passage " + (i + 1) + " differs from the recording: " + fixture);
+    }
     var attempts = record.required("attempts");
     var last = attempts.path(attempts.size() - 1);
     if (last.path("status").asInt() != 200)
@@ -24,6 +37,7 @@ final class Recording implements LanguageModel {
     if ("length".equals(choice.path("finish_reason").asText()))
       throw new IOException("Model response exceeded token budget");
     var reply = Json.parse(choice.required("message").required("content").asText());
+    Canonicalization.apply(reply, input.required("catalog"), evidence);
     return new Prediction(
         record.required("provider").asText()
             + "/"

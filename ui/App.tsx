@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Check,
   ChevronDown,
   FileStack,
   FileText,
@@ -13,11 +12,11 @@ import {
   ListFilter,
   PanelRight,
   ScanText,
-  Search,
   ShieldCheck,
-  X,
 } from "lucide-react";
 import { Source } from "./Source";
+import { WorkspaceDialog, type DialogName } from "./WorkspaceDialog";
+import type { Pair } from "./Comparison";
 import { Fields } from "./Fields";
 import type { Catalog, Detail, Review, Summary, Value } from "./types";
 import { needsAttention } from "./types";
@@ -47,13 +46,9 @@ export function App() {
     [saveError, setSaveError] = useState(""),
     [ready, setReady] = useState(false),
     [retry, setRetry] = useState(0);
-  const [dialog, setDialog] = useState<"library" | "keys" | null>(null),
-    [search, setSearch] = useState("");
-  const modal = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (dialog) modal.current?.showModal();
-    else modal.current?.close();
-  }, [dialog]);
+  const [dialog, setDialog] = useState<DialogName | null>(null);
+  const [pairs, setPairs] = useState<Pair[]>([]);
+  const activePair = pairs.find((p) => p.document_ids.includes(id));
   useEffect(() => {
     const controller = new AbortController();
     setError("");
@@ -61,9 +56,13 @@ export function App() {
     Promise.all([
       request<Catalog>("/api/catalog", { signal: controller.signal }),
       request<Summary[]>("/api/documents", { signal: controller.signal }),
+      request<{ groups: Pair[] }>("/api/duplicates", {
+        signal: controller.signal,
+      }),
     ])
-      .then(([cat, list]) => {
+      .then(([cat, list, duplicates]) => {
         if (controller.signal.aborted) return;
+        setPairs(duplicates.groups ?? []);
         setCatalog(cat);
         setDocs(list);
         setId((cur) =>
@@ -91,7 +90,8 @@ export function App() {
       .then((d) => {
         if (!controller.signal.aborted) {
           setData(d);
-          select(Object.keys(d.extraction.cases[0]?.fields ?? {})[0] ?? "");
+          const entries = Object.entries(d.extraction.cases[0]?.fields ?? {});
+          select((entries.find(([,field]) => field.provenance?.length) ?? entries[0])?.[0] ?? "");
         }
       })
       .catch((e) => {
@@ -220,9 +220,13 @@ export function App() {
         <span className="divider" />
         <span className="product">Case intake</span>
         <div className="top-actions">
+          {activePair && (
+            <button onClick={() => setDialog("compare")}>
+              Compare reports
+            </button>
+          )}
           <button
             onClick={() => {
-              setSearch("");
               setDialog("library");
             }}
           >
@@ -241,11 +245,8 @@ export function App() {
       <main>
         <div className="heading">
           <div>
-            <div className="eyebrow">
-              <span className="live-dot" />
-              REVIEW WORKSPACE
-            </div>
             <h1>Case review</h1>
+            {data && <p className="report-title">{data.title}</p>}
           </div>
           {docs.length > 0 && (
             <div className="navigator">
@@ -259,13 +260,12 @@ export function App() {
               <button
                 className="choose"
                 onClick={() => {
-                  setSearch("");
                   setDialog("library");
                 }}
               >
                 <FileStack size={15} />
                 {id}
-                <span>/ {docs.length} reports</span>
+                <span>/ {docs.length} {docs.length === 1 ? "report" : "reports"}</span>
                 <ChevronDown size={13} />
               </button>
               <button
@@ -304,13 +304,13 @@ export function App() {
                     <BookOpen size={18} />
                   </span>
                   <h2>Source document</h2>
-                  <span className="filetype">{data.text ? "TXT" : "PDF"}</span>
+                  <span className="filetype">{data.format}</span>
                 </div>
                 <div className="source-meta">
                   <FileText size={14} />
                   <b>{id}</b>
                   <span> / </span>
-                  {data.text ? "Original report" : "Scanned document"}
+                  {data.format === "PDF" ? "Scanned document" : "Original report"}
                 </div>
                 <div className="paper-scroll">
                   {data.text ? (
@@ -323,7 +323,7 @@ export function App() {
                   ) : (
                     <div className="empty">
                       <ScanText />
-                      <h3>Image-only report</h3>
+                      <h3>{data.format === "PDF" ? "Image-only report" : "No readable text"}</h3>
                       <p>No text transcript is available.</p>
                     </div>
                   )}
@@ -428,86 +428,22 @@ export function App() {
           )
         )}
       </main>
-      <dialog
-        ref={modal}
-        onCancel={() => setDialog(null)}
-        onClick={(e) => {
-          if (e.target === modal.current) setDialog(null);
-        }}
-        aria-label={
-          dialog === "keys" ? "Keyboard shortcuts" : "Document library"
-        }
-      >
-        <div className="dialog-header">
-          <h2>
-            {dialog === "keys" ? "Keyboard shortcuts" : "Document library"}
-          </h2>
-          <button aria-label="Close dialog" onClick={() => setDialog(null)}>
-            <X size={17} />
-          </button>
-        </div>
-        {dialog === "keys" ? (
-          <div className="keys">
-            {[
-              ["J", "Next field"],
-              ["K", "Previous field"],
-              ["A", "Accept selected field"],
-              ["R", "Reject selected field"],
-              ["?", "Show shortcuts"],
-            ].map(([k, t]) => (
-              <p key={k}>
-                <kbd>{k}</kbd>
-                {t}
-              </p>
-            ))}
-          </div>
-        ) : (
-          <>
-            <label className="search">
-              <Search size={16} />
-              <input
-                placeholder="Find a report…"
-                aria-label="Find a report"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </label>
-            <div className="doc-list">
-              {docs
-                .filter((d) =>
-                  (d.id + " " + d.title)
-                    .toLowerCase()
-                    .includes(search.toLowerCase()),
-                )
-                .map((d) => (
-                  <button
-                    key={d.id}
-                    disabled={busy}
-                    onClick={() => {
-                      setId(d.id);
-                      setDialog(null);
-                    }}
-                  >
-                    <b>{d.id}</b>
-                    <span>
-                      {d.title}
-                      <small>
-                        {d.caseCount} {d.caseCount === 1 ? "case" : "cases"} ·{" "}
-                        {d.reviewed} reviewed
-                      </small>
-                    </span>
-                    {id === d.id && <Check size={16} />}
-                  </button>
-                ))}
-              {!docs.some((d) =>
-                (d.id + " " + d.title)
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              ) && <p>No matching reports.</p>}
-            </div>
-          </>
-        )}
-      </dialog>
+      {dialog && (
+        <WorkspaceDialog
+          name={dialog}
+          catalog={catalog}
+          docs={docs}
+          selectedId={id}
+          pairs={pairs}
+          initialPair={dialog === "compare" ? activePair : undefined}
+          busy={busy}
+          choose={(next) => {
+            setId(next);
+            setDialog(null);
+          }}
+          close={() => setDialog(null)}
+        />
+      )}
     </>
   );
 }

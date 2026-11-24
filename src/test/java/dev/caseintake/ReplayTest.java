@@ -17,7 +17,7 @@ class ReplayTest {
     var catalog = temp.resolve("catalog.json");
     var source = docs.resolve("UNSEEN.txt");
     Files.writeString(source, "📃 Amount was 8.\nThis was confirmed.");
-    var request = Json.object().put("model", "demo");
+    var request = Prompt.request("demo", Json.parse("{\"fields\":[]}"), Files.readString(source));
     var raw =
         Json.parse(
             """

@@ -114,20 +114,12 @@ main {
   margin-bottom: 22px;
   gap: 12px;
 }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 10px;
-  letter-spacing: 1.6px;
-  font-weight: 700;
-  color: #4b6657;
-}
-.live-dot {
-  height: 7px;
-  width: 7px;
-  border-radius: 50%;
-  background: #729279;
+.report-title {
+  margin-top: 5px;
+  color: #566c5c;
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 h1,
 h2,
@@ -390,11 +382,11 @@ mark[data-active="true"] {
   background: #edf3eb88;
 }
 .field-label {
-  font-size: 12px;
+  font-size: 13px;
   color: #57675d;
 }
 .field-value {
-  font-size: 13px;
+  font-size: 14px;
   color: #25372b;
   font-weight: 580;
   overflow-wrap: anywhere;
@@ -710,9 +702,7 @@ kbd {
   .navigator button {
     padding: 0 7px;
   }
-  .eyebrow {
-    font-size: 8px;
-  }
+  .report-title { font-size: 11px; }
   h1 {
     font-size: 31px;
   }
@@ -725,4 +715,78 @@ kbd {
   .field-row {
     min-height: 42px;
   }
+}
+
+.wide-dialog {
+  width: min(940px, 94vw);
+}
+.comparison {
+  padding: 16px;
+  max-height: 77vh;
+  overflow: auto;
+  font-size: 13px;
+}
+.comparison > p {
+  line-height: 1.5;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.paired-sources {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.paired-sources article {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.paired-sources h3 {
+  padding: 8px;
+  background: #eff4ed;
+  font-size: 12px;
+}
+.paired-sources pre {
+  height: 145px;
+  margin: 0;
+  padding: 10px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font:
+    13px/1.5 Georgia,
+    serif;
+}
+.comparison table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.comparison th,
+.comparison td {
+  padding: 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.comparison thead,
+.comparison tr:nth-child(even) {
+  background: #f4f7f1;
+}
+.diff-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 13px 0;
+}
+.pair-links {
+  border-top: 1px solid var(--line);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pair-links h3 {
+  font-size: 12px;
 }

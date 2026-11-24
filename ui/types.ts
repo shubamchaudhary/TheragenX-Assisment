@@ -50,6 +50,7 @@ export interface Summary {
   reviewed: number;
 }
 export interface Detail {
+  format: "TXT" | "PDF";
   id: string;
   title: string;
   text: string;

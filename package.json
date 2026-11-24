@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "start": "node scripts/start.mjs"
+    "start": "node scripts/start.mjs",
+    "model": "node scripts/model.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",

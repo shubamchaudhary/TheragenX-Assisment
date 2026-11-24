@@ -71,6 +71,7 @@ final class Extraction {
       if (!Rules.contains(catalog.required("confidence_levels"), confidence))
         return unknown("Missing or invalid confidence.");
       result.put("status", "extracted").put("confidence", confidence).set("value", value);
+      if (raw.path("note").isTextual()) result.put("note", raw.get("note").asText());
     }
     var spans = result.putArray("provenance");
     citations.forEach(s -> spans.add(evidence.asJson(s)));

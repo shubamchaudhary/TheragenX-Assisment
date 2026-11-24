@@ -29,6 +29,7 @@ public class Intake {
         };
     var catalog = Json.read(Path.of(option(options, "catalog", "catalog/field_catalog.json")));
     var sources = Sources.discover(Path.of(option(options, "docs", "documents")));
+    if (sources.isEmpty()) throw new IllegalArgumentException("No TXT or PDF reports in the documents directory.");
     String only = option(options, "only", "");
     if (!only.isEmpty() && !sources.containsKey(only))
       throw new IllegalArgumentException("Unknown document " + only);
@@ -38,7 +39,8 @@ public class Intake {
       var path = source.getValue();
       System.out.println(mode + " " + id);
       var dest = Path.of(option(options, "out", "out")).resolve(id + ".json");
-      if (path.getFileName().toString().endsWith(".pdf")) {
+      var sourceText = Sources.read(path);
+      if (sourceText.isEmpty()) {
         var out =
             Json.object()
                 .put("document_id", id)
@@ -48,12 +50,16 @@ public class Intake {
         Json.write(dest, out);
         continue;
       }
-      var bytes = Files.readAllBytes(path);
-      var text = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+      var input = sourceText.get();
+      var text = input.text();
       var fixture = Path.of(option(options, "fixtures", "fixtures")).resolve(id + ".json");
-      var prediction = provider.predict(fixture, Sources.digest(bytes), catalog, text);
+      var prediction = provider.predict(fixture, input.digest(), catalog, text);
       Json.write(dest, Extraction.build(id, text, catalog, prediction.model(), prediction.reply()));
     }
+    var directory = Path.of(option(options, "out", "out"));
+    Json.write(
+        directory.resolve("duplicates.json"),
+        Duplicates.find(directory, sources.keySet(), catalog));
   }
 
   private static String option(ApplicationArguments args, String name, String fallback) {
