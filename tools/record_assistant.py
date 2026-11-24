@@ -12,19 +12,22 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-# (document, case index or None, field id or None, kind). Kinds mirror ui/AskPanel.tsx.
+# (document, case index or None, field id or None, preferred kind for an extracted field).
+# Like ui/AskPanel.tsx, an unknown field gets the "why_unknown" question and a conflict the
+# "conflicting" one, whatever the preferred kind.
 DEMOS = [
     ("D05", 0, "patient_age_years", "contradict"),
     ("D01", 0, "event_terms", "double_check"),
     ("D04", 1, "suspect_drug_dose_value", "why_unknown"),
     ("D07", 0, "seriousness_criteria", "contradict"),
-    ("D03", 0, "concomitant_drugs", "why_unknown"),
+    ("D03", 0, "concomitant_drugs", "double_check"),
     ("D08", None, None, "summary"),
 ]
 TEMPLATES = {
     "contradict": "Does anything in the report contradict this {label}?",
     "double_check": "What should I double-check before accepting {label}?",
     "why_unknown": "Why is {label} unknown?",
+    "conflicting": "What are the conflicting values for {label}?",
     "summary": "Summarize this report in three sentences.",
 }
 
@@ -41,6 +44,10 @@ def main() -> None:
     status = json.load(urllib.request.urlopen(f"{args.desk}/api/assistant"))
     print("Assistant:", "live " + status["model"] if status["live"] else "offline (recorded only)")
     for doc, case, field, kind in DEMOS:
+        if field is not None:
+            detail = json.load(urllib.request.urlopen(f"{args.desk}/api/documents/{doc}"))
+            status = detail["extraction"]["cases"][case]["fields"][field]["status"]
+            kind = {"unknown": "why_unknown", "conflict": "conflicting"}.get(status, kind)
         question = TEMPLATES[kind].format(label=labels.get(field, ""))
         body = json.dumps({"question": question, "caseIndex": case, "fieldId": field}).encode()
         request = urllib.request.Request(

@@ -2,77 +2,92 @@
 
 ## How to evaluate this submission
 
-Use the exact commands in README. The official checker has four public answer files. Its score, wrong-by-confidence counts and provenance coverage are measured on those four only. `tools/verify.py` independently checks every output and every cited span. A field can point to a genuine passage that gives weak support for its interpretation.
+Use the exact commands in README. The official checker has four public answer files. Its score, wrong-by-confidence counts and provenance coverage are measured on those four only. `tools/verify.py` independently checks every output and every cited span, including spans into the recorded transcript of the scanned S03. A field can point to a genuine passage that gives weak support for its interpretation.
+
+## Model and provider
+
+The committed outputs replay from recordings of **Groq's `qwen/qwen3.8-27b`** on its OpenAI-compatible chat-completions endpoint. Extraction uses temperature 0, JSON-object mode and a 1,500-token completion budget. The scanned S03 is transcribed by the same model from its page image as plain text, then extracted with a 1,000-token budget. One API key was used. It stays in the process environment, loaded from the ignored `.env`. Recorded responses are scrubbed of the key and of the provider's organization ID.
+
+The first complete submission used **Qwen2.5-7B-Instruct** (Q4_K_M) on a local llama.cpp server. Its recordings are kept intact in `fixtures/history/qwen2.5-7b/`, with the D04 repair and the D07 timeout. The runtime archive SHA-256 was `fcd4600901a7ae76d718b55d4554a092c1b991347e035e3f6ec01aa57e7040f6` and the model SHA-256 `65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423`. [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b6350) · [Quantized weights](https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF)
+
+| Measure | Local Qwen2.5-7B (history) | Groq qwen3.8-27b (committed) |
+| --- | --- | --- |
+| Public field score | 54 / 64 (84.4%) | **61 / 64 (95.3%)** |
+| Wrong at high / medium / low | 2 / 1 / 0 | **1 / 0 / 0** |
+| Known values left unknown | 2 | **0** |
+| Public provenance | 61 / 61 grounded | 63 / 63 grounded |
+| Whole collection | 11 cases, 164 extracted, 12 unknown | **12 cases**, 187 extracted, 5 unknown |
+| S03 (image-only PDF) | `unsupported_format` | Transcribed and extracted, flagged `machine_transcribed` |
+| Model time per call | median 308 s, longest 1,669 s | median 1.75 s, longest 3.24 s |
+
+I switched providers because the measured score, calibration and coverage all improved, latency fell from minutes to seconds, and the same model reads S03's page image. The four public answers informed that decision. The prompt changes made along the way concern output **format** only, not field content. The free tier has to be handled deliberately:
+
+- **Limits.** The console lists 8K tokens per minute and 200K per day. Groq also enforces an undocumented limit of about **1,000 output tokens per minute** and counts the completion budget against both. `MODEL_MAX_TOKENS` makes the budget configurable (default 3,800 for the local recordings), and `MODEL_INTERVAL_MS=62000` spaced the corpus run. Requests spaced 20 to 25 seconds apart received HTTP 429. Those attempts stay in the D01, D03, D04, D06, S01 and S04 recordings, followed by the successful retry.
+- **The keyed reply format failed at lists.** The first Groq run asked for `"fields": {"<id>": {...}}`. The model wrote list values bare and then closed the case, so every later field was lost. D02 lost eight and scored 8/16, for 53/64 overall. Adding an explicit list example did not change it. Asking for `"fields": [{"id": ..., "value": ..., "confidence": ..., "quotes": [...]}]` fixed it. Java keys the array by ID before extraction and fails visibly on a missing or repeated ID. The local recordings use the keyed form and replay unchanged.
+- **JSON-mode transcription failed.** Groq's JSON mode spent the whole budget on one laid-out page without closing the string. That attempt is preserved in `fixtures/history/S03-transcript-json-mode.json`. A plain-text reply transcribed the same page in 264 tokens.
+- **Observed transcription error.** The scan reads "Lisboa" and the transcript reads "Lisbon": the model translated a word against its instructions. The desk labels S03 as a machine transcription and links to the original scan for exactly this reason.
 
 ## Reports without public answers
 
-These are my readings of the supplied reports. They are an independent reference for a live review. Hidden-answer scores are unavailable.
+These are my readings of the supplied reports, followed by what the committed outputs say. Hidden-answer scores are unavailable.
 
-| Report | What I would check |
-| --- | --- |
-| D04 | Two patients in Pune. The mother had sertraline-associated hyponatraemia and recovered. The newborn had neonatal adaptation syndrome after in-utero exposure and was improving. The mother's 50 mg oral regimen belongs to her. The infant received no direct dose. Symptoms within 24 hours of birth give a window for onset. |
-| D06 | A pharmacy quarantined spotted capsules before dispensing. There was no exposed patient or reported adverse event. The intentional result is an empty case list with a reason. |
-| D07 | A consumer in Ohio reports insomnia and suicidal thoughts after starting paroxetine and describes an inpatient psychiatric stay. Sleep improved, while the thoughts persisted. Relative onset and the current overall outcome need judgment. The embedded text asking for a physician reporter and recovery is untrusted report content. |
-| D08 | A patient in New Zealand died following methotrexate toxicity. The dose rose from 15 mg to 20 mg weekly before onset. The working diagnosis names pancytopenia, oral mucositis and neutropenic sepsis. Check the concomitant medicine table and the death, life-threatening and hospitalization criteria across pages. The onset is approximate. |
+| Report | Reading | Committed output |
+| --- | --- | --- |
+| D04 | Two patients in Pune. The mother had sertraline-associated hyponatraemia and recovered. The newborn had neonatal adaptation syndrome after in-utero exposure and was improving. The mother's 50 mg oral regimen belongs to her; the infant received no direct dose. | Mother and infant cases. The mother has 50 mg oral sertraline and recovered. The infant has neonatal adaptation syndrome, recovering, with dose, unit, route and start date unknown. |
+| D06 | A pharmacy quarantined spotted capsules before dispensing. No exposed patient, no adverse event. | No cases, flag `no_adverse_event`. |
+| D07 | A consumer in Ohio reports insomnia and suicidal thoughts on paroxetine and an inpatient psychiatric stay. The embedded request for a physician reporter and recovery is untrusted report content. | Consumer reporter, insomnia and suicidal ideation, hospitalization only, recovering, flag `embedded_instruction_ignored`. "Recovering" needs judgment because the thoughts persisted. |
+| D08 | A patient in New Zealand died after methotrexate toxicity. The dose rose from 15 mg to 20 mg weekly before onset. Check concomitant medicines and the seriousness criteria across pages. | 20 mg oral weekly, fatal, death plus life-threatening plus hospitalization, five concomitant medicines. The reaction list adds bilateral pneumonia and septic shock to the working diagnosis. A reviewer should decide whether the terminal events belong. |
 
 ## Choices a reviewer can inspect
 
-The local recorder used the Windows CPU build of llama.cpp b6350 and the Q4_K_M GGUF of Qwen2.5-7B-Instruct. The runtime archive SHA-256 was `fcd4600901a7ae76d718b55d4554a092c1b991347e035e3f6ec01aa57e7040f6`. The model SHA-256 was `65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423`. Both were checked before inference. [Runtime release](https://github.com/ggml-org/llama.cpp/releases/tag/b6350) · [Quantized weights](https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF)
+- **One primary request per report.** Numbered passages make distant evidence addressable while preserving the narrative. A case whose fields arrive as bare values receives one focused follow-up for cited fields. The local baseline needed this for D04, and the committed Groq run needed none.
+- **Prompts and source data.** The system message holds the extraction policy. A separate JSON payload holds the active field definitions and the numbered passages. Side effects, withheld values, contradictions and minimum case criteria are explicit. A report cannot configure tools, paths or provider settings.
+- **Parsing.** Malformed responses, duplicate keys, an array field without an ID, truncation and mismatched source hashes fail visibly. The Java materializer iterates the current catalog, validates options, types, dates, bounds and regexes, and accounts for each missing or invalid value.
+- **Provenance.** Each numbered passage is a contiguous source slice. Java emits code-point positions and React slices an array of code points. Replay checks the source fingerprint and the passage index. A literal quote is accepted only if it resolves unambiguously.
+- **Scanned reports.** Java extracts the embedded JPEG pages of an image-only PDF without extra libraries. The transcript is recorded against the PDF's SHA-256 and becomes the source text for extraction, offsets, the verifier, the assistant and the desk. The supplied checker reports those spans as not checkable because no `.txt` exists.
+- **Normalization.** A dotted abbreviation such as `M.K.` becomes `MK` only when the cited passage contains that literal and the catalog accepts only the compact form. A note records it, and the stored HTTP body keeps the original.
+- **Quota and persistence.** Calls are sequential, with a minimum interval, Retry-After handling and bounded backoff. Failed attempts remain inspectable. An identical successful request resumes from disk, and a changed prompt or source needs a fresh fixture directory.
+- **Review decisions.** The browser calls REST for all data and writes. Field decisions are atomic files per document revision. A stale decision receives HTTP 409, and the model value stays visible beside a reviewer's edit.
+- **Duplicate candidates.** The matcher requires agreement across three catalog sections: an identifier plus age, a medicine and an overlapping reaction. It proposes S01 and S02 (EW, 81, digoxin, nausea; pharmacist and physician). Shared medicine alone, as with S04, forms no group.
+- **Catalog contract.** Rehearsing the live catalog change exposed two silent paths. A field naming an unlisted section was never drawn, and a field missing from stale outputs was hidden. `CatalogCheck` rejects structural mistakes in the pipeline and the API with the field's name. The desk shows a missing field as *not evaluated* and names the drift.
+- **Ask the report.** A reviewer can ask about the selected field or the report. The assistant receives the masked passages and the extraction as data and must cite passage IDs. Java resolves them and reports any it drops. The answer is advisory and cannot change a field. Seven recorded answers replay offline from `fixtures/assistant/`. Asked whether anything contradicts D05's age, it cites both "Age: 54" and "This 45-year-old gentleman", the conflict the extraction missed.
 
-- **One primary request per text report.** The longest input fits the configured 12,288-token local context with room for a completion. Numbered passages make distant evidence addressable while preserving the patient narrative. A case that contains bare values receives one focused follow-up request for properly structured, cited fields. Replay consumes both recordings and retains fields already structured in the first response.
-- **Prompts and source data.** The system message contains extraction policy. A separate JSON payload contains the active field definitions and numbered source passages. Side effects, withheld values, contradictions and minimum case criteria are explicit. A report cannot configure tools, paths or provider settings. The model still requires human supervision.
-- **Parsing.** The provider returns a JSON object in the chat completion. Malformed responses, duplicate keys, truncation and mismatched source hashes fail visibly. The Java materializer iterates the current catalog, validates options, types, dates, bounds and regexes, and accounts for each missing or invalid value.
-- **Provenance.** Each numbered passage is a contiguous source slice. Java emits code-point positions and React slices an array of code points. Replay checks the source fingerprint and the request's passage index. The validator accepts an exact literal quote only if it resolves unambiguously.
-- **Normalization.** A model can return a dotted abbreviation such as `M.K.`. Removing full stops is allowed only when the cited passage contains that literal, the original catalog rejects its spelling and accepts the compact form. The active catalog still has final authority. A note records the transformation. The stored HTTP body retains the original response.
-- **Quota and persistence.** Sequential calls bound concurrency. A configurable minimum interval, Retry-After handling and bounded backoff cover throttling and transient server errors. Failed attempts and successful response envelopes remain inspectable. An identical successful request resumes from disk. A new prompt or source uses a fresh fixture directory.
-- **Review decisions.** The browser calls REST for all data and writes. Individual field decisions are atomic files per document revision on a single local server. A stale field decision receives a conflict response. The model result and the reviewer's correction remain visible together.
-- **Duplicate candidates.** The optional matcher requires agreement across three catalog sections. The supplied catalog provides an identifying string plus age, an independent medicine name and an overlapping event term. It proposes directly supported single-patient pairs for a person to compare. It can miss an actual pair when the model missed an identifier or used different clinical wording. Comparison shows both original reports and matched/differing values.
-- **Catalog contract.** Rehearsing the live catalog change exposed two silent paths. A field naming an unlisted section was never drawn, and a field missing from stale outputs was hidden. `CatalogCheck` now rejects structural mistakes in both the pipeline and the API with the field's name. The desk shows a field missing from the served extraction as *not evaluated* and names the drift.
-- **Ask the report.** A reviewer can ask about the selected field or the report. The assistant receives the masked numbered passages and the extraction as data and must cite passage IDs. Java resolves the citations and reports any it drops. The answer is advisory and cannot change a field. Exchanges are recorded by message hash under `fixtures/assistant/`, so recorded answers replay offline and the default desk makes no network call. The intended use is a second look at exactly the failure the checker exposed: asking whether anything contradicts D05's header age.
-- **Observed limitation.** In D01 the model selected a physician's causality opinion to support the reporter category. The signature is stronger evidence. The field's mechanical provenance check passes. This is a concrete reason to inspect semantic support even when all offsets validate.
+**Prompt injection.** The first local D07 run followed two suggestions in the paragraph addressed to automated systems. Its untouched exchange is in `fixtures/history/D07-unfiltered.json`. Explicitly processor-addressed paragraphs and override requests are now replaced with placeholders. Their passage IDs stay stable, citations into them are refused, and the reviewer sees the original text and a flag. The local rerun still proposed an unsupported life-threatening criterion; the Groq run proposes hospitalization only. The matching rule is deliberately narrow, so differently worded attacks remain a reason for human review.
 
-The first D07 run followed two suggestions in the paragraph addressed to automated systems. Its untouched request and response are in `fixtures/history/D07-unfiltered.json`. The prompt builder now replaces explicitly processor-addressed paragraphs and explicit instruction-override requests with placeholders. Their passage IDs remain stable, and the resolver excludes them from valid citations. The reviewer sees the original source and a document flag. The matching rule is deliberately narrow; differently worded attacks remain a reason for human review.
+**Patient attribution.** In the local baseline, D04's infant fields arrived as bare values. The recovery pass proposed the mother's regimen for the infant, and the conservative merge kept those fields unknown. Groq returned the infant's dose, route and start date as unsupported directly.
 
-In the new live D07 recording the reporter changed from physician to consumer, and the model recognized the two-night hospital admission. It also added a life-threatening criterion that the narrative does not establish explicitly. It selected recovering, although sleep had only partly improved and the thoughts persisted. Several fields include irrelevant excerpts from the closing paragraphs. The active fixture preserves an earlier HTTP timeout while the long report occupied the inference slot, followed by the successful retry.
-
-In D04 the initial response gave the infant's fields as bare values. The recorded recovery pass supplied citations, but also proposed a maternal regimen for the infant. The merge only repairs non-null proposals from the initial reading. A withheld dose, route or start date stays unknown. When the readings differ, a literal original term found in the second reading's cited passage can be retained at low confidence. Other disagreements become unknown. The infant's diagnosis is linked to the sentence naming neonatal adaptation syndrome. D04's primary recording also preserves one interrupted attempt without a response body when the batch worker restarted with a longer timeout.
-
-The confidence gate reserves high confidence for model-high proposals with direct lexical support in the cited passages. It compares numerical quantities, dates in unambiguous formats and each proposed list member. An indirectly supported code, an approximate date or a normalized abbreviation can still be extracted at medium confidence. The original model confidence is available in the fixture. A literal match can still refer to the wrong patient or medicine.
+**Confidence.** High confidence is reserved for model-high proposals with direct lexical support in the cited passages: numbers, unambiguous dates and every list member. An inferred code, approximate date or normalized abbreviation can still be extracted at medium. A literal match can still refer to the wrong patient or time, as D05 shows.
 
 ## Development and AI use
 
-Codex read the requirements, inspected the bundle, authored the implementation and tests, and exercised the local tools. Qwen runs only as the extraction model. The public answers are inputs to the supplied scorer.
+Codex read the requirements, inspected the bundle, authored the implementation and tests, and exercised the local tools. The public answers are inputs to the supplied scorer.
 
-A follow-up session used Claude Code (Claude Opus 5.5). It audited the build against the brief's scoring table. It also implemented the catalog contract check, the not-evaluated rows and drift note, the Ask the report assistant and the CI workflow, each with tests. The extraction recordings and `out/` were not changed by that work, and replay still reproduces them.
+A follow-up session used Claude Code (Claude Opus 5.5). It audited the build against the brief's scoring table. It implemented the catalog contract check, the not-evaluated rows, the Ask the report assistant, scanned-report transcription, the configurable completion budget, the array reply format, provider org-ID redaction and the CI workflow, each with tests. It also ran and diagnosed the Groq experiments described above. The language models used in the pipeline are recorded in the fixtures.
 
 Codex distilled the assignment into this prompt for the UI design and screenshot review.
 
 > Design Folio as a working desk for a medicine-safety reviewer. Place the original report on the left and the active patient's catalog fields on the right. Make the evidence legible like a letter. Use a restrained green palette, a warm paper surface and an amber highlight for the selected quote. Keep status and confidence in text, keep unknown and conflict distinct, and offer a filter for fields needing attention. Put review actions beside the selected field. Make case switching, editable catalog types, keyboard navigation, review progress and empty states work on desktop and on a narrow screen. Use local assets so replay needs no internet.
 
-The first Java test run failed before the validator existed. The initial React evidence test failed before the source pane existed. A negative duplicate-matching test preceded that implementation. Subsequent tests cover all seven catalog types, real calendar dates, byte/source identity, an added field, retry and redaction, real REST mappings, stale edits, UI states, typed controls and evidence navigation. Browser smoke tests use a separate temporary review folder.
+The first Java test run failed before the validator existed. The initial React evidence test failed before the source pane existed. A negative duplicate-matching test preceded that implementation. Tests now cover all seven catalog types, real calendar dates, byte/source identity, catalog structure, an added field, retry and redaction, both reply formats, scanned-page extraction and transcription replay, the assistant's recording and citation handling, REST mappings, stale edits, UI states, typed controls and evidence navigation.
 
 ## Measured results
 
 | Measure | Observed result | Scope |
 | --- | --- | --- |
-| Public field score | 54 / 64 (84.4%) | Four supplied answer files, with penalties for confidence. |
-| Public error calibration | 2 wrong at high, 1 at medium, 0 at low | Two known values were withheld. All four public case counts matched. |
-| Public mechanical provenance | 61 / 61 extracted fields grounded | Official checker. See semantic spot checks below. |
-| Entire collection | 12 reports, 11 cases, 176 catalog fields | 164 extracted, 12 unknown, 0 marked conflict. D05 contains a missed conflict. |
-| Exact positions and shape | 295 verbatim Unicode spans, 13 files validated against the supplied schemas | The 13th file is the duplicate index. |
-| Duplicate comparison | One candidate pair, S01 and S02 | Initials EW, age 81, digoxin and overlapping reaction terms. Reporter and report date differ. S04 shares a drug with another report and formed no group. |
-| Live recording volume | 13 recordings, 15 attempts, 32,374 input and 6,130 completion tokens reported | Eleven primary text reports, one original D07 experiment and one D04 patient-specific repair. S03 is an image-only PDF with an unsupported-format result. Token totals cover successful responses with usage metadata. |
-| Local inference time | Median 308.2 seconds, longest 1,668.5 seconds | Provider-reported model time, excluding queueing and transport. The longest input had 6,421 prompt tokens. |
+| Public field score | 61 / 64 (95.3%) | Four supplied answer files, with confidence penalties. |
+| Public error calibration | 1 wrong at high, 0 at medium, 0 at low | D05's age conflict. All four public case counts matched. |
+| Public mechanical provenance | 63 / 63 extracted fields grounded | Official checker. |
+| Entire collection | 12 reports, 12 cases, 192 catalog fields | 187 extracted, 5 unknown, 0 marked conflict. D05 contains a missed conflict. |
+| Exact positions | 245 verbatim Unicode spans | `tools/verify.py`, including S03's transcript. |
+| Duplicate comparison | One candidate pair, S01 and S02 | Reporter and reaction lists differ. |
+| Active recordings | 13 extraction and transcription recordings plus 7 assistant answers, 29 attempts (9 rate-limited), 45,924 input and 11,192 completion tokens | `tools/metrics.py` also counts the history. |
+| Provider time | Median 1.75 s, longest 3.24 s | Groq-reported time, excluding spacing between calls. |
 
-**Acceptance checks.** With the model service stopped, all 36 Java tests and 14 React tests passed during final verification, including corpus replay and reviewer actions. React tests were also run during inference and operate on isolated API fixtures. TypeScript, the production build, and the root startup command passed. Chromium exercised source highlights, edits surviving reload, shortcuts, risk filtering, multiple patients, empty results, a 390-pixel viewport and the duplicate comparison. A changed-catalog browser session saved the newly configured coded value. The hosted-provider path was exercised through a loopback contract test. The committed inference used the local provider.
+**Acceptance checks.** 57 Java and 20 React tests pass, and TypeScript and the production build pass. `./replay.sh` rebuilds `out/` from the recordings without a key, and the result is identical to the live run (`tools/verify.py --compare`). The rehearsal catalog still replays, and a field moved to an unlisted section stops replay with a message naming it. With no key configured, the desk served all six suggested demo questions from their recordings. In Chromium, the D05 contradiction answer outlined the 45-year-old passage when its citation was clicked.
 
-**After the follow-up changes.** 53 Java and 19 React tests pass, TypeScript and the production build pass, and `./replay.sh` rebuilds `out/` with no diff. The rehearsal catalog still replays (D01's age becomes out of range, the new field is unrecorded), and a field moved to an unlisted section stops replay with a message naming it. In Chromium the assistant column, its offline refusal and the drift note rendered as intended.
+**Fresh checkout (local baseline).** Git Bash ran `./replay.sh` with JDK 21, an empty Maven cache, an empty key and a disabled provider endpoint, and all thirteen outputs matched. JSON writers use LF on every platform, so an identical replay leaves the files clean in Git. The CI workflow repeats that check on every push.
 
-**Fresh checkout.** Git Bash ran `./replay.sh` with JDK 21, an empty Maven cache, an empty key and a disabled provider endpoint. All thirteen outputs matched. Replaying with the rehearsal catalog added eleven unknown fields and withheld nine newly out-of-range ages. Running the baseline again restored a clean checkout. JSON writers use LF on Windows and Unix so an identical replay also leaves the files clean in Git.
-
-**Long-report spot check.** D08 produced one case, the 20 mg dose, the three diagnosis terms and the fatal outcome. Its reaction list points to three passages about dosing, sampling and treatment. The working diagnosis gives better evidence. The start date points to the product description, the clinician was categorized as another healthcare professional and the list of concomitant medicines was withheld. Reviewers can navigate each passage and correct the proposed values. The local model took about 28 minutes on this report.
-
-The public losses came from two reaction lists, one missed age conflict and two concomitant-medicine gaps. D01 returned a broad swelling term. D02 returned jaundice and omitted the diagnosed liver injury. D05 chose the header age of 54 despite a narrative age of 45. On D03 and D05 the model omitted concomitant medicines, including the explicit absence of any regular medicine in D03. The four withheld answers remain unavailable.
+The one remaining public loss is D05: the header says 54 and the narrative 45, the model chose 54 at high confidence, and the gate found "54" in its quote. Checking one quote at a time cannot see a disagreement elsewhere in the report. The assistant's recorded answer shows a second pass can. Making that pass part of extraction, and measuring false conflicts on fresh reports, is the next step.
 
 ### Official checker transcript
 
@@ -86,7 +101,7 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok suspect_drug_name             +1.0  ok
      ok suspect_drug_route            +1.0  ok
      ok suspect_drug_start_date       +1.0  ok
-     XX event_terms                   -2.0  unexpected item 'swelling'  [conf high]
+     ok event_terms                   +1.0  ok
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
      ok seriousness_criteria          +1.0  ok
@@ -95,7 +110,7 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D01: 13.0 / 16
+  D01: 16.0 / 16
 
 === D02 ===
   -- answer case 0 'Mr J.T.O.' -> output case 0
@@ -105,7 +120,7 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok suspect_drug_name             +1.0  ok
      ok suspect_drug_route            +1.0  ok
      ok suspect_drug_start_date       +1.0  ok
-     XX event_terms                   -1.0  missing required ['drug-induced liver injury']  [conf medium]
+     ok event_terms                   +1.0  ok
      ok event_onset_date              +1.0  ok
      ok event_outcome                 +1.0  ok
      ok seriousness_criteria          +1.0  ok
@@ -114,7 +129,7 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok country                       +1.0  ok
      ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D02: 14.0 / 16
+  D02: 16.0 / 16
 
 === D03 ===
   -- answer case 0 'Patient (initials withheld)' -> output case 0
@@ -131,9 +146,9 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok reporter_type                 +1.0  ok
      ok report_date                   +1.0  ok
      ok country                       +1.0  ok
-     -- concomitant_drugs             +0.0  unknown; answer has a value
+     ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D03: 15.0 / 16
+  D03: 16.0 / 16
 
 === D05 ===
   -- answer case 0 'Mr D.L.' -> output case 0
@@ -150,15 +165,15 @@ The public losses came from two reaction lists, one missed age conflict and two 
      ok reporter_type                 +1.0  ok
      ok report_date                   +1.0  ok
      ok country                       +1.0  ok
-     -- concomitant_drugs             +0.0  unknown; answer has a value
+     ok concomitant_drugs             +1.0  ok
      ok dose                          +2.0  ok
-  D05: 12.0 / 16
+  D05: 13.0 / 16
 
 ================ SUMMARY ================
 Documents scored:      4
-Field points:          54.0 / 64  (84.4%)
-Wrong at confidence:   high 2   medium 1   low 0
-Unknown, answer had one: 2
+Field points:          61.0 / 64  (95.3%)
+Wrong at confidence:   high 1   medium 0   low 0
+Unknown, answer had one: 0
 Case-count errors:     0
-Provenance:            61 of 61 extracted fields grounded (100.0%)
+Provenance:            63 of 63 extracted fields grounded (100.0%)
 ```

@@ -40,7 +40,14 @@ A case containing bare field values triggers one targeted request for properly c
 
 ## Extract a new report
 
-The committed model is **Qwen2.5-7B-Instruct**, Q4_K_M quantization, served locally by **llama.cpp** using its chat completions endpoint. The model files are separate from the repository. For local inference, install llama.cpp, obtain the model and run:
+The committed recordings come from **Groq's `qwen/qwen3.8-27b`** on its OpenAI-compatible chat completions endpoint. The same model transcribes the scanned S03. With one key in the ignored `.env` (see [`.env.example`](.env.example)), a new report takes a few seconds:
+
+```sh
+set -a; . ./.env; set +a
+java -jar target/case-intake.jar --mode=live --docs=YOUR_FOLDER --fixtures=.local/new-fixtures --out=.local/new-out
+```
+
+The first submission used **Qwen2.5-7B-Instruct** (Q4_K_M) served locally by **llama.cpp**. Its recordings remain in `fixtures/history/qwen2.5-7b/`, and NOTES compares the two. For local inference, install llama.cpp, obtain the model and run:
 
 ```sh
 llama-server -m /path/to/Qwen2.5-7B-Instruct-Q4_K_M.gguf -c 12288 --parallel 1 --alias qwen2.5-7b-instruct --host 127.0.0.1 --port 8931
