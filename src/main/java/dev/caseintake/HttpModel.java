@@ -1,0 +1,76 @@
+package dev.caseintake;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.*;
+import java.nio.file.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.Set;
+
+final class HttpModel implements LanguageModel {
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+    private final URI endpoint;
+    private final String provider, model, key;
+    private final long spacing;
+    private long nextRequest;
+
+    HttpModel(URI endpoint, String provider, String model, String key, long spacingMs) {
+        if (!"https".equals(endpoint.getScheme()) && !("http".equals(endpoint.getScheme())
+                && Set.of("localhost","127.0.0.1","[::1]").contains(endpoint.getHost())))
+            throw new IllegalArgumentException("Remote model endpoints require HTTPS");
+        this.endpoint = endpoint; this.provider = provider; this.model = model; this.key = key;
+        spacing = Math.max(0, spacingMs);
+    }
+    public Prediction predict(Path fixture, String digest, JsonNode catalog, String text) throws Exception {
+        var request = Prompt.request(model, catalog, text);
+        var record = Json.object().put("source_sha256", digest).put("provider",provider);
+        record.set("request",request);
+        var attempts = record.putArray("attempts");
+        if (Files.exists(fixture)) {
+            var saved = Json.read(fixture);
+            if (!saved.path("request").equals(request) || !saved.path("source_sha256").asText().equals(digest)
+                    || !saved.path("provider").asText().equals(provider))
+                throw new IOException("Different existing recording. Choose a fresh --fixtures directory.");
+            var previous = saved.required("attempts");
+            if (previous.path(previous.size()-1).path("status").asInt()==200)
+                return new Recording().predict(fixture,digest,catalog,text);
+            previous.forEach(attempts::add);
+        }
+        var builder = HttpRequest.newBuilder(endpoint).timeout(Duration.ofMinutes(15))
+            .header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(request.toString()));
+        if (!key.isBlank()) builder.header("Authorization","Bearer "+key);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            Thread.sleep(Math.max(0, nextRequest - System.currentTimeMillis()));
+            nextRequest = System.currentTimeMillis() + spacing;
+            var entry = attempts.addObject();
+            Json.write(fixture,record);
+            HttpResponse<String> result;
+            try { result = client.send(builder.build(),HttpResponse.BodyHandlers.ofString()); }
+            catch (IOException failed) {
+                entry.put("error",failed.getClass().getSimpleName());
+                Json.write(fixture,record);
+                if (attempt == 2) throw failed;
+                Thread.sleep(1000L << attempt);
+                continue;
+            }
+            String body = key.isBlank() ? result.body() : result.body().replace(key,"[redacted]");
+            entry.put("status",result.statusCode());
+            try { entry.set("body", Json.parse(body)); } catch (IllegalArgumentException invalid) { entry.put("body",body); }
+            Json.write(fixture,record);
+            if (result.statusCode()==200) return new Recording().predict(fixture,digest,catalog,text);
+            if (attempt == 2 || (result.statusCode()!=429 && result.statusCode()<500))
+                throw new IOException("Model returned HTTP "+result.statusCode()+"; inspect the recording.");
+            long seconds = retryDelay(result.headers().firstValue("Retry-After").orElse(""),attempt);
+            if (seconds > 60) throw new IOException("Quota wait is "+seconds+" seconds. Resume after the quota resets.");
+            Thread.sleep(seconds * 1000);
+        }
+        throw new IOException("Model request failed after retries.");
+    }
+    static long retryDelay(String header,int attempt) {
+        try { return Math.max(0,Long.parseLong(header)); } catch (NumberFormatException ignored) { }
+        try { return Math.max(0, Duration.between(Instant.now(),ZonedDateTime.parse(header, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant()).toSeconds()); }
+        catch (DateTimeException ignored) { return 1L << attempt; }
+    }
+}

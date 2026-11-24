@@ -1,0 +1,89 @@
+package dev.caseintake;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.util.*;
+import java.util.regex.Pattern;
+
+@RestController
+@RequestMapping("/api")
+public class ReviewApi {
+    private final Path docs, outputs, definitions, reviews;
+    private static final Pattern HEADING = Pattern.compile("(?im)^(?:Subject|Re):\\s*(.+)$");
+
+    ReviewApi(@Value("${intake.docs:documents}") Path docs, @Value("${intake.out:out}") Path outputs,
+              @Value("${intake.catalog:catalog/field_catalog.json}") Path definitions,
+              @Value("${intake.reviews:review-state}") Path reviews) {
+        this.docs=docs; this.outputs=outputs; this.definitions=definitions; this.reviews=reviews;
+    }
+    @GetMapping("/catalog") JsonNode catalog() throws IOException { return Json.read(definitions); }
+    @GetMapping("/documents") JsonNode documents() throws IOException {
+        var list = Json.array();
+        for (var source : Sources.discover(docs).entrySet()) {
+            String id = source.getKey();
+            if (!Files.exists(outputs.resolve(id+".json"))) continue;
+            var detail = detail(id,source.getValue());
+            var cases = detail.at("/extraction/cases");
+            var summary = list.addObject().put("id",id).put("title",detail.get("title").asText())
+                .put("caseCount",cases.size()).put("reviewed",detail.path("reviews").size());
+            summary.set("flags",detail.at("/extraction/flags"));
+        }
+        return list;
+    }
+    @GetMapping("/documents/{id}") JsonNode document(@PathVariable String id) throws IOException {
+        return detail(id,source(id));
+    }
+    private Path source(String id) throws IOException {
+        Path source = Sources.discover(docs).get(id);
+        if (source == null || !Files.isRegularFile(outputs.resolve(id+".json")))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Document not found");
+        return source;
+    }
+    private ObjectNode detail(String id,Path source) throws IOException {
+        String text = source.toString().endsWith(".txt") ? Files.readString(source) : "";
+        var extraction = Json.read(outputs.resolve(id+".json"));
+        String fingerprint = Sources.digest((text+"\n"+extraction+"\n"+catalog()).getBytes(StandardCharsets.UTF_8));
+        var heading = HEADING.matcher(text);
+        String title = heading.find() ? heading.group(1).strip() : text.lines().filter(l -> !l.isBlank()).findFirst().orElse("Scanned report");
+        var detail = Json.object().put("id",id).put("title",title).put("text",text).put("revision",fingerprint);
+        detail.set("extraction",extraction);
+        Path file = reviews.resolve(fingerprint+".json");
+        detail.set("reviews",Files.exists(file) ? Json.read(file) : Json.object());
+        return detail;
+    }
+    @PatchMapping("/documents/{id}/cases/{caseIndex}/fields/{fieldId}")
+    synchronized JsonNode review(@PathVariable String id,@PathVariable int caseIndex,@PathVariable String fieldId,
+                                @RequestBody JsonNode body) throws IOException {
+        var detail = detail(id,source(id));
+        if (!detail.get("revision").asText().equals(body.path("revision").asText()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Source or catalog changed; reload the document.");
+        var c = detail.at("/extraction/cases").path(caseIndex);
+        if (!c.path("fields").has(fieldId)) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Unknown case or field");
+        String action = body.path("action").asText();
+        if (!Set.of("accepted","rejected","edited").contains(action))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unsupported review action");
+        var review = Json.object().put("action",action);
+        if (action.equals("edited")) {
+            var spec = java.util.stream.StreamSupport.stream(catalog().required("fields").spliterator(),false)
+                .filter(f -> f.path("id").asText().equals(fieldId)).findFirst()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,"Field missing from catalog"));
+            var value = body.path("value");
+            Rules.violation(spec,value).ifPresent(error -> { throw new ResponseStatusException(HttpStatus.BAD_REQUEST,error); });
+            review.set("value",value);
+        }
+        var state = (ObjectNode) detail.required("reviews");
+        String key = caseIndex+"/"+fieldId;
+        if (!Objects.equals(state.get(key),body.get("previous")) && !(state.get(key)==null && body.path("previous").isNull()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Another reviewer changed this field; reload.");
+        state.set(key,review);
+        Json.write(reviews.resolve(detail.get("revision").asText()+".json"),state);
+        return state;
+    }
+}
