@@ -84,7 +84,7 @@ java -jar target/case-intake.jar --mode=replay --out=.local/replay-check
 python tools/verify.py --compare .local/replay-check
 ```
 
-Use `mvnw.cmd` on Windows. `./mvnw -o test` exercises the cached build without remote dependency resolution. Tests use synthetic inputs, temporary directories and a loopback model stub. The supplied checker grades the four public answers. The verifier checks case indices, catalog coverage and exact Unicode offsets for all outputs.
+[The verify workflow](.github/workflows/verify.yml) runs the type check, both test suites, the production build, `./replay.sh` with a byte-identical `out/` check, the span verifier and the public checker on every push, without a key. Use `mvnw.cmd` on Windows. `./mvnw -o test` exercises the cached build without remote dependency resolution. Tests use synthetic inputs, temporary directories and a loopback model stub. The supplied checker grades the four public answers. The verifier checks case indices, catalog coverage and exact Unicode offsets for all outputs.
 
 ## API and storage
 
@@ -97,8 +97,28 @@ For the optional real-browser regression, install Python Playwright and its Chro
 | GET | `/api/documents` | Summaries with titles, case counts, flags and review counts |
 | GET | `/api/documents/{id}` | Source text, extraction, revision and reviewer decisions |
 | PATCH | `/api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Updated decision map |
+| GET | `/api/assistant` | Whether a live model answers new questions |
+| POST | `/api/documents/{id}/ask` | A cited answer to a reviewer's question |
 
 PATCH a JSON object with `action` (`accepted`, `rejected` or `edited`), the document `revision`, the field's `previous` decision (initially null), and a typed `value` for an edit. The server revalidates edits. A stale revision or competing field decision returns HTTP 409. Decisions survive restarts under the ignored `review-state/` directory. The model output remains available for comparison.
+
+The pipeline and the API both check the catalog's structure before using it: unique field IDs, one of the seven types, a listed section, options only on coded types, and `pattern` only on strings and `min`/`max` only on numbers. A broken edit fails with the field's name instead of producing silent unknowns. When the served outputs predate the active catalog, the desk names the fields that were not evaluated and asks for a replay.
+
+## Ask the report
+
+**Ask the report** opens a third column. Ask about the selected field or the whole report, or pick a suggested question such as *Does anything in the report contradict this Age (years)?* The assistant sees the same numbered passages as extraction, with processor-directed paragraphs masked, plus the current extraction. It answers in plain text and cites passage IDs. Java resolves each citation to exact offsets and drops any it cannot locate, reporting how many were dropped. Click a citation to outline that passage in the source. The assistant never changes a field.
+
+Each exchange is recorded under `fixtures/assistant/<document>/`, keyed by a hash of the exact messages, so a recorded answer replays offline. Without `MODEL_ENDPOINT` the desk serves recorded answers only and says so when a question has none. It never calls a network by default. To ask new questions, start the desk with the provider variables used for live extraction. For example, with Groq's OpenAI-compatible endpoint (check the current model ID in the Groq console):
+
+```powershell
+$env:MODEL_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
+$env:MODEL_PROVIDER = 'groq'
+$env:MODEL_NAME = 'llama-3.3-70b-versatile'
+$env:MODEL_API_KEY = Read-Host 'Groq API key' -MaskInput
+java -jar target/case-intake.jar
+```
+
+`ASSISTANT_TIMEOUT_SECONDS` bounds one answer (default 90). Answers are served one at a time, respecting `MODEL_INTERVAL_MS` and provider rate limits.
 
 ## Walkthrough and handoff
 

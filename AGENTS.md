@@ -15,6 +15,8 @@ Read **README.md** for commands, **NOTES.md** for measured results and **docs/LI
 | Change evidence handling | `Evidence.java`, `Extraction.java`, `ui/Source.tsx` | ExtractionTest, ReplayTest, Source.test.tsx and tools/verify.py. |
 | Change one-case recovery or confidence | `CaseRepair.java`, `Confidence.java`, `Canonicalization.java` | CaseRepairTest, ConfidenceTest and CanonicalizationTest. Keep both original and recovery recordings. |
 | Change validation | `Rules.java` | CatalogTest and an API edit. Extractor and reviewer edits share these checks. |
+| Change catalog structure rules | `CatalogCheck.java` | CatalogTest and ReviewApiTest. The committed catalog must pass. |
+| Change the reviewer assistant | `Assistant.java`, `AssistantApi.java`, `ui/AskPanel.tsx` | AssistantTest on loopback and AskPanel.test.tsx. Recorded answers live in `fixtures/assistant/`. |
 | Change review handling | `ReviewApi.java`, `ui/App.tsx`, `ui/Fields.tsx`, `ui/FieldEditor.tsx` | ReviewApiTest, UI tests and a browser round trip. |
 | Understand the command line | `Intake.java`, `Sources.java`, `replay.sh` | Run against a temporary document folder. |
 | Verify cold-checkout replay | `OfflineReplay.java` and `Pipeline.java` | Run `./replay.sh` on JDK 21 with empty Maven caches. The shell and Spring entry points share the pipeline. |
@@ -35,7 +37,7 @@ Java files live in `src/main/java/dev/caseintake/` and tests in the matching `sr
 
 The local assessment is complete. All eight core reports and four stretch inputs have outputs. The eleven text reports have genuine primary recordings. D04 also has a patient-specific recording, and the original D07 experiment is preserved in `fixtures/history/`. The single duplicate candidate is S01/S02. Source, fixtures, benchmark and live-session drills are in Git. Model weights and disposable experiments stay on the machine.
 
-The verified baseline is 54 / 64 public points, 295 exact Unicode spans across 12 reports, 36 passing Java tests and 14 passing frontend tests. A fresh clone reproduced the entire output set with only the JDK and Git Bash. The same clone replayed the modified catalog, then reproduced the original set again with a clean worktree. The model service was stopped during these checks. The browser smoke exercised both the review desk and the duplicate comparison. See NOTES for the model's observed mistakes.
+The verified baseline is 54 / 64 public points, 295 exact Unicode spans across 12 reports, 53 passing Java tests and 19 passing frontend tests (36 and 14 before the catalog check and assistant were added). A fresh clone reproduced the entire output set with only the JDK and Git Bash. The same clone replayed the modified catalog, then reproduced the original set again with a clean worktree. The model service was stopped during these checks. The browser smoke exercised both the review desk and the duplicate comparison. See NOTES for the model's observed mistakes.
 
 Inspect `git status --short` and `git log -6 --oneline` first. Use `npm start` for offline review from prepared dependencies. Start `npm run model` separately for a new live extraction on this machine. For an interrupted live run, check which fixtures have a final 200 response. Repeat the same live command to reuse completed documents. A changed source or prompt requires a fresh recording directory. If a model call is still running, wait for it to finish before launching another writer.
 

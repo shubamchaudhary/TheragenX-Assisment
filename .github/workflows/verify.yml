@@ -1,0 +1,46 @@
+name: verify
+
+# The reviewer's acceptance checks, run on every push without a key or a model.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MODEL_ENDPOINT: ""
+      MODEL_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install frontend dependencies
+        run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Frontend tests
+        run: npm test
+      - name: Backend tests
+        run: ./mvnw -B test
+      - name: Production build
+        run: npm run build
+      - name: Replay the recordings offline and require identical outputs
+        run: |
+          ./replay.sh
+          git diff --exit-code -- out
+      - name: Verify every cited span against the source text
+        run: python3 tools/verify.py
+      - name: Score the four public answers
+        run: python3 tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
