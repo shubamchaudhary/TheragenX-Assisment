@@ -1,0 +1,187 @@
+{
+  "document_id" : "S01",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Case 1",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "EW",
+        "note" : "Removed full stops from the source abbreviation E.W. The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
+          "start" : 357,
+          "end" : 460
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 81,
+        "provenance" : [ {
+          "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
+          "start" : 357,
+          "end" : 460
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "female",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
+          "start" : 357,
+          "end" : 460
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "digoxin",
+        "provenance" : [ {
+          "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
+          "start" : 357,
+          "end" : 460
+        }, {
+          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
+          "start" : 461,
+          "end" : 582
+        }, {
+          "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\".",
+          "start" : 887,
+          "end" : 1065
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 0.25,
+        "provenance" : [ {
+          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
+          "start" : 461,
+          "end" : 582
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
+          "start" : 461,
+          "end" : 582
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
+          "start" : 461,
+          "end" : 582
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-01-05",
+        "provenance" : [ {
+          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
+          "start" : 461,
+          "end" : 582
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "nausea", "dizziness", "bradycardia" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\".",
+          "start" : 887,
+          "end" : 1065
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-02-13",
+        "provenance" : [ {
+          "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\".",
+          "start" : 887,
+          "end" : 1065
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "recovered",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The daughter told us today that digoxin was stopped in hospital, that the heart rate has returned to normal and that her mother is back home and feeling well.",
+          "start" : 1177,
+          "end" : 1335
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The daughter told us today that digoxin was stopped in hospital, that the heart rate has returned to normal and that her mother is back home and feeling well.",
+          "start" : 1177,
+          "end" : 1335
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "pharmacist",
+        "provenance" : [ {
+          "quote" : "I am a community pharmacist in Freiburg, Germany, and I wish to report a suspected adverse reaction to one of your products.",
+          "start" : 231,
+          "end" : 355
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-02-20",
+        "provenance" : [ {
+          "quote" : "Date: Fri, 20 Feb 2026 16:42:10 +0100",
+          "start" : 172,
+          "end" : 209
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "DE",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "I am a community pharmacist in Freiburg, Germany, and I wish to report a suspected adverse reaction to one of your products.",
+          "start" : 231,
+          "end" : 355
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "bisoprolol", "apixaban" ],
+        "provenance" : [ {
+          "quote" : "She also takes bisoprolol 2.5 mg once daily and apixaban 5 mg twice daily.",
+          "start" : 583,
+          "end" : 657
+        } ]
+      }
+    }
+  } ]
+}
