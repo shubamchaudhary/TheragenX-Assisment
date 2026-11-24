@@ -5,10 +5,19 @@ interface Props {
   text: string;
   fields: Record<string, Field>;
   selected: string;
+  passageIndex?: number;
   onSelect: (id: string) => void;
 }
-export function Source({ text, fields, selected, onSelect }: Props) {
+export function Source({
+  text,
+  fields,
+  selected,
+  passageIndex = 0,
+  onSelect,
+}: Props) {
   const paper = useRef<HTMLDivElement>(null);
+  const selectedPassages = fields[selected]?.provenance ?? [];
+  const focus = selectedPassages[passageIndex] ?? selectedPassages[0];
   const pieces = useMemo(() => {
     const chars = Array.from(text);
     const spans = Object.entries(fields).flatMap(([id, f]) =>
@@ -27,7 +36,7 @@ export function Source({ text, fields, selected, onSelect }: Props) {
   }, [text, fields]);
   useEffect(() => {
     const match = paper.current?.querySelector<HTMLElement>(
-      '[data-active="true"]',
+      '[data-focus="true"]',
     );
     // Only the source pane scrolls; keep the field under the reviewer's pointer.
     const pane = paper.current?.parentElement;
@@ -40,7 +49,7 @@ export function Source({ text, fields, selected, onSelect }: Props) {
           behavior: "instant",
         });
     }
-  }, [pieces, selected]);
+  }, [pieces, selected, passageIndex]);
   return (
     <div className="paper-text" ref={paper}>
       {pieces.map((p) => {
@@ -51,6 +60,7 @@ export function Source({ text, fields, selected, onSelect }: Props) {
             role="button"
             tabIndex={0}
             data-active={active}
+            data-focus={!!focus && p.start === focus.start}
             key={p.start}
             onClick={() => onSelect(active ? selected : p.ids[0])}
             onKeyDown={(e) => {

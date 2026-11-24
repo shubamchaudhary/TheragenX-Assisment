@@ -27,6 +27,7 @@ Java files live in `src/main/java/dev/caseintake/` and tests in the matching `sr
 - Maintain a stable Unicode code-point index into the exact UTF-8 source. Preserve source bytes in Git. If the passage segmentation changes, version the index or regenerate the affected recordings. A recording contains the original numbered passages.
 - Keep `answers/` and `schema/EXAMPLE-output-D01.json` out of extraction, prompts and fixture generation. Use answers only to evaluate after inference.
 - Preserve real provider requests, responses and failed attempts. Generate `out/` through the CLI. Never invent a successful exchange or silently repair a field in a fixture.
+- `fixtures/history/` holds superseded experiments for audit. Active replay reads the document recording and, when needed, the matching `fixtures/repairs/` recording. `tools/metrics.py` includes the historical calls in total inference volume.
 - Keep keys in process environment and review decisions in the ignored local directory. Use scratch directories for interview drills.
 - A matching source span establishes mechanical grounding. Human or labeled evaluation establishes semantic correctness.
 

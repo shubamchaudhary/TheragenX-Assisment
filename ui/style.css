@@ -244,7 +244,11 @@ h2 {
 .source-meta > span {
   color: #b0bbb0;
 }
-.source-meta > .excluded-note {margin-left:auto;color:#805f26;font-size:11px}
+.source-meta > .excluded-note {
+  margin-left: auto;
+  color: #805f26;
+  font-size: 11px;
+}
 .paper-scroll,
 .fields-scroll {
   overflow: auto;
@@ -303,6 +307,15 @@ mark[data-active="true"] {
 .source-count {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
+}
+.passage-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.passage-nav button {
+  padding: 3px;
+  border-radius: 4px;
 }
 .filters {
   display: flex;
@@ -703,7 +716,9 @@ kbd {
   .navigator button {
     padding: 0 7px;
   }
-  .report-title { font-size: 11px; }
+  .report-title {
+    font-size: 11px;
+  }
   h1 {
     font-size: 31px;
   }

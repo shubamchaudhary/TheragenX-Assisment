@@ -91,7 +91,10 @@ export function App() {
         if (!controller.signal.aborted) {
           setData(d);
           const entries = Object.entries(d.extraction.cases[0]?.fields ?? {});
-          select((entries.find(([,field]) => field.provenance?.length) ?? entries[0])?.[0] ?? "");
+          select(
+            (entries.find(([, field]) => field.provenance?.length) ??
+              entries[0])?.[0] ?? "",
+          );
         }
       })
       .catch((e) => {
@@ -100,6 +103,9 @@ export function App() {
     return () => controller.abort();
   }, [id, retry]);
   const patient = data?.extraction.cases[patientNo];
+  const [passageIndex, setPassageIndex] = useState(0);
+  const passageCount = patient?.fields[selected]?.provenance?.length ?? 0;
+  useEffect(() => setPassageIndex(0), [id, patientNo, selected]);
   const visible =
     catalog?.fields.filter(
       (s) =>
@@ -265,7 +271,9 @@ export function App() {
               >
                 <FileStack size={15} />
                 {id}
-                <span>/ {docs.length} {docs.length === 1 ? "report" : "reports"}</span>
+                <span>
+                  / {docs.length} {docs.length === 1 ? "report" : "reports"}
+                </span>
                 <ChevronDown size={13} />
               </button>
               <button
@@ -310,9 +318,18 @@ export function App() {
                   <FileText size={14} />
                   <b>{id}</b>
                   <span> / </span>
-                  {data.format === "PDF" ? "Scanned document" : "Original report"}
-                  {data.extraction.flags.includes("embedded_instruction_ignored") && (
-                    <span className="excluded-note" title="A paragraph addressed to automated systems was excluded from the model input. The original report is displayed below.">Instruction excluded</span>
+                  {data.format === "PDF"
+                    ? "Scanned document"
+                    : "Original report"}
+                  {data.extraction.flags.includes(
+                    "embedded_instruction_ignored",
+                  ) && (
+                    <span
+                      className="excluded-note"
+                      title="A paragraph addressed to automated systems was excluded from the model input. The original report is displayed below."
+                    >
+                      Instruction excluded
+                    </span>
                   )}
                 </div>
                 <div className="paper-scroll">
@@ -321,12 +338,17 @@ export function App() {
                       text={data.text}
                       fields={patient?.fields ?? {}}
                       selected={selected}
+                      passageIndex={passageIndex}
                       onSelect={(k) => pickField(k, true)}
                     />
                   ) : (
                     <div className="empty">
                       <ScanText />
-                      <h3>{data.format === "PDF" ? "Image-only report" : "No readable text"}</h3>
+                      <h3>
+                        {data.format === "PDF"
+                          ? "Image-only report"
+                          : "No readable text"}
+                      </h3>
                       <p>No text transcript is available.</p>
                     </div>
                   )}
@@ -334,6 +356,33 @@ export function App() {
                 <div className="source-footer">
                   <span className="legend-mark" />
                   Selected evidence
+                  {passageCount > 1 && (
+                    <div className="passage-nav">
+                      <button
+                        aria-label="Previous evidence passage"
+                        disabled={passageIndex === 0}
+                        onClick={() =>
+                          setPassageIndex((i) => Math.max(0, i - 1))
+                        }
+                      >
+                        <ArrowLeft size={12} />
+                      </button>
+                      <span aria-live="polite">
+                        {passageIndex + 1} of {passageCount}
+                      </span>
+                      <button
+                        aria-label="Next evidence passage"
+                        disabled={passageIndex >= passageCount - 1}
+                        onClick={() =>
+                          setPassageIndex((i) =>
+                            Math.min(passageCount - 1, i + 1),
+                          )
+                        }
+                      >
+                        <ArrowRight size={12} />
+                      </button>
+                    </div>
+                  )}
                   <span className="source-count">
                     {Array.from(data.text).length.toLocaleString()} characters
                   </span>

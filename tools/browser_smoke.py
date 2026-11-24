@@ -28,8 +28,9 @@ def select_report(page, report_id):
     expect(page.locator(".source-meta b")).to_have_text(report_id)
 
 
-def exercise(base, tmp):
+def exercise(base):
     summaries = json.load(urlopen(base + "/api/documents"))
+    pairs = json.load(urlopen(base + "/api/duplicates"))["groups"]
     single = next(d for d in summaries if d["caseCount"] == 1)
     multi = next(d for d in summaries if d["caseCount"] > 1)
     empty = next(d for d in summaries if d["caseCount"] == 0 and "unsupported_format" not in d["flags"])
@@ -65,12 +66,21 @@ def exercise(base, tmp):
         expect(patient).to_have_value("1")
         select_report(page, empty["id"])
         expect(page.get_by_text("No case to review")).to_be_visible()
+        if pairs:
+            select_report(page, pairs[0]["document_ids"][0])
+            page.get_by_role("button", name="Compare reports", exact=True).click()
+            expect(page.locator(".paired-sources article")).to_have_count(2)
+            page.get_by_role("checkbox", name="Show differences only").check()
+            expect(page.locator(".comparison tbody").get_by_text("Match", exact=True)).to_have_count(0)
+            page.get_by_role("button", name="Close dialog").click()
         select_report(page, single["id"])
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         browser.close()
     print("Browser passed: source highlight, persisted edit, shortcuts, risk filter, patient switch, case-free report, mobile width.")
+    if pairs:
+        print("Duplicate comparison passed for", ", ".join(pairs[0]["document_ids"]))
 
 
 def main():
@@ -92,7 +102,7 @@ def main():
                         break
                     except OSError:
                         time.sleep(0.5)
-                exercise(base, tmp)
+                exercise(base)
             finally:
                 process.terminate()
                 process.wait(timeout=20)

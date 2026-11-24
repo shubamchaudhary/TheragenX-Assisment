@@ -7,6 +7,7 @@ flowchart LR
     Prompt --> Model[Live model]
     Model --> Fixture[Recorded exchange]
     Fixture --> Check[Validate fields and locate evidence]
+    Text --> Check
     Catalog --> Check
     Check --> Output[Extraction JSON]
     Output --> API[Spring REST API]
