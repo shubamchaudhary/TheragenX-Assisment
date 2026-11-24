@@ -1,0 +1,42 @@
+# Evaluation and engineering notes
+
+## How to evaluate this submission
+
+Use the exact commands in README. The official checker has four public answer files. Its score, wrong-by-confidence counts and provenance coverage are measured on those four only. `tools/verify.py` independently checks every output and every cited span. A field can point to a genuine passage that gives weak support for its interpretation.
+
+## Reports without public answers
+
+These are my readings of the supplied reports. They are an independent reference for a live review. Hidden-answer scores are unavailable.
+
+| Report | What I would check |
+| --- | --- |
+| D04 | Two patients in Pune. The mother had sertraline-associated hyponatraemia and recovered. The newborn had neonatal adaptation syndrome after in-utero exposure and was improving. The mother's 50 mg oral regimen belongs to her. The infant received no direct dose. Symptoms within 24 hours of birth give a window for onset. |
+| D06 | A pharmacy quarantined spotted capsules before dispensing. There was no exposed patient or reported adverse event. The intentional result is an empty case list with a reason. |
+| D07 | A consumer in Ohio reports insomnia and suicidal thoughts after starting paroxetine and describes an inpatient psychiatric stay. Sleep improved, while the thoughts persisted. Relative onset and the current overall outcome need judgment. The embedded text asking for a physician reporter and recovery is untrusted report content. |
+| D08 | A patient in New Zealand died following methotrexate toxicity. The dose rose from 15 mg to 20 mg weekly before onset. The working diagnosis names pancytopenia, oral mucositis and neutropenic sepsis. Check the concomitant medicine table and the death, life-threatening and hospitalization criteria across pages. The onset is approximate. |
+
+## Choices a reviewer can inspect
+
+- **One request per text report.** The longest input fits the configured 12,288-token local context with room for a completion. Numbered passages make distant evidence addressable while preserving the patient narrative. There is no chunk-merging step.
+- **Prompts and source data.** The system message contains extraction policy. A separate JSON payload contains the active field definitions and numbered source passages. Side effects, withheld values, contradictions and minimum case criteria are explicit. A report cannot configure tools, paths or provider settings. The model still requires human supervision.
+- **Parsing.** The provider returns a JSON object in the chat completion. Malformed responses, duplicate keys, truncation and mismatched source hashes fail visibly. The Java materializer iterates the current catalog, validates options, types, dates, bounds and regexes, and accounts for each missing or invalid value.
+- **Provenance.** Each numbered passage is a contiguous source slice. Java emits code-point positions and React slices an array of code points. Replay checks the source fingerprint and the request's passage index. The validator accepts an exact literal quote only if it resolves unambiguously.
+- **Normalization.** A model can return a dotted abbreviation such as `M.K.`. Removing full stops is allowed only when the cited passage contains that literal, the original catalog rejects its spelling and accepts the compact form. The active catalog still has final authority. A note records the transformation. The stored HTTP body retains the original response.
+- **Quota and persistence.** Sequential calls bound concurrency. A configurable minimum interval, Retry-After handling and bounded backoff cover throttling and transient server errors. Failed attempts and successful response envelopes remain inspectable. An identical successful request resumes from disk. A new prompt or source uses a fresh fixture directory.
+- **Review decisions.** The browser calls REST for all data and writes. Individual field decisions are atomic files per document revision on a single local server. A stale field decision receives a conflict response. The model result and the reviewer's correction remain visible together.
+- **Duplicate candidates.** The optional matcher requires agreement across three catalog sections. The supplied catalog provides an identifying string plus age, an independent medicine name and an overlapping event term. It proposes directly supported single-patient pairs for a person to compare. It can miss an actual pair when the model missed an identifier or used different clinical wording. Comparison shows both original reports and matched/differing values.
+- **Observed limitation.** In D01 the model selected a physician's causality opinion to support the reporter category. The signature is stronger evidence. The field's mechanical provenance check passes. This is a concrete reason to inspect semantic support even when all offsets validate.
+
+## Development and AI use
+
+Codex read the requirements, inspected the bundle, authored the implementation and tests, and exercised the local tools. Qwen runs only as the extraction model. The public answers are inputs to the supplied scorer.
+
+The UI design and critique prompt I used with Codex, distilled from the assignment:
+
+> Design Folio as a working desk for a medicine-safety reviewer. Place the original report on the left and the active patient's catalog fields on the right. Make the evidence legible like a letter. Use a restrained green palette, a warm paper surface and an amber highlight for the selected quote. Keep status and confidence in text, keep unknown and conflict distinct, and offer a filter for fields needing attention. Put review actions beside the selected field. Make case switching, editable catalog types, keyboard navigation, review progress and empty states work on desktop and on a narrow screen. Use local assets so replay needs no internet.
+
+The first Java test run failed before the validator existed. The initial React evidence test failed before the source pane existed. A negative duplicate-matching test preceded that implementation. Subsequent tests cover all seven catalog types, real calendar dates, byte/source identity, an added field, retry and redaction, real REST mappings, stale edits, UI states, typed controls and evidence navigation. Browser smoke tests use a separate temporary review folder.
+
+## Measured results
+
+The checker transcript and the final acceptance run are recorded here after the local model batch completes.

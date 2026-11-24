@@ -1,0 +1,173 @@
+{
+  "document_id" : "D01",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Case 1",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "MK",
+        "note" : "Removed full stops from the source abbreviation M.K.",
+        "provenance" : [ {
+          "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
+          "start" : 201,
+          "end" : 347
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 54,
+        "provenance" : [ {
+          "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
+          "start" : 201,
+          "end" : 347
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "female",
+        "provenance" : [ {
+          "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
+          "start" : 201,
+          "end" : 347
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "amoxicillin",
+        "provenance" : [ {
+          "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
+          "start" : 349,
+          "end" : 480
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 500,
+        "provenance" : [ {
+          "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
+          "start" : 349,
+          "end" : 480
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
+          "start" : 349,
+          "end" : 480
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "oral",
+        "provenance" : [ {
+          "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
+          "start" : 349,
+          "end" : 480
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-03-02",
+        "provenance" : [ {
+          "quote" : "She took the first dose on 2 March 2026.",
+          "start" : 481,
+          "end" : 521
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "rash", "swelling" ],
+        "provenance" : [ {
+          "quote" : "On 4 March 2026 she developed a widespread pruritic maculopapular rash on the trunk and limbs, followed within hours by swelling of the lips and periorbital area.",
+          "start" : 523,
+          "end" : 685
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-03-04",
+        "provenance" : [ {
+          "quote" : "On 4 March 2026 she developed a widespread pruritic maculopapular rash on the trunk and limbs, followed within hours by swelling of the lips and periorbital area.",
+          "start" : 523,
+          "end" : 685
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "recovered",
+        "provenance" : [ {
+          "quote" : "The rash and the facial swelling resolved completely by 7 March 2026 and she was discharged home.",
+          "start" : 868,
+          "end" : 965
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "hospitalization" ],
+        "provenance" : [ {
+          "quote" : "She attended the emergency department and was admitted for observation.",
+          "start" : 686,
+          "end" : 757
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "physician",
+        "provenance" : [ {
+          "quote" : "In my opinion the reaction is probably related to amoxicillin.",
+          "start" : 1036,
+          "end" : 1098
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-03-10",
+        "provenance" : [ {
+          "quote" : "Date: 10 March 2026",
+          "start" : 68,
+          "end" : 87
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "GB",
+        "provenance" : [ {
+          "quote" : "Leeds, United Kingdom",
+          "start" : 45,
+          "end" : 66
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ ],
+        "provenance" : [ {
+          "quote" : "She was not taking any other medication at the time of the reaction.",
+          "start" : 966,
+          "end" : 1034
+        } ]
+      }
+    }
+  } ]
+}
