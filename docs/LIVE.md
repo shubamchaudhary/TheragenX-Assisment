@@ -18,6 +18,14 @@ flowchart LR
 
 For a screen share, start the model server before the walkthrough. The local CPU takes several minutes per report. You can demonstrate evidence navigation or a catalog replay while an unseen report is processing.
 
+| Time in a 60-minute session | What to show |
+| --- | --- |
+| 0–10 min | Open the review desk and follow one value back to its quote. Show a public scoring mistake in NOTES and explain the correction you would make. |
+| 10–20 min | Walk through a real fixture, its validated output and a persisted review decision. Start live extraction on the new report. |
+| 20–40 min | Change the catalog, replay the existing recordings and use the new control in the browser. Show the different notes for missing and newly invalid fields. |
+| 40–55 min | Inspect the new report, replay it offline and verify the evidence offsets. Explain any value that needs a reviewer. |
+| 55–60 min | Run a focused test and show the exact commands for reproducing the result. |
+
 ## Explain one field in two minutes
 
 1. Open a report, select a field and read its highlighted evidence. Open **Edit** to see the control selected by the field's catalog type. The model's original value stays visible after an edit.
@@ -51,6 +59,8 @@ Use PowerShell 7 for `utf8NoBOM`. On other platforms create the same UTF-8 file 
 java -jar target/case-intake.jar --server.port=8081 --intake.docs=.local/live-docs --intake.out=.local/live-out
 ```
 
+On the rehearsal report above, the local live call returned one case and sixteen extracted fields. The independent verifier checked seventeen verbatim spans and found identical live and replay JSON. Those checks establish reproducibility and exact source positions. They leave the clinical interpretation for the reviewer.
+
 ## Drill 2 · Change the catalog
 
 From the repository root, run the cross-platform rehearsal. It builds a **scratch catalog**, adds a coded field and tightens an integer range. Review the diff in the console.
@@ -63,6 +73,8 @@ java -jar target/case-intake.jar --server.port=8082 --intake.catalog=.local/dril
 ```
 
 Open the second review desk. Find **Follow-up requested** in the Report section, choose **Edit**, and inspect its options. Pick a report whose recorded age exceeds the new maximum. Explain the two different unknown notes. To populate a newly added field from the source, repeat **live** extraction with the new catalog and a fresh fixture directory.
+
+In the rehearsal, D01's recorded age became unknown under the tighter range. The new field was unknown because the original recording contained no proposal for it. Selecting **Yes** and saving created a typed reviewer decision that the document endpoint returned as `"yes"`.
 
 ## Questions to rehearse
 
