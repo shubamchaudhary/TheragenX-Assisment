@@ -17,6 +17,7 @@ Read **README.md** for commands, **NOTES.md** for measured results and **docs/LI
 | Change validation | `Rules.java` | CatalogTest and an API edit. Extractor and reviewer edits share these checks. |
 | Change review handling | `ReviewApi.java`, `ui/App.tsx`, `ui/Fields.tsx`, `ui/FieldEditor.tsx` | ReviewApiTest, UI tests and a browser round trip. |
 | Understand the command line | `Intake.java`, `Sources.java`, `replay.sh` | Run against a temporary document folder. |
+| Verify cold-checkout replay | `OfflineReplay.java` and `Pipeline.java` | Run `./replay.sh` on JDK 21 with empty Maven caches. The shell and Spring entry points share the pipeline. |
 
 Java files live in `src/main/java/dev/caseintake/` and tests in the matching `src/test/java/` package. Build commands run at the repository root. Core reports and stretch reports share the same discovery and extraction path.
 

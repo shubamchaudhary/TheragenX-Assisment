@@ -1,0 +1,13 @@
+package dev.caseintake;
+
+import java.nio.file.Path;
+
+/** Cold-checkout entry point used by replay.sh. All extraction logic is shared with Spring Boot. */
+public final class OfflineReplay {
+  public static void main(String[] args) throws Exception {
+    if (args.length>1) throw new IllegalArgumentException("Usage: ./replay.sh [catalog-path]");
+    Path catalog=Path.of(args.length==1?args[0]:"catalog/field_catalog.json");
+    new Pipeline(Path.of("documents"),catalog,Path.of("fixtures"),Path.of("out"))
+        .run("replay",new Recording(),"");
+  }
+}

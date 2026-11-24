@@ -26,7 +26,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ./replay.sh path/to/modified-catalog.json
 ```
 
-Run once with the regular build above to cache dependencies. Replay uses Maven offline mode. On native Windows, the equivalent after building is:
+A fresh checkout needs only JDK 21 and a POSIX shell for this script. It compiles the same Java pipeline against the included Jackson libraries. The dependency origins and hashes are in [the replay library notice](tools/replay-lib/NOTICE.md). On native Windows, the equivalent after building is:
 
 ```powershell
 & "$env:JAVA_HOME\bin\java.exe" -jar target/case-intake.jar --mode=replay

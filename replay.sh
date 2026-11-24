@@ -6,8 +6,13 @@ if [ -n "${JAVA_HOME:-}" ]; then
   if command -v cygpath >/dev/null 2>&1; then JAVA_HOME=$(cygpath -u "$JAVA_HOME"); export JAVA_HOME; fi
   PATH="$JAVA_HOME/bin:$PATH"; export PATH
 fi
-# A fresh jar can also be in use by the running desk on Windows.
-if [ ! -f target/case-intake.jar ] || [ -n "$(find src/main pom.xml -newer target/case-intake.jar -print -quit)" ]; then
-  ./mvnw -o -q -DskipTests package
-fi
-exec java -jar target/case-intake.jar --mode=replay "--catalog=$catalog"
+# Compile the shared source directly. A fresh checkout needs only the JDK.
+classes=target/offline-replay
+mkdir -p "$classes"
+javac --release 21 -encoding UTF-8 -proc:none -classpath 'tools/replay-lib/*' \
+  -sourcepath src/main/java -d "$classes" src/main/java/dev/caseintake/OfflineReplay.java
+case "$(uname -s)" in
+  CYGWIN*|MINGW*|MSYS*) separator=';' ;;
+  *) separator=':' ;;
+esac
+exec java -classpath "$classes${separator}tools/replay-lib/*" dev.caseintake.OfflineReplay "$catalog"
