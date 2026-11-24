@@ -16,6 +16,7 @@ class CorpusReplayTest {
     Path committed = Path.of("out");
     assertThat(jsonNames(rebuilt)).containsExactlyElementsOf(jsonNames(committed));
     for (String name : jsonNames(committed)) {
+      assertThat(Files.readString(rebuilt.resolve(name))).as(name).doesNotContain("\r");
       assertThat(Json.read(rebuilt.resolve(name)))
           .as(name)
           .isEqualTo(Json.read(committed.resolve(name)));

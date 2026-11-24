@@ -1,6 +1,8 @@
 package dev.caseintake;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.util.DefaultIndenter;
+import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 import com.fasterxml.jackson.databind.*;
 import com.fasterxml.jackson.databind.node.*;
 import java.io.IOException;
@@ -11,6 +13,8 @@ public final class Json {
       new ObjectMapper()
           .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
           .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY);
+  private static final ObjectWriter FILE_WRITER =
+      MAPPER.writer(new DefaultPrettyPrinter().withObjectIndenter(new DefaultIndenter("  ", "\n")));
 
   private Json() {}
 
@@ -39,7 +43,7 @@ public final class Json {
     Files.createDirectories(parent);
     var tmp = Files.createTempFile(parent, ".writing-", ".tmp");
     try {
-      MAPPER.writerWithDefaultPrettyPrinter().writeValue(tmp.toFile(), json);
+      FILE_WRITER.writeValue(tmp.toFile(), json);
       Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     } finally {
       Files.deleteIfExists(tmp);
