@@ -49,6 +49,17 @@ The first Java test run failed before the validator existed. The initial React e
 
 ## Measured results
 
+| Measure | Observed result | Scope |
+| --- | --- | --- |
+| Public field score | 54 / 64 (84.4%) | Four supplied answer files, with penalties for confidence. |
+| Public error calibration | 2 wrong at high, 1 at medium, 0 at low | Two known values were withheld. All four public case counts matched. |
+| Public mechanical provenance | 61 / 61 extracted fields grounded | Official checker. See semantic spot checks below. |
+| Entire collection | 12 reports, 11 cases, 176 catalog fields | 164 extracted, 12 unknown, 0 marked conflict. D05 contains a missed conflict. |
+| Exact positions and shape | 295 verbatim Unicode spans, 13 files validated against the supplied schemas | The 13th file is the duplicate index. |
+| Duplicate comparison | One candidate pair, S01 and S02 | Initials EW, age 81, digoxin and overlapping reaction terms. Reporter and report date differ. S04 shares a drug with another report and formed no group. |
+| Live recording volume | 13 recordings, 15 attempts, 32,374 input and 6,130 completion tokens reported | Eleven primary text reports, one original D07 experiment and one D04 patient-specific repair. S03 is an image-only PDF with an unsupported-format result. Token totals cover successful responses with usage metadata. |
+| Local inference time | Median 308.2 seconds, longest 1,668.5 seconds | Provider-reported model time, excluding queueing and transport. The longest input had 6,421 prompt tokens. |
+
 **Long-report spot check.** D08 produced one case, the 20 mg dose, the three diagnosis terms and the fatal outcome. Its reaction list points to three passages about dosing, sampling and treatment. The working diagnosis gives better evidence. The start date points to the product description, the clinician was categorized as another healthcare professional and the list of concomitant medicines was withheld. Reviewers can navigate each passage and correct the proposed values. The local model took about 28 minutes on this report.
 
 The public losses came from two reaction lists, one missed age conflict and two concomitant-medicine gaps. D01 returned a broad swelling term. D02 returned jaundice and omitted the diagnosed liver injury. D05 chose the header age of 54 despite a narrative age of 45. On D03 and D05 the model omitted concomitant medicines, including the explicit absence of any regular medicine in D03. The four withheld answers remain unavailable.
@@ -141,4 +152,3 @@ Unknown, answer had one: 2
 Case-count errors:     0
 Provenance:            61 of 61 extracted fields grounded (100.0%)
 ```
-
