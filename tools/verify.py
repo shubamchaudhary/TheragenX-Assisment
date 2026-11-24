@@ -23,9 +23,13 @@ def verify(outputs, docs, catalog):
     for name, path in sorted(paths.items()):
         result = load(outputs / f"{name}.json")
         assert result["document_id"] == name, name
-        text = path.read_bytes().decode("utf-8") if path.suffix == ".txt" else ""
-        if not text:
+        try:
+            text = path.read_bytes().decode("utf-8") if path.suffix == ".txt" else None
+        except UnicodeDecodeError:
+            text = None
+        if text is None:
             assert result["cases"] == [] and "unsupported_format" in result["flags"], name
+            text = ""
         stats["documents"] += 1
         for index, case in enumerate(result["cases"]):
             stats["cases"] += 1

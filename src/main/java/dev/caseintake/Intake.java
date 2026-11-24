@@ -29,7 +29,8 @@ public class Intake {
         };
     var catalog = Json.read(Path.of(option(options, "catalog", "catalog/field_catalog.json")));
     var sources = Sources.discover(Path.of(option(options, "docs", "documents")));
-    if (sources.isEmpty()) throw new IllegalArgumentException("No TXT or PDF reports in the documents directory.");
+    if (sources.isEmpty())
+      throw new IllegalArgumentException("No TXT or PDF reports in the documents directory.");
     String only = option(options, "only", "");
     if (!only.isEmpty() && !sources.containsKey(only))
       throw new IllegalArgumentException("Unknown document " + only);

@@ -1,0 +1,173 @@
+{
+  "document_id" : "D03",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "male",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "unknown",
+        "note" : "Value fails the catalog pattern."
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 45,
+        "provenance" : [ {
+          "quote" : "Age: 45",
+          "start" : 305,
+          "end" : 312
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "male",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 313,
+          "end" : 322
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "ibuprofen",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food, prescribed for mechanical low back pain.",
+          "start" : 355,
+          "end" : 470
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 400,
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food, prescribed for mechanical low back pain.",
+          "start" : 355,
+          "end" : 470
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food, prescribed for mechanical low back pain.",
+          "start" : 355,
+          "end" : 470
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Ibuprofen 400 mg tablets, one tablet by mouth three times a day with food, prescribed for mechanical low back pain.",
+          "start" : 355,
+          "end" : 470
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-04-03",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Treatment started: 03/04/2026",
+          "start" : 471,
+          "end" : 500
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "upper gastrointestinal bleed" ],
+        "provenance" : [ {
+          "quote" : "On 28/04/2026 the patient passed black tarry stools and felt faint.",
+          "start" : 541,
+          "end" : 608
+        }, {
+          "quote" : "He attended the emergency department on 29/04/2026 where an upper gastrointestinal bleed from a duodenal ulcer was confirmed by endoscopy.",
+          "start" : 609,
+          "end" : 747
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-04-28",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "On 28/04/2026 the patient passed black tarry stools and felt faint.",
+          "start" : 541,
+          "end" : 608
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "recovered",
+        "provenance" : [ {
+          "quote" : "Recovered.",
+          "start" : 994,
+          "end" : 1004
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "He attended the emergency department on 29/04/2026 where an upper gastrointestinal bleed from a duodenal ulcer was confirmed by endoscopy.",
+          "start" : 609,
+          "end" : 747
+        }, {
+          "quote" : "Recovered.",
+          "start" : 994,
+          "end" : 1004
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "nurse",
+        "provenance" : [ {
+          "quote" : "Reporter: Sarah Ellison, Advanced Nurse Practitioner (independent prescriber)",
+          "start" : 174,
+          "end" : 251
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-05-15",
+        "provenance" : [ {
+          "quote" : "Report completed: 15/05/2026 (15 May 2026)",
+          "start" : 131,
+          "end" : 173
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "GB",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Stockport, Greater Manchester, United Kingdom",
+          "start" : 84,
+          "end" : 129
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "unknown",
+        "note" : "No value for this field in the recording."
+      }
+    }
+  } ]
+}
