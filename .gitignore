@@ -1,0 +1,15 @@
+target/
+node_modules/
+dist/
+.local/
+review-state/
+.env
+.env.*
+!.env.example
+*.log
+.idea/
+.vscode/
+*.iml
+__pycache__/
+test-results/
+playwright-report/
