@@ -33,6 +33,10 @@ Java files live in `src/main/java/dev/caseintake/` and tests in the matching `sr
 
 ## Resume checkpoint
 
-Inspect `git status --short` and `git log -6 --oneline` first. For an interrupted live run, check which fixtures have a final 200 response. Repeat the same live command to reuse completed documents. A changed source or prompt requires a fresh recording directory. If a model call is still running, wait for it to finish before launching another writer.
+The local assessment is complete. All eight core reports and four stretch inputs have outputs. The eleven text reports have genuine primary recordings. D04 also has a patient-specific recording, and the original D07 experiment is preserved in `fixtures/history/`. The single duplicate candidate is S01/S02. Source, fixtures, benchmark and live-session drills are in Git. Model weights and disposable experiments stay on the machine.
+
+The verified baseline is 54 / 64 public points, 295 exact Unicode spans across 12 reports, 36 passing Java tests and 14 passing frontend tests. A fresh clone reproduced the entire output set with only the JDK and Git Bash. The same clone replayed the modified catalog, then reproduced the original set again with a clean worktree. The model service was stopped during these checks. The browser smoke exercised both the review desk and the duplicate comparison. See NOTES for the model's observed mistakes.
+
+Inspect `git status --short` and `git log -6 --oneline` first. Use `npm start` for offline review from prepared dependencies. Start `npm run model` separately for a new live extraction on this machine. For an interrupted live run, check which fixtures have a final 200 response. Repeat the same live command to reuse completed documents. A changed source or prompt requires a fresh recording directory. If a model call is still running, wait for it to finish before launching another writer.
 
 For a dependency-warmed checkout, run `./mvnw -o test`, `npm test`, `npm run build`, `./replay.sh` and `python tools/verify.py`. Review the actual checker score in NOTES and check the worktree after replay. Local account settings, access tokens and this conversation are unnecessary to reproduce a committed result.
