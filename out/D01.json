@@ -1,17 +1,17 @@
 {
   "document_id" : "D01",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Case 1",
+    "label" : "Mrs M.K.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "MK",
-        "note" : "Removed full stops from the source abbreviation M.K. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "I am writing to report a suspected adverse reaction in one of my patients, Mrs M.K., a 54-year-old woman with no significant past medical history.",
           "start" : 201,
@@ -47,6 +47,10 @@
           "quote" : "Mrs M.K. was prescribed amoxicillin 500 mg capsules, one capsule orally three times daily, for a lower respiratory tract infection.",
           "start" : 349,
           "end" : 480
+        }, {
+          "quote" : "In my opinion the reaction is probably related to amoxicillin.",
+          "start" : 1036,
+          "end" : 1098
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -92,8 +96,9 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "confidence" : "high",
-        "value" : [ "rash", "swelling" ],
+        "confidence" : "medium",
+        "value" : [ "maculopapular rash", "angioedema" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "On 4 March 2026 she developed a widespread pruritic maculopapular rash on the trunk and limbs, followed within hours by swelling of the lips and periorbital area.",
           "start" : 523,
@@ -138,9 +143,13 @@
         "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "In my opinion the reaction is probably related to amoxicillin.",
-          "start" : 1036,
-          "end" : 1098
+          "quote" : "Dr Helen Carrow",
+          "start" : 1118,
+          "end" : 1133
+        }, {
+          "quote" : "Consultant Dermatologist",
+          "start" : 1134,
+          "end" : 1158
         } ]
       },
       "report_date" : {

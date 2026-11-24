@@ -1,17 +1,17 @@
 {
   "document_id" : "S02",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Case 1",
+    "label" : "E.W.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "EW",
-        "note" : "Removed full stops from the source abbreviation E.W. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
           "start" : 226,
@@ -46,28 +46,34 @@
           "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
           "start" : 226,
           "end" : 419
+        }, {
+          "quote" : "The patient had been treated with digoxin 0.25 mg orally once daily since 5 January 2026 for permanent atrial fibrillation, in addition to bisoprolol and apixaban.",
+          "start" : 421,
+          "end" : 584
+        }, {
+          "quote" : "We consider the reaction to be related to digoxin, most likely due to accumulation in the context of reduced renal clearance.",
+          "start" : 1172,
+          "end" : 1297
         } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : 0.25,
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
-          "start" : 226,
-          "end" : 419
+          "quote" : "The patient had been treated with digoxin 0.25 mg orally once daily since 5 January 2026 for permanent atrial fibrillation, in addition to bisoprolol and apixaban.",
+          "start" : 421,
+          "end" : 584
         } ]
       },
       "suspect_drug_dose_unit" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "mg",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
-          "start" : 226,
-          "end" : 419
+          "quote" : "The patient had been treated with digoxin 0.25 mg orally once daily since 5 January 2026 for permanent atrial fibrillation, in addition to bisoprolol and apixaban.",
+          "start" : 421,
+          "end" : 584
         } ]
       },
       "suspect_drug_route" : {
@@ -76,26 +82,25 @@
         "value" : "oral",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
-          "start" : 226,
-          "end" : 419
+          "quote" : "The patient had been treated with digoxin 0.25 mg orally once daily since 5 January 2026 for permanent atrial fibrillation, in addition to bisoprolol and apixaban.",
+          "start" : 421,
+          "end" : 584
         } ]
       },
       "suspect_drug_start_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-01-05",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
-          "start" : 226,
-          "end" : 419
+          "quote" : "The patient had been treated with digoxin 0.25 mg orally once daily since 5 January 2026 for permanent atrial fibrillation, in addition to bisoprolol and apixaban.",
+          "start" : 421,
+          "end" : 584
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
         "confidence" : "high",
-        "value" : [ "bradycardia", "nausea", "dizziness", "general weakness" ],
+        "value" : [ "nausea", "dizziness", "general weakness", "bradycardia", "second-degree atrioventricular block" ],
         "provenance" : [ {
           "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
           "start" : 226,
@@ -104,6 +109,10 @@
           "quote" : "From approximately 13 February 2026 she had experienced nausea, dizziness and general weakness.",
           "start" : 585,
           "end" : 680
+        }, {
+          "quote" : "On arrival her heart rate was 38 beats per minute with a second-degree atrioventricular block on the electrocardiogram.",
+          "start" : 681,
+          "end" : 800
         } ]
       },
       "event_onset_date" : {
@@ -132,9 +141,13 @@
         "value" : [ "hospitalization" ],
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "She was discharged on 19 February 2026 in good condition, fully recovered.",
-          "start" : 1096,
-          "end" : 1170
+          "quote" : "I would like to report a case of digoxin toxicity in an 81-year-old female patient (initials E.W.) who was admitted to our emergency department on 16 February 2026 with symptomatic bradycardia.",
+          "start" : 226,
+          "end" : 419
+        }, {
+          "quote" : "She was monitored on the cardiac ward for 48 hours.",
+          "start" : 977,
+          "end" : 1028
         } ]
       },
       "reporter_type" : {
@@ -143,20 +156,31 @@
         "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "With kind regards,",
-          "start" : 1299,
-          "end" : 1317
+          "quote" : "Prof.",
+          "start" : 1319,
+          "end" : 1324
+        }, {
+          "quote" : "Dr. med.",
+          "start" : 1325,
+          "end" : 1333
+        }, {
+          "quote" : "Tobias Reinholt",
+          "start" : 1334,
+          "end" : 1349
+        }, {
+          "quote" : "Senior Consultant Cardiologist",
+          "start" : 1350,
+          "end" : 1380
         } ]
       },
       "report_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-02-24",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Renal function was moderately impaired (eGFR 38 mL/min/1.73 m2).",
-          "start" : 885,
-          "end" : 949
+          "quote" : "24 February 2026",
+          "start" : 101,
+          "end" : 117
         } ]
       },
       "country" : {
@@ -165,9 +189,9 @@
         "value" : "DE",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "The serum digoxin concentration was 3.4 ng/mL (therapeutic range 0.8 to 2.0 ng/mL).",
-          "start" : 801,
-          "end" : 884
+          "quote" : "Freiburg im Breisgau, Germany",
+          "start" : 70,
+          "end" : 99
         } ]
       },
       "concomitant_drugs" : {

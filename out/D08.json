@@ -1,7 +1,7 @@
 {
   "document_id" : "D08",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
@@ -11,7 +11,7 @@
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "HMN",
-        "note" : "Removed full stops from the source abbreviation H.M.N. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Initials: H.M.N.",
           "start" : 717,
@@ -43,19 +43,31 @@
         "confidence" : "high",
         "value" : "methotrexate",
         "provenance" : [ {
+          "quote" : "This report describes the clinical course of a patient with rheumatoid arthritis who developed severe bone marrow suppression during treatment with low-dose weekly methotrexate.",
+          "start" : 315,
+          "end" : 492
+        }, {
           "quote" : "Methotrexate 2.5 mg tablets (oral).",
           "start" : 1832,
           "end" : 1867
+        }, {
+          "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis, probably precipitated by the recent dose increase in the setting of acute-on-chronic kidney impairment with reduced methotrexate clearance.",
+          "start" : 5603,
+          "end" : 5829
         } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : 20,
         "provenance" : [ {
           "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
           "start" : 2454,
           "end" : 2560
+        }, {
+          "quote" : "She had taken her weekly methotrexate dose on 17 March 2026 as scheduled.",
+          "start" : 4188,
+          "end" : 4261
         } ]
       },
       "suspect_drug_dose_unit" : {
@@ -66,6 +78,10 @@
           "quote" : "Methotrexate 2.5 mg tablets (oral).",
           "start" : 1832,
           "end" : 1867
+        }, {
+          "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+          "start" : 2454,
+          "end" : 2560
         } ]
       },
       "suspect_drug_route" : {
@@ -76,36 +92,38 @@
           "quote" : "Methotrexate 2.5 mg tablets (oral).",
           "start" : 1832,
           "end" : 1867
+        }, {
+          "quote" : "The treating rheumatologist increased the dose of methotrexate to 20 mg orally once weekly from that date.",
+          "start" : 2454,
+          "end" : 2560
         } ]
       },
       "suspect_drug_start_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2025-10-07",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Methotrexate 2.5 mg tablets (oral).",
-          "start" : 1832,
-          "end" : 1867
+          "quote" : "Methotrexate was started by the rheumatology service on 7 October 2025 at a dose of 15 mg orally once weekly, taken on Tuesdays, together with folic acid 5 mg orally once weekly on Thursdays.",
+          "start" : 1869,
+          "end" : 2060
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
-        "confidence" : "medium",
-        "value" : [ "pancytopenia", "severe oral mucositis", "neutropenic sepsis" ],
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "confidence" : "high",
+        "value" : [ "pancytopenia", "oral mucositis", "neutropenic sepsis", "bilateral pneumonia", "septic shock" ],
         "provenance" : [ {
-          "quote" : "She had taken her weekly methotrexate dose on 17 March 2026 as scheduled.",
-          "start" : 4188,
-          "end" : 4261
+          "quote" : "Methotrexate toxicity with pancytopenia, severe oral mucositis and neutropenic sepsis, probably precipitated by the recent dose increase in the setting of acute-on-chronic kidney impairment with reduced methotrexate clearance.",
+          "start" : 5603,
+          "end" : 5829
         }, {
-          "quote" : "Blood cultures, urine culture and a swab of the oral ulcers were sent.",
-          "start" : 5472,
-          "end" : 5542
+          "quote" : "Bilateral pneumonia with septic shock",
+          "start" : 10245,
+          "end" : 10282
         }, {
-          "quote" : "Omeprazole was changed to intravenous pantoprazole.",
-          "start" : 8602,
-          "end" : 8653
+          "quote" : "Neutropenia due to methotrexate toxicity",
+          "start" : 10289,
+          "end" : 10329
         } ]
       },
       "event_onset_date" : {
@@ -113,10 +131,6 @@
         "confidence" : "medium",
         "value" : "2026-03-19",
         "provenance" : [ {
-          "quote" : "Day 4 (27 March 2026): The neutrophil count showed early recovery (0.1 x 10^9/L).",
-          "start" : 8971,
-          "end" : 9052
-        }, {
           "quote" : "The temporal relationship between the dose increase of 2 March 2026 and the onset of mucositis on or about 19 March 2026 (five days before presentation), the pattern of pancytopenia with mucositis, the raised serum methotrexate concentration seven days after the last dose, the recovery of the neutrophil count following folinic acid rescue and filgrastim, and the absence of an alternative explanation all support a causal role for methotrexate.",
           "start" : 10871,
           "end" : 11317
@@ -127,13 +141,13 @@
         "confidence" : "high",
         "value" : "fatal",
         "provenance" : [ {
+          "quote" : "Day 7 (30 March 2026): The patient died at 04:35 on 30 March 2026 with her family present.",
+          "start" : 10070,
+          "end" : 10160
+        }, {
           "quote" : "Fatal.",
           "start" : 10174,
           "end" : 10180
-        }, {
-          "quote" : "Death related to the adverse reaction: yes.",
-          "start" : 11708,
-          "end" : 11751
         } ]
       },
       "seriousness_criteria" : {
@@ -146,19 +160,19 @@
           "start" : 10535,
           "end" : 10569
         }, {
+          "quote" : "Life-threatening               Yes",
+          "start" : 10572,
+          "end" : 10606
+        }, {
           "quote" : "Hospitalisation                Yes (admitted 24 March 2026, died in hospital 30 March 2026)",
           "start" : 10609,
           "end" : 10700
-        }, {
-          "quote" : "Death related to the adverse reaction: yes.",
-          "start" : 11708,
-          "end" : 11751
         } ]
       },
       "reporter_type" : {
         "status" : "extracted",
         "confidence" : "medium",
-        "value" : "other_hcp",
+        "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Dr Priya Natarajan, Consultant Rheumatologist (reporting clinician)",
@@ -185,11 +199,37 @@
           "quote" : "Wellington, New Zealand",
           "start" : 82,
           "end" : 105
+        }, {
+          "quote" : "Te Awa Regional Hospital, Wellington, New Zealand",
+          "start" : 12498,
+          "end" : 12547
         } ]
       },
       "concomitant_drugs" : {
-        "status" : "unknown",
-        "note" : "No value for this field in the recording."
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "folic acid", "omeprazole", "cilazapril", "paracetamol", "zoledronic acid" ],
+        "provenance" : [ {
+          "quote" : "Folic acid          5 mg once weekly (Thursdays)    Oral    Oct 2025     Methotrexate supplementation",
+          "start" : 3103,
+          "end" : 3204
+        }, {
+          "quote" : "Omeprazole          20 mg once daily                Oral    2017         Reflux disease",
+          "start" : 3207,
+          "end" : 3294
+        }, {
+          "quote" : "Cilazapril          2.5 mg once daily               Oral    2008         Hypertension",
+          "start" : 3297,
+          "end" : 3382
+        }, {
+          "quote" : "Paracetamol         1 g up to four times daily PRN  Oral    2019         Arthritis pain",
+          "start" : 3385,
+          "end" : 3472
+        }, {
+          "quote" : "Zoledronic acid     5 mg once yearly                IV      2023         Osteoporosis (last Aug 2025)",
+          "start" : 3475,
+          "end" : 3576
+        } ]
       }
     }
   } ]

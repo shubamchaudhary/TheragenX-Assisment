@@ -1,7 +1,7 @@
 {
   "document_id" : "S04",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
@@ -11,7 +11,7 @@
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "AS",
-        "note" : "Removed full stops from the source abbreviation A.S. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "The patient is a 54-year-old woman, initials A.S., in good general health, who was prescribed amoxicillin 500 mg capsules, one capsule by mouth every eight hours for seven days, following the extraction of a lower molar on 11 May 2026.",
           "start" : 258,
@@ -48,13 +48,9 @@
           "start" : 142,
           "end" : 256
         }, {
-          "quote" : "On 14 May 2026 she telephoned the clinic to say that she had an itchy red rash on her chest, back and arms.",
-          "start" : 540,
-          "end" : 647
-        }, {
-          "quote" : "I consider the rash to be probably related to amoxicillin.",
-          "start" : 1149,
-          "end" : 1207
+          "quote" : "The patient is a 54-year-old woman, initials A.S., in good general health, who was prescribed amoxicillin 500 mg capsules, one capsule by mouth every eight hours for seven days, following the extraction of a lower molar on 11 May 2026.",
+          "start" : 258,
+          "end" : 493
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -96,12 +92,16 @@
           "quote" : "The patient is a 54-year-old woman, initials A.S., in good general health, who was prescribed amoxicillin 500 mg capsules, one capsule by mouth every eight hours for seven days, following the extraction of a lower molar on 11 May 2026.",
           "start" : 258,
           "end" : 493
+        }, {
+          "quote" : "She took the first capsule the same evening.",
+          "start" : 494,
+          "end" : 538
         } ]
       },
       "event_terms" : {
         "status" : "extracted",
         "confidence" : "high",
-        "value" : [ "itchy red rash" ],
+        "value" : [ "rash" ],
         "provenance" : [ {
           "quote" : "On 14 May 2026 she telephoned the clinic to say that she had an itchy red rash on her chest, back and arms.",
           "start" : 540,
@@ -114,7 +114,7 @@
       },
       "event_onset_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-05-14",
         "provenance" : [ {
           "quote" : "On 14 May 2026 she telephoned the clinic to say that she had an itchy red rash on her chest, back and arms.",
@@ -131,10 +131,6 @@
           "quote" : "At review on 20 May 2026 the rash had disappeared completely.",
           "start" : 979,
           "end" : 1040
-        }, {
-          "quote" : "She was not admitted to hospital and did not require any other treatment.",
-          "start" : 1041,
-          "end" : 1114
         } ]
       },
       "seriousness_criteria" : {
@@ -151,23 +147,26 @@
       "reporter_type" : {
         "status" : "extracted",
         "confidence" : "medium",
-        "value" : "physician",
+        "value" : "other_hcp",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "I am a dental surgeon and I would like to report a suspected adverse reaction to amoxicillin in a patient of mine.",
           "start" : 142,
           "end" : 256
+        }, {
+          "quote" : "Dental Surgeon (Odontologa)",
+          "start" : 1251,
+          "end" : 1278
         } ]
       },
       "report_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-05-21",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "The patient is a 54-year-old woman, initials A.S., in good general health, who was prescribed amoxicillin 500 mg capsules, one capsule by mouth every eight hours for seven days, following the extraction of a lower molar on 11 May 2026.",
-          "start" : 258,
-          "end" : 493
+          "quote" : "Date: 21 May 2026",
+          "start" : 42,
+          "end" : 59
         } ]
       },
       "country" : {

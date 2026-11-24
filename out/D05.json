@@ -1,17 +1,17 @@
 {
   "document_id" : "D05",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Agranulocytosis with neutropenic fever",
+    "label" : "D.L.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "DL",
-        "note" : "Removed full stops from the source abbreviation D.L. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Initials: D.L.",
           "start" : 266,
@@ -46,11 +46,15 @@
           "quote" : "Clozapine 100 mg tablets.",
           "start" : 362,
           "end" : 387
+        }, {
+          "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
+          "start" : 1807,
+          "end" : 1887
         } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : 300,
         "provenance" : [ {
           "quote" : "Current dose 300 mg orally once daily at night (titrated from 12.5 mg).",
@@ -94,10 +98,6 @@
         "confidence" : "high",
         "value" : [ "agranulocytosis", "neutropenic fever" ],
         "provenance" : [ {
-          "quote" : "PROGRESS",
-          "start" : 1557,
-          "end" : 1565
-        }, {
           "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
           "start" : 1807,
           "end" : 1887
@@ -106,11 +106,15 @@
       "event_onset_date" : {
         "status" : "extracted",
         "confidence" : "medium",
-        "value" : "2026-04-06",
+        "value" : "2026-04-04",
         "provenance" : [ {
           "quote" : "At the week 9 visit on 6 April 2026 the absolute neutrophil count was 0.3 x 10^9/L (white cell count 1.8 x 10^9/L).",
           "start" : 1046,
           "end" : 1161
+        }, {
+          "quote" : "The patient reported a sore throat and fever of 38.6 degrees Celsius for two days.",
+          "start" : 1162,
+          "end" : 1244
         } ]
       },
       "event_outcome" : {
@@ -119,9 +123,9 @@
         "value" : "recovering",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Fever has settled.",
-          "start" : 1626,
-          "end" : 1644
+          "quote" : "The patient remains an inpatient and is improving.",
+          "start" : 1645,
+          "end" : 1695
         } ]
       },
       "seriousness_criteria" : {
@@ -133,6 +137,10 @@
           "quote" : "Life-threatening: Yes",
           "start" : 1742,
           "end" : 1763
+        }, {
+          "quote" : "Hospitalisation: Yes",
+          "start" : 1764,
+          "end" : 1784
         } ]
       },
       "reporter_type" : {
@@ -168,8 +176,18 @@
         } ]
       },
       "concomitant_drugs" : {
-        "status" : "unknown",
-        "note" : "No value for this field in the recording."
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "sodium valproate", "lorazepam" ],
+        "provenance" : [ {
+          "quote" : "Sodium valproate 500 mg orally twice daily (since 2021).",
+          "start" : 553,
+          "end" : 609
+        }, {
+          "quote" : "Lorazepam 1 mg orally at night as required.",
+          "start" : 610,
+          "end" : 653
+        } ]
       }
     }
   } ]

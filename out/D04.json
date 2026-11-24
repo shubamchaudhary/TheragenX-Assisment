@@ -1,17 +1,17 @@
 {
   "document_id" : "D04",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ "multiple_patients" ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Mother",
+    "label" : "Mother P.R.D.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "PRD",
-        "note" : "Removed full stops from the source abbreviation P.R.D. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
           "start" : 405,
@@ -44,13 +44,13 @@
         "confidence" : "high",
         "value" : "sertraline",
         "provenance" : [ {
-          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
-          "start" : 280,
-          "end" : 396
-        }, {
           "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
           "start" : 405,
           "end" : 509
+        }, {
+          "quote" : "A diagnosis of hyponatraemia secondary to sertraline (SIADH) was made.",
+          "start" : 885,
+          "end" : 955
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -96,8 +96,9 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "confidence" : "high",
-        "value" : [ "hyponatraemia", "SIADH" ],
+        "confidence" : "medium",
+        "value" : [ "hyponatremia" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "A diagnosis of hyponatraemia secondary to sertraline (SIADH) was made.",
           "start" : 885,
@@ -106,7 +107,7 @@
       },
       "event_onset_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-05-22",
         "provenance" : [ {
           "quote" : "At 36 weeks of gestation, on 22 May 2026, she presented with headache, confusion and one episode of vomiting.",
@@ -127,12 +128,16 @@
       "seriousness_criteria" : {
         "status" : "extracted",
         "confidence" : "medium",
-        "value" : [ "none" ],
+        "value" : [ "hospitalization" ],
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "She has recovered.",
-          "start" : 1069,
-          "end" : 1087
+          "quote" : "At 36 weeks of gestation, on 22 May 2026, she presented with headache, confusion and one episode of vomiting.",
+          "start" : 746,
+          "end" : 855
+        }, {
+          "quote" : "Both patients remain in hospital at the time of this report.",
+          "start" : 1665,
+          "end" : 1725
         } ]
       },
       "reporter_type" : {
@@ -141,20 +146,19 @@
         "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Yours faithfully,",
-          "start" : 1727,
-          "end" : 1744
+          "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
+          "start" : 1746,
+          "end" : 1780
         } ]
       },
       "report_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-06-08",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
-          "start" : 280,
-          "end" : 396
+          "quote" : "Date: 8 June 2026",
+          "start" : 92,
+          "end" : 109
         } ]
       },
       "country" : {
@@ -169,17 +173,30 @@
         } ]
       },
       "concomitant_drugs" : {
-        "status" : "unknown",
-        "note" : "No value for this field in the recording."
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "iron", "folic acid" ],
+        "provenance" : [ {
+          "quote" : "She did not take any other medicine apart from routine iron and folic acid supplements.",
+          "start" : 657,
+          "end" : 744
+        } ]
       }
     }
   }, {
     "case_index" : 1,
-    "label" : "Infant",
+    "label" : "Infant R.D.",
     "fields" : {
       "patient_initials" : {
-        "status" : "unknown",
-        "note" : "Value fails the catalog pattern."
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "RD",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
+          "start" : 1096,
+          "end" : 1217
+        } ]
       },
       "patient_age_years" : {
         "status" : "extracted",
@@ -190,6 +207,10 @@
           "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
           "start" : 1096,
           "end" : 1217
+        }, {
+          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
+          "start" : 1218,
+          "end" : 1384
         } ]
       },
       "patient_sex" : {
@@ -205,45 +226,35 @@
       },
       "suspect_drug_name" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "sertraline",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
-          "start" : 1096,
-          "end" : 1217
-        }, {
-          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
-          "start" : 1218,
-          "end" : 1384
+          "quote" : "The neonatology team diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline.",
+          "start" : 1385,
+          "end" : 1491
         } ]
       },
       "suspect_drug_dose_value" : {
         "status" : "unknown",
-        "note" : "The recording withheld this value."
+        "note" : "No value for this field in the recording."
       },
       "suspect_drug_dose_unit" : {
         "status" : "unknown",
-        "note" : "The recording withheld this value."
+        "note" : "No value for this field in the recording."
       },
       "suspect_drug_route" : {
         "status" : "unknown",
-        "note" : "The recording withheld this value."
+        "note" : "No value for this field in the recording."
       },
       "suspect_drug_start_date" : {
         "status" : "unknown",
-        "note" : "The recording withheld this value."
+        "note" : "No value for this field in the recording."
       },
       "event_terms" : {
         "status" : "extracted",
-        "confidence" : "low",
+        "confidence" : "high",
         "value" : [ "neonatal adaptation syndrome" ],
-        "note" : "The readings differ. The original term is present in the cited passage.",
         "provenance" : [ {
-          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
-          "start" : 1218,
-          "end" : 1384
-        }, {
           "quote" : "The neonatology team diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline.",
           "start" : 1385,
           "end" : 1491
@@ -254,13 +265,13 @@
         "confidence" : "medium",
         "value" : "2026-06-03",
         "provenance" : [ {
+          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
+          "start" : 1096,
+          "end" : 1217
+        }, {
           "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
           "start" : 1218,
           "end" : 1384
-        }, {
-          "quote" : "The neonatology team diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline.",
-          "start" : 1385,
-          "end" : 1491
         } ]
       },
       "event_outcome" : {
@@ -275,8 +286,19 @@
         } ]
       },
       "seriousness_criteria" : {
-        "status" : "unknown",
-        "note" : "The two model readings disagree about this value."
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The symptoms are settling; at the time of writing he is feeding better but remains under observation in the neonatal unit.",
+          "start" : 1541,
+          "end" : 1663
+        }, {
+          "quote" : "Both patients remain in hospital at the time of this report.",
+          "start" : 1665,
+          "end" : 1725
+        } ]
       },
       "reporter_type" : {
         "status" : "extracted",
@@ -284,24 +306,19 @@
         "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
-          "start" : 1746,
-          "end" : 1780
+          "quote" : "Dr Sanjay Pathak, DM (Neonatology)",
+          "start" : 1781,
+          "end" : 1815
         } ]
       },
       "report_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-06-08",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
-          "start" : 280,
-          "end" : 396
-        }, {
-          "quote" : "INFANT",
-          "start" : 1089,
-          "end" : 1095
+          "quote" : "Date: 8 June 2026",
+          "start" : 92,
+          "end" : 109
         } ]
       },
       "country" : {
@@ -316,8 +333,15 @@
         } ]
       },
       "concomitant_drugs" : {
-        "status" : "unknown",
-        "note" : "No value for this field in the recording."
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The infant did not receive any medicine himself.",
+          "start" : 1492,
+          "end" : 1540
+        } ]
       }
     }
   } ]

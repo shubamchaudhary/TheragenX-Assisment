@@ -1,6 +1,181 @@
 {
   "document_id" : "S03",
   "catalog_version" : "1.0",
-  "flags" : [ "unsupported_format" ],
-  "cases" : [ ]
+  "model" : "groq/qwen/qwen3.8-27b",
+  "flags" : [ "machine_transcribed" ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "F.A.C.",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "FAC",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Initials: F.A.C.",
+          "start" : 166,
+          "end" : 182
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 60,
+        "provenance" : [ {
+          "quote" : "Age: 60 years",
+          "start" : 183,
+          "end" : 196
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "male",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 197,
+          "end" : 206
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "enalapril",
+        "provenance" : [ {
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 225,
+          "end" : 278
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 10,
+        "provenance" : [ {
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 225,
+          "end" : 278
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 225,
+          "end" : 278
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Enalapril 10 mg tablets, 1 tablet by mouth once daily",
+          "start" : 225,
+          "end" : 278
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-06-10",
+        "provenance" : [ {
+          "quote" : "Started: 10 June 2026",
+          "start" : 279,
+          "end" : 300
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "angioedema" ],
+        "provenance" : [ {
+          "quote" : "28 June 2026: swelling of the lips, tongue and face (angioedema),",
+          "start" : 423,
+          "end" : 488
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-06-28",
+        "provenance" : [ {
+          "quote" : "28 June 2026: swelling of the lips, tongue and face (angioedema),",
+          "start" : 423,
+          "end" : 488
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "recovered",
+        "provenance" : [ {
+          "quote" : "OUTCOME: Recovered",
+          "start" : 670,
+          "end" : 688
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Admitted for observation",
+          "start" : 528,
+          "end" : 552
+        }, {
+          "quote" : "SERIOUS: Yes - hospitalisation",
+          "start" : 689,
+          "end" : 719
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Dr Rui Caldeira, Internal Medicine",
+          "start" : 730,
+          "end" : 764
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-07-02",
+        "provenance" : [ {
+          "quote" : "Date of report: 2 July 2026",
+          "start" : 129,
+          "end" : 156
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "PT",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Reporting centre: Hospital de Santa Luzia, Lisbon, Portugal",
+          "start" : 69,
+          "end" : 128
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "metformin" ],
+        "provenance" : [ {
+          "quote" : "Metformin 850 mg twice daily (oral), since 2020",
+          "start" : 365,
+          "end" : 412
+        } ]
+      }
+    }
+  } ]
 }

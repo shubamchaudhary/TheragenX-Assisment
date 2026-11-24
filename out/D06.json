@@ -1,7 +1,7 @@
 {
   "document_id" : "D06",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ "no_adverse_event" ],
   "cases" : [ ]
 }

@@ -1,17 +1,17 @@
 {
   "document_id" : "D02",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Case 1",
+    "label" : "Mr J.T.O.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "JTO",
-        "note" : "Removed full stops from the source abbreviation J.T.O. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Patient: Mr J.T.O.",
           "start" : 44,
@@ -46,6 +46,10 @@
           "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
           "start" : 537,
           "end" : 666
+        }, {
+          "quote" : "Acute drug-induced liver injury, hepatocellular pattern, attributed to atorvastatin.",
+          "start" : 1144,
+          "end" : 1228
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -91,18 +95,19 @@
       },
       "event_terms" : {
         "status" : "extracted",
-        "confidence" : "medium",
-        "value" : [ "jaundice" ],
+        "confidence" : "high",
+        "value" : [ "drug-induced liver injury" ],
         "provenance" : [ {
-          "quote" : "Jaundiced.",
-          "start" : 828,
-          "end" : 838
+          "quote" : "Acute drug-induced liver injury, hepatocellular pattern, attributed to atorvastatin.",
+          "start" : 1144,
+          "end" : 1228
         } ]
       },
       "event_onset_date" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "2026-01-04",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "Onset of symptoms was approximately 4 January 2026.",
           "start" : 1229,
@@ -126,9 +131,9 @@
         "value" : [ "hospitalization" ],
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Improving at discharge, not yet fully recovered.",
-          "start" : 1516,
-          "end" : 1564
+          "quote" : "Admission date: 18 January 2026     Discharge date: 29 January 2026",
+          "start" : 105,
+          "end" : 172
         } ]
       },
       "reporter_type" : {
@@ -137,20 +142,23 @@
         "value" : "physician",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Dr A.",
-          "start" : 1710,
-          "end" : 1715
+          "quote" : "Consultant: Dr A.",
+          "start" : 173,
+          "end" : 190
+        }, {
+          "quote" : "Consultant Hepatologist",
+          "start" : 1723,
+          "end" : 1746
         } ]
       },
       "report_date" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : "2026-02-02",
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Patient advised not to be rechallenged with statins without specialist review.",
-          "start" : 1630,
-          "end" : 1708
+          "quote" : "Report prepared: 2 February 2026",
+          "start" : 210,
+          "end" : 242
         } ]
       },
       "country" : {
@@ -159,20 +167,19 @@
         "value" : "IE",
         "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Dr A.",
-          "start" : 1710,
-          "end" : 1715
+          "quote" : "Country: Ireland",
+          "start" : 243,
+          "end" : 259
         } ]
       },
       "concomitant_drugs" : {
         "status" : "extracted",
-        "confidence" : "medium",
+        "confidence" : "high",
         "value" : [ "metformin", "amlodipine" ],
-        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
-          "quote" : "Atorvastatin 40 mg orally once daily at night was started by his general practitioner on 20 November 2025 for primary prevention.",
-          "start" : 537,
-          "end" : 666
+          "quote" : "Mr J.T.O. has type 2 diabetes mellitus, managed with metformin 1000 mg orally twice daily for the last six years, and hypertension managed with amlodipine 5 mg orally once daily.",
+          "start" : 358,
+          "end" : 536
         } ]
       }
     }

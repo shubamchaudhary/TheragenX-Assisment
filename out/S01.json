@@ -1,17 +1,17 @@
 {
   "document_id" : "S01",
   "catalog_version" : "1.0",
-  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "model" : "groq/qwen/qwen3.8-27b",
   "flags" : [ ],
   "cases" : [ {
     "case_index" : 0,
-    "label" : "Case 1",
+    "label" : "E.W.",
     "fields" : {
       "patient_initials" : {
         "status" : "extracted",
         "confidence" : "medium",
         "value" : "EW",
-        "note" : "Removed full stops from the source abbreviation E.W. The cited wording needs interpretation. Check the proposed value.",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
         "provenance" : [ {
           "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
           "start" : 357,
@@ -44,17 +44,17 @@
         "confidence" : "high",
         "value" : "digoxin",
         "provenance" : [ {
+          "quote" : "Subject: Nebenwirkungsmeldung / Adverse reaction report - Digoxin",
+          "start" : 106,
+          "end" : 171
+        }, {
           "quote" : "The patient is Mrs E.W., born 1944 (81 years old), who has been taking digoxin for atrial fibrillation.",
           "start" : 357,
           "end" : 460
         }, {
-          "quote" : "According to her medication record the prescribed dose is digoxin 0.25 mg once daily by mouth, started on 5 January 2026.",
-          "start" : 461,
-          "end" : 582
-        }, {
-          "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\".",
-          "start" : 887,
-          "end" : 1065
+          "quote" : "I believe the reaction is related to digoxin.",
+          "start" : 1337,
+          "end" : 1382
         } ]
       },
       "suspect_drug_dose_value" : {
@@ -107,6 +107,10 @@
           "quote" : "On 16 February 2026 the patient's daughter came to the pharmacy and told us her mother had been feeling very nauseous and dizzy for three days and that her pulse was \"very slow\".",
           "start" : 887,
           "end" : 1065
+        }, {
+          "quote" : "We measured a heart rate of 41 beats per minute and advised her to go to the emergency department immediately.",
+          "start" : 1066,
+          "end" : 1176
         } ]
       },
       "event_onset_date" : {
@@ -149,6 +153,10 @@
           "quote" : "I am a community pharmacist in Freiburg, Germany, and I wish to report a suspected adverse reaction to one of your products.",
           "start" : 231,
           "end" : 355
+        }, {
+          "quote" : "Apothekerin",
+          "start" : 1440,
+          "end" : 1451
         } ]
       },
       "report_date" : {
