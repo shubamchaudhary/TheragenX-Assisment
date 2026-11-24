@@ -1,0 +1,176 @@
+{
+  "document_id" : "D05",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Agranulocytosis with neutropenic fever",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "DL",
+        "note" : "Removed full stops from the source abbreviation D.L. The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Initials: D.L.",
+          "start" : 266,
+          "end" : 280
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 54,
+        "provenance" : [ {
+          "quote" : "Age: 54",
+          "start" : 281,
+          "end" : 288
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "male",
+        "provenance" : [ {
+          "quote" : "Sex: Male",
+          "start" : 289,
+          "end" : 298
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "clozapine",
+        "provenance" : [ {
+          "quote" : "Clozapine 100 mg tablets.",
+          "start" : 362,
+          "end" : 387
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : 300,
+        "provenance" : [ {
+          "quote" : "Current dose 300 mg orally once daily at night (titrated from 12.5 mg).",
+          "start" : 388,
+          "end" : 459
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Current dose 300 mg orally once daily at night (titrated from 12.5 mg).",
+          "start" : 388,
+          "end" : 459
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Current dose 300 mg orally once daily at night (titrated from 12.5 mg).",
+          "start" : 388,
+          "end" : 459
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-02-09",
+        "provenance" : [ {
+          "quote" : "Date started: 9 February 2026",
+          "start" : 460,
+          "end" : 489
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "agranulocytosis", "neutropenic fever" ],
+        "provenance" : [ {
+          "quote" : "PROGRESS",
+          "start" : 1557,
+          "end" : 1565
+        }, {
+          "quote" : "Agranulocytosis with neutropenic fever, causally related to clozapine (certain).",
+          "start" : 1807,
+          "end" : 1887
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-04-06",
+        "provenance" : [ {
+          "quote" : "At the week 9 visit on 6 April 2026 the absolute neutrophil count was 0.3 x 10^9/L (white cell count 1.8 x 10^9/L).",
+          "start" : 1046,
+          "end" : 1161
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "recovering",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Fever has settled.",
+          "start" : 1626,
+          "end" : 1644
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "life_threatening", "hospitalization" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Life-threatening: Yes",
+          "start" : 1742,
+          "end" : 1763
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Reporting clinician: Dr Owen Faulkner, Consultant Psychiatrist",
+          "start" : 186,
+          "end" : 248
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2026-04-11",
+        "provenance" : [ {
+          "quote" : "Report date: 11 April 2026",
+          "start" : 159,
+          "end" : 185
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "AU",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Brisbane, Queensland, Australia",
+          "start" : 49,
+          "end" : 80
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "unknown",
+        "note" : "No value for this field in the recording."
+      }
+    }
+  } ]
+}

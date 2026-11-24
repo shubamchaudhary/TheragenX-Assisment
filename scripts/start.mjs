@@ -31,8 +31,7 @@ if (Number(/version "(\d+)/.exec(javaVersion)?.[1] ?? 0) < 21) {
   console.error("Set JAVA_HOME to a JDK 21 installation. See README.md.");
   process.exit(1);
 }
-if (!existsSync("node_modules/vite"))
-  run(win ? "npm.cmd" : "npm", ["ci"]);
+if (!existsSync("node_modules/vite")) run(win ? "npm.cmd" : "npm", ["ci"]);
 run(win ? "npm.cmd" : "npm", ["run", "build"]);
 run(win ? "mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"]);
 console.log("Opening the review service at http://127.0.0.1:8080");
