@@ -31,7 +31,7 @@ final class Recording implements LanguageModel {
         throw new IOException(
             "Source passage " + (i + 1) + " differs from the recording: " + fixture);
     }
-    var reply = reply(record, fixture);
+    var reply = keyedFields(reply(record, fixture), fixture);
     Canonicalization.apply(reply, input.required("catalog"), evidence);
     return new Prediction(
         record.required("provider").asText()
@@ -49,6 +49,32 @@ final class Recording implements LanguageModel {
     if (!record.required("source_sha256").asText().equals(digest))
       throw new IOException("Scanned report differs from the recording " + fixture.getFileName());
     return Scans.transcript(record, fixture);
+  }
+
+  /**
+   * The prompt asks for fields as an array of objects with an "id", which keeps list values inside
+   * their own object. Earlier recordings key fields by id. Both reach extraction keyed by id; an
+   * array item without a textual id, or a repeated id, is a visible failure.
+   */
+  static JsonNode keyedFields(JsonNode reply, Path fixture) throws IOException {
+    for (var c : reply.path("cases")) {
+      if (!(c instanceof com.fasterxml.jackson.databind.node.ObjectNode patient)
+          || !c.path("fields").isArray()) continue;
+      var keyed = Json.object();
+      for (var item : c.get("fields")) {
+        if (!(item instanceof com.fasterxml.jackson.databind.node.ObjectNode field)
+            || !field.path("id").isTextual())
+          throw new IOException("A field proposal lacks an id: " + fixture.getFileName());
+        String id = field.get("id").asText();
+        if (keyed.has(id))
+          throw new IOException("The reply repeats field " + id + ": " + fixture.getFileName());
+        var entry = field.deepCopy();
+        entry.remove("id");
+        keyed.set(id, entry);
+      }
+      patient.set("fields", keyed);
+    }
+    return reply;
   }
 
   /** The JSON content of the final successful chat completion in a recording. */

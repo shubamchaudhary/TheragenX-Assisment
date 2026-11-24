@@ -41,10 +41,12 @@ final class Prompt {
         redundant symptoms. Exclude negated symptoms, indications, historical medicines and rescue treatment.
         Never infer initials from a first name or email handle. Distinguish strength, starting dose and current dose.
         Preserve contradictions from different parts of the report. Use lower confidence for uncertain inferences.
-        Respond with JSON only: {"flags":[],"cases":[{"label":"short patient label","fields":{
-        "<catalog id>":{"value":<typed value>,"confidence":"high|medium|low","quotes":[1,2]}}}]}.
+        Respond with JSON only: {"flags":[],"cases":[{"label":"short patient label","fields":[
+        {"id":"<catalog id>","value":<typed value>,"confidence":"high|medium|low","quotes":[1,2]}]}]}.
+        fields is an array with one object per supported field. A list value stays inside its own object:
+        {"id":"<list field id>","value":["first","second"],"confidence":"medium","quotes":[4,7]}.
         quotes are 1-based integer passage IDs supporting THIS value. Include all evidence needed for lists and dates.
-        Omit unsupported fields. For a contradiction return {"status":"conflict","note":"both alternatives","quotes":[id1,id2]}.
+        Omit unsupported fields. For a contradiction use {"id":"<catalog id>","status":"conflict","note":"both alternatives","quotes":[id1,id2]}.
         For a document with no adverse event use the flag no_adverse_event. Never invent evidence.
         """;
     var input = Json.object();
