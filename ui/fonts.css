@@ -1,0 +1,8 @@
+/* Use the workstation's installed fonts so the review desk works offline. */
+@font-face {
+  font-family: Inter;
+  src: local("Inter");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}

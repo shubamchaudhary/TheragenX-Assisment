@@ -1,0 +1,163 @@
+import { useState } from "react";
+import { Check, ChevronRight, Link2, Pencil, X } from "lucide-react";
+import { displayValue, needsAttention } from "./types";
+import type {
+  Catalog,
+  Field,
+  FieldSpec,
+  Patient,
+  Review,
+  Value,
+} from "./types";
+import { FieldEditor } from "./FieldEditor";
+
+export const statusLabel = (field: Field) =>
+  field.status === "extracted"
+    ? field.confidence + " confidence"
+    : field.status;
+interface Props {
+  catalog: Catalog;
+  patient: Patient;
+  selected: string;
+  select: (id: string) => void;
+  attention: boolean;
+  reviews: Record<string, Review>;
+  save: (action: Review["action"], value?: Value) => Promise<boolean>;
+  busy: boolean;
+}
+export function Fields({
+  catalog,
+  patient,
+  selected,
+  select,
+  attention,
+  reviews,
+  save,
+  busy,
+}: Props) {
+  const [editing, setEditing] = useState("");
+  const renderRow = (s: FieldSpec) => {
+    const f = patient.fields[s.id];
+    const review = reviews[patient.case_index + "/" + s.id];
+    const active = selected === s.id;
+    const label =
+      f.status === "extracted"
+        ? displayValue(s, f.value)
+        : f.status === "conflict"
+          ? "Conflicting values"
+          : "Unknown";
+    return (
+      <div
+        className={"field" + (active ? " active" : "")}
+        key={s.id}
+        id={"field-" + s.id}
+      >
+        <button
+          className="field-row"
+          onClick={() => {
+            select(s.id);
+            setEditing("");
+          }}
+          aria-expanded={active}
+        >
+          <span className="field-label">{s.label}</span>
+          <span
+            className={
+              "field-value " + (review?.action === "edited" ? "edited" : "")
+            }
+          >
+            {review?.action === "edited"
+              ? displayValue(s, review.value)
+              : label}
+          </span>
+          <span
+            className={"signal " + (f.confidence ?? f.status)}
+            title={statusLabel(f)}
+          >
+            <i />
+            {f.confidence ?? f.status}
+          </span>
+          <ChevronRight size={13} className="row-arrow" />
+        </button>
+        {review && (
+          <span className={"decision " + review.action}>
+            {review.action === "edited" ? "Reviewer edit" : review.action}
+          </span>
+        )}
+        {active && (
+          <div className="field-detail">
+            <div className="evidence-note">
+              <Link2 size={14} />
+              <span>
+                {f.provenance?.length
+                  ? `${f.provenance.length} source passage${f.provenance.length === 1 ? "" : "s"} highlighted`
+                  : "No source passage"}
+              </span>
+            </div>
+            {f.note && <p>{f.note}</p>}
+            {review?.action === "edited" && <p>Model value · {label}</p>}
+            {editing === s.id ? (
+              <FieldEditor
+                spec={s}
+                initial={review?.action === "edited" ? review.value : f.value}
+                busy={busy}
+                save={async (v) => {
+                  if (await save("edited", v)) setEditing("");
+                }}
+                cancel={() => setEditing("")}
+              />
+            ) : (
+              <div className="actions">
+                <button
+                  className="accept"
+                  disabled={busy}
+                  onClick={() => save("accepted")}
+                >
+                  <Check />
+                  Accept
+                </button>
+                <button disabled={busy} onClick={() => save("rejected")}>
+                  <X />
+                  Reject
+                </button>
+                <button disabled={busy} onClick={() => setEditing(s.id)}>
+                  <Pencil />
+                  Edit
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+  const shown = catalog.fields.filter(
+    (s) =>
+      patient.fields[s.id] &&
+      (!attention || needsAttention(patient.fields[s.id])),
+  );
+  return (
+    <>
+      {shown.length === 0 && (
+        <div className="empty">
+          <Check />
+          <h3>All fields have high confidence</h3>
+        </div>
+      )}
+      {catalog.sections.map((section) => {
+        const group = shown.filter((s) => s.section === section.id);
+        return (
+          group.length > 0 && (
+            <section className="group" key={section.id}>
+              <h3>
+                {section.label}
+                <span>{group.length}</span>
+              </h3>
+              {group.map(renderRow)}
+            </section>
+          )
+        );
+      })}
+    </>
+  );
+}

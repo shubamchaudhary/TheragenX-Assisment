@@ -1,0 +1,80 @@
+# Folio · Case intake
+
+Folio turns synthetic medicine-safety reports into reviewable cases. Select a field to see its supporting passages. Mark a decision, correct a value, or filter to uncertainty. The committed review desk works from local files.
+
+## Start the review desk
+
+Requirements: JDK **21**, Node **22.12+** (or a newer supported Node release) and npm. Set `JAVA_HOME` to the JDK directory. The first build needs internet access for Maven and npm dependencies. Run from the repository root.
+
+```sh
+npm start
+```
+
+Open [the review desk](http://127.0.0.1:8080). This command installs frontend dependencies if absent, builds React and the Spring Boot jar, then serves both from the same local port. Stop with Ctrl+C. On a prepared machine, `java -jar target/case-intake.jar` starts the built version entirely offline. The jar reads the adjacent `dist/`, `catalog/`, `documents/` and `out/` directories. On Windows use `npm.cmd` if PowerShell blocks npm scripts.
+
+## Replay the recordings
+
+```sh
+./replay.sh
+./replay.sh path/to/modified-catalog.json
+```
+
+Run once with the regular build above to cache dependencies. Replay uses Maven offline mode. On native Windows, the equivalent after building is:
+
+```powershell
+& "$env:JAVA_HOME\bin\java.exe" -jar target/case-intake.jar --mode=replay
+```
+
+Each text report has a fixture containing its source SHA-256, exact model request and returned response. The validator runs again on replay. A removed field disappears. A new field or newly invalid value becomes unknown with a reason. To experiment without replacing committed output, add `--out=.local/trial` to the Java command.
+
+## Extract a new report
+
+The committed model is **Qwen2.5-7B-Instruct**, Q4_K_M quantization, served locally by **llama.cpp** using its chat completions endpoint. The model files are separate from the repository. For local inference, install llama.cpp, obtain the model and run:
+
+```sh
+llama-server -m /path/to/Qwen2.5-7B-Instruct-Q4_K_M.gguf -c 12288 --parallel 1 --alias qwen2.5-7b-instruct --host 127.0.0.1 --port 8931
+java -jar target/case-intake.jar --mode=live --docs=documents --only=YOUR_DOCUMENT_ID
+```
+
+For a hosted provider, set `MODEL_ENDPOINT` to its full HTTPS chat completions URL, `MODEL_PROVIDER` to a descriptive name, `MODEL_NAME` to the provider's model ID and `MODEL_API_KEY` in your shell environment. Supply a model that supports JSON-object output, temperature and a 3,800-token completion. Then run the same `--mode=live` command. The application sends the catalog and the numbered source passages to the configured endpoint. Authentication is carried in the HTTP header.
+
+| CLI option | Default | Purpose |
+| --- | --- | --- |
+| `--docs` | `documents` | Recursively discover reports. TXT takes precedence over a companion PDF. |
+| `--only` | all documents | Process one filename stem. |
+| `--catalog` | `catalog/field_catalog.json` | Active field definitions and validation. |
+| `--fixtures` | `fixtures` | Save live exchanges or read them during replay. |
+| `--out` | `out` | Destination for schema-shaped output. |
+
+An identical successful live request reuses its recording. To collect a new prediction, use a new `--fixtures` directory. Rate limits and server errors are recorded with capped retries. `MODEL_INTERVAL_MS` sets the minimum interval between request starts. A daily quota or prolonged throttle can be resumed on a later run.
+
+## Test and measure
+
+```sh
+./mvnw test
+npm test
+npx tsc --noEmit
+python tools/check.py --catalog catalog/field_catalog.json --answers answers --out out --docs documents
+python tools/verify.py
+java -jar target/case-intake.jar --mode=replay --out=.local/replay-check
+python tools/verify.py --compare .local/replay-check
+```
+
+Use `mvnw.cmd` on Windows. `./mvnw -o test` exercises the cached build without remote dependency resolution. Tests use synthetic inputs, temporary directories and a loopback model stub. The supplied checker grades the four public answers. The verifier checks case indices, catalog coverage and exact Unicode offsets for all outputs.
+
+## API and storage
+
+| Method | Path | Response |
+| --- | --- | --- |
+| GET | `/api/catalog` | Current catalog |
+| GET | `/api/documents` | Summaries with titles, case counts, flags and review counts |
+| GET | `/api/documents/{id}` | Source text, extraction, revision and reviewer decisions |
+| PATCH | `/api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Updated decision map |
+
+PATCH a JSON object with `action` (`accepted`, `rejected` or `edited`), the document `revision`, the field's `previous` decision (initially null), and a typed `value` for an edit. The server revalidates edits. A stale revision or competing field decision returns HTTP 409. Decisions survive restarts under the ignored `review-state/` directory. The model output remains available for comparison.
+
+## Walkthrough and handoff
+
+- [Live-session rehearsal](docs/LIVE.md) gives a code tour and the two practical drills.
+- [Evaluation and AI use](NOTES.md) records observed scores, design decisions and limitations.
+- [Agent handoff](AGENTS.md) maps source, commands and the verified checkpoint.

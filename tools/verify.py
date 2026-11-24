@@ -1,0 +1,65 @@
+"""Verify the field contract and exact Unicode evidence for every submitted output.
+
+Usage: python tools/verify.py [--out out] [--compare other-output-directory]
+"""
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+
+def load(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def verify(outputs, docs, catalog):
+    fields = {spec["id"] for spec in load(catalog)["fields"]}
+    paths = {p.stem: p for p in docs.rglob("*.pdf")}
+    paths.update({p.stem: p for p in docs.rglob("*.txt")})
+    names = {p.stem for p in outputs.glob("*.json")} - {"duplicates"}
+    if names != paths.keys():
+        raise ValueError(f"Unexpected document set: {names ^ paths.keys()}")
+    stats = Counter()
+    for name, path in sorted(paths.items()):
+        result = load(outputs / f"{name}.json")
+        assert result["document_id"] == name, name
+        text = path.read_bytes().decode("utf-8") if path.suffix == ".txt" else ""
+        if not text:
+            assert result["cases"] == [] and "unsupported_format" in result["flags"], name
+        stats["documents"] += 1
+        for index, case in enumerate(result["cases"]):
+            stats["cases"] += 1
+            assert case["case_index"] == index and case["fields"].keys() == fields, name
+            for key, field in case["fields"].items():
+                status = field["status"]
+                assert status in {"extracted", "unknown", "conflict"}, (name, key)
+                stats[status] += 1
+                if status == "extracted":
+                    assert "value" in field and field["confidence"] in {"low", "medium", "high"}, (name, key)
+                    assert field.get("provenance"), (name, key)
+                else:
+                    assert "value" not in field, (name, key)
+                for span in field.get("provenance", []):
+                    start, end = span["start"], span["end"]
+                    assert 0 <= start < end <= len(text) and text[start:end] == span["quote"], (name, key, span)
+                    stats["exact_spans"] += 1
+    return stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=Path("out"))
+    parser.add_argument("--docs", type=Path, default=Path("documents"))
+    parser.add_argument("--catalog", type=Path, default=Path("catalog/field_catalog.json"))
+    parser.add_argument("--compare", type=Path)
+    args = parser.parse_args()
+    stats = verify(args.out, args.docs, args.catalog)
+    if args.compare:
+        original = {p.name: load(p) for p in args.out.glob("*.json")}
+        rebuilt = {p.name: load(p) for p in args.compare.glob("*.json")}
+        assert original == rebuilt, "Replay differs from the output set or JSON values"
+    print(" | ".join(f"{k}={v}" for k, v in stats.items()))
+
+
+if __name__ == "__main__":
+    main()

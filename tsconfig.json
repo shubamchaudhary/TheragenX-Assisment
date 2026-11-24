@@ -1,11 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": [
-      "ES2022",
-      "DOM",
-      "DOM.Iterable"
-    ],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx",
     "module": "ESNext",
     "moduleResolution": "bundler",
@@ -14,7 +10,5 @@
     "noEmit": true,
     "isolatedModules": true
   },
-  "include": [
-    "ui"
-  ]
+  "include": ["ui"]
 }
