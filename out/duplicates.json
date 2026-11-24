@@ -1,0 +1,7 @@
+{
+  "groups" : [ {
+    "confidence" : "medium",
+    "reason" : "Shared Patient initials (EW), age, Suspect drug (digoxin) and Reactions (nausea).",
+    "document_ids" : [ "S01", "S02" ]
+  } ]
+}
