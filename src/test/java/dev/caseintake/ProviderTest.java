@@ -26,7 +26,7 @@ class ProviderTest {
           boolean limited = calls.incrementAndGet() == 1;
           String body =
               limited
-                  ? "{\"error\":\"wait sample-test-only\"}"
+                  ? "{\"error\":\"wait sample-test-only in org_0123456789abcdefghijklmn\"}"
                   : "{\"choices\":[{\"message\":{\"content\":\"{\\\"cases\\\":[],\\\"flags\\\":[]}\"}}]}";
           byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
           exchange.getResponseHeaders().add("Retry-After", "0");
@@ -51,7 +51,10 @@ class ProviderTest {
       stub.stop(0);
     }
     assertThat(calls.get()).isEqualTo(2);
-    assertThat(Files.readString(fixture)).doesNotContain("sample-test-only");
+    assertThat(Files.readString(fixture))
+        .doesNotContain("sample-test-only")
+        .doesNotContain("org_0123456789abcdefghijklmn")
+        .contains("org_[redacted]");
     assertThat(Json.read(fixture).required("attempts")).hasSize(2);
     assertThat(
             provider.predict(fixture, "digest", catalog, "example").reply().get("cases").isEmpty())

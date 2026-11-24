@@ -22,7 +22,7 @@ def transcript(fixtures, pdf):
     assert record["source_sha256"] == hashlib.sha256(pdf.read_bytes()).hexdigest(), pdf.stem
     body = record["attempts"][-1]["body"]
     body = json.loads(body) if isinstance(body, str) else body
-    return json.loads(body["choices"][0]["message"]["content"])["text"]
+    return body["choices"][0]["message"]["content"]
 
 
 def verify(outputs, docs, catalog, fixtures=Path("fixtures")):

@@ -79,6 +79,11 @@ final class Recording implements LanguageModel {
 
   /** The JSON content of the final successful chat completion in a recording. */
   static JsonNode reply(JsonNode record, Path fixture) throws IOException {
+    return Json.parse(content(record, fixture));
+  }
+
+  /** The text content of the final successful chat completion in a recording. */
+  static String content(JsonNode record, Path fixture) throws IOException {
     var attempts = record.required("attempts");
     var last = attempts.path(attempts.size() - 1);
     if (last.path("status").asInt() != 200)
@@ -88,6 +93,6 @@ final class Recording implements LanguageModel {
     var choice = envelope.required("choices").required(0);
     if ("length".equals(choice.path("finish_reason").asText()))
       throw new IOException("Model response exceeded token budget");
-    return Json.parse(choice.required("message").required("content").asText());
+    return choice.required("message").required("content").asText();
   }
 }

@@ -62,7 +62,7 @@ class ScanTest {
           String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
           String content =
               body.contains("data:image/jpeg;base64,")
-                  ? Json.object().put("text", TRANSCRIPT).toString()
+                  ? TRANSCRIPT
                   : "{\"flags\":[],\"cases\":[{\"label\":\"AB\",\"fields\":{\"age\":"
                       + "{\"value\":40,\"confidence\":\"high\",\"quotes\":[1]}}}]}";
           var envelope = Json.object();

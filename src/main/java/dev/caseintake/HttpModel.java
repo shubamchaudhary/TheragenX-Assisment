@@ -19,6 +19,9 @@ final class HttpModel implements LanguageModel {
   private final Duration timeout;
   private final int maxTokens;
   private long nextRequest;
+  /** Provider account identifiers that appear in error messages, such as Groq's org IDs. */
+  private static final java.util.regex.Pattern ACCOUNT =
+      java.util.regex.Pattern.compile("\\borg_[A-Za-z0-9]{16,}\\b");
 
   HttpModel(URI endpoint, String provider, String model, String key, long spacingMs, Duration timeout) {
     this(endpoint, provider, model, key, spacingMs, timeout, Prompt.DEFAULT_MAX_TOKENS);
@@ -112,6 +115,7 @@ final class HttpModel implements LanguageModel {
         continue;
       }
       String body = key.isBlank() ? result.body() : result.body().replace(key, "[redacted]");
+      body = ACCOUNT.matcher(body).replaceAll("org_[redacted]");
       entry.put("status", result.statusCode());
       try {
         entry.set("body", Json.parse(body));
