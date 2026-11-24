@@ -1,0 +1,324 @@
+{
+  "document_id" : "D04",
+  "catalog_version" : "1.0",
+  "model" : "llama.cpp/qwen2.5-7b-instruct",
+  "flags" : [ "multiple_patients" ],
+  "cases" : [ {
+    "case_index" : 0,
+    "label" : "Mother",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "PRD",
+        "note" : "Removed full stops from the source abbreviation P.R.D. The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 29,
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "female",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "sertraline",
+        "provenance" : [ {
+          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
+          "start" : 280,
+          "end" : 396
+        }, {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : 50,
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "mg",
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "suspect_drug_route" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "oral",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Mrs P.R.D., 29 years old, was taking sertraline 50 mg tablets orally once daily for moderate depression.",
+          "start" : 405,
+          "end" : 509
+        } ]
+      },
+      "suspect_drug_start_date" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "2025-10-14",
+        "provenance" : [ {
+          "quote" : "Treatment had been started by her psychiatrist on 14 October 2025, before conception, and was continued throughout pregnancy on specialist advice.",
+          "start" : 510,
+          "end" : 656
+        } ]
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : [ "hyponatraemia", "SIADH" ],
+        "provenance" : [ {
+          "quote" : "A diagnosis of hyponatraemia secondary to sertraline (SIADH) was made.",
+          "start" : 885,
+          "end" : 955
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-05-22",
+        "provenance" : [ {
+          "quote" : "At 36 weeks of gestation, on 22 May 2026, she presented with headache, confusion and one episode of vomiting.",
+          "start" : 746,
+          "end" : 855
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "high",
+        "value" : "recovered",
+        "provenance" : [ {
+          "quote" : "She has recovered.",
+          "start" : 1069,
+          "end" : 1087
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : [ "none" ],
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "She has recovered.",
+          "start" : 1069,
+          "end" : 1087
+        } ]
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Yours faithfully,",
+          "start" : 1727,
+          "end" : 1744
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-06-08",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
+          "start" : 280,
+          "end" : 396
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "IN",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Pune, Maharashtra, India",
+          "start" : 66,
+          "end" : 90
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "unknown",
+        "note" : "No value for this field in the recording."
+      }
+    }
+  }, {
+    "case_index" : 1,
+    "label" : "Infant",
+    "fields" : {
+      "patient_initials" : {
+        "status" : "unknown",
+        "note" : "Value fails the catalog pattern."
+      },
+      "patient_age_years" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : 0,
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
+          "start" : 1096,
+          "end" : 1217
+        } ]
+      },
+      "patient_sex" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "male",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
+          "start" : 1096,
+          "end" : 1217
+        } ]
+      },
+      "suspect_drug_name" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "sertraline",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The baby, a boy (initials recorded as Baby R.D.), was delivered at 38 weeks on 3 June 2026 with a birth weight of 2.9 kg.",
+          "start" : 1096,
+          "end" : 1217
+        }, {
+          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
+          "start" : 1218,
+          "end" : 1384
+        } ]
+      },
+      "suspect_drug_dose_value" : {
+        "status" : "unknown",
+        "note" : "The recording withheld this value."
+      },
+      "suspect_drug_dose_unit" : {
+        "status" : "unknown",
+        "note" : "The recording withheld this value."
+      },
+      "suspect_drug_route" : {
+        "status" : "unknown",
+        "note" : "The recording withheld this value."
+      },
+      "suspect_drug_start_date" : {
+        "status" : "unknown",
+        "note" : "The recording withheld this value."
+      },
+      "event_terms" : {
+        "status" : "extracted",
+        "confidence" : "low",
+        "value" : [ "neonatal adaptation syndrome" ],
+        "note" : "The readings differ. The original term is present in the cited passage.",
+        "provenance" : [ {
+          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
+          "start" : 1218,
+          "end" : 1384
+        }, {
+          "quote" : "The neonatology team diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline.",
+          "start" : 1385,
+          "end" : 1491
+        } ]
+      },
+      "event_onset_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-06-03",
+        "provenance" : [ {
+          "quote" : "Within the first 24 hours of life he developed jitteriness, a high-pitched cry, poor feeding and mild respiratory distress requiring supplemental oxygen for 36 hours.",
+          "start" : 1218,
+          "end" : 1384
+        }, {
+          "quote" : "The neonatology team diagnosed neonatal adaptation syndrome attributed to in-utero exposure to sertraline.",
+          "start" : 1385,
+          "end" : 1491
+        } ]
+      },
+      "event_outcome" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "recovering",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "The symptoms are settling; at the time of writing he is feeding better but remains under observation in the neonatal unit.",
+          "start" : 1541,
+          "end" : 1663
+        } ]
+      },
+      "seriousness_criteria" : {
+        "status" : "unknown",
+        "note" : "The two model readings disagree about this value."
+      },
+      "reporter_type" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "physician",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Dr Meera Kulkarni, MD (Obstetrics)",
+          "start" : 1746,
+          "end" : 1780
+        } ]
+      },
+      "report_date" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "2026-06-08",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "We wish to report two suspected adverse reactions associated with sertraline in a mother-infant pair under our care.",
+          "start" : 280,
+          "end" : 396
+        }, {
+          "quote" : "INFANT",
+          "start" : 1089,
+          "end" : 1095
+        } ]
+      },
+      "country" : {
+        "status" : "extracted",
+        "confidence" : "medium",
+        "value" : "IN",
+        "note" : "The cited wording needs interpretation. Check the proposed value.",
+        "provenance" : [ {
+          "quote" : "Pune, Maharashtra, India",
+          "start" : 66,
+          "end" : 90
+        } ]
+      },
+      "concomitant_drugs" : {
+        "status" : "unknown",
+        "note" : "No value for this field in the recording."
+      }
+    }
+  } ]
+}

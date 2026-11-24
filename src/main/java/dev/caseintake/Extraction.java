@@ -45,6 +45,7 @@ final class Extraction {
   private static ObjectNode validate(
       JsonNode raw, JsonNode spec, JsonNode catalog, Evidence evidence) {
     if (raw.isMissingNode()) return unknown("No value for this field in the recording.");
+    if (raw.isNull()) return unknown("The recording withheld this value.");
     if (raw.path("status").asText().equals("unknown"))
       return unknown(raw.path("note").asText("Not stated in the report."));
     boolean conflict = raw.path("status").asText().equals("conflict");

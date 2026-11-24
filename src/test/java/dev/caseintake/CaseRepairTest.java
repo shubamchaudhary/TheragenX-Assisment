@@ -13,7 +13,7 @@ class CaseRepairTest {
         Json.parse(
             """
             {"cases":[{"label":"First","fields":{"x":{"value":"old"}}},
-            {"label":"Second","fields":{"x":"raw","y":{"value":"keep"}}}]}
+            {"label":"Second","fields":{"x":"cited","y":{"value":"keep"},"withheld":null,"disputed":"other"}}]}
             """);
     var calls = new AtomicInteger();
     LanguageModel model =
@@ -24,10 +24,12 @@ class CaseRepairTest {
               "test",
               Json.parse(
                   """
-                  {"cases":[{"label":"Second","fields":{"x":{"value":"cited","quotes":[1]},"y":{"value":"replace"}}}]}
+                  {"cases":[{"label":"Second","fields":{"x":{"value":"cited","quotes":[1]},"y":{"value":"replace"},"withheld":{"value":7},"disputed":{"value":"changed","quotes":[1]}}}]}
                   """));
         };
     CaseRepair.apply(model, reply, Path.of("fixtures"), "demo", "digest", Json.object(), "source");
+    assertThat(reply.at("/cases/1/fields/withheld").isNull()).isTrue();
+    assertThat(reply.at("/cases/1/fields/disputed/status").asText()).isEqualTo("unknown");
     assertThat(calls.get()).isEqualTo(1);
     assertThat(reply.at("/cases/1/fields/x/value").asText()).isEqualTo("cited");
     assertThat(reply.at("/cases/1/fields/y/value").asText()).isEqualTo("keep");

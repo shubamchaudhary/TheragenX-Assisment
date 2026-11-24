@@ -36,7 +36,6 @@ record Pipeline(Path documents, Path catalogFile, Path fixtures, Path output) {
       Json.write(dest, Extraction.build(id, text, catalog, prediction.model(), prediction.reply()));
     }
     Json.write(
-        output.resolve("duplicates.json"),
-        Duplicates.find(output, sources.keySet(), catalog));
+        output.resolve("duplicates.json"), Duplicates.find(output, sources.keySet(), catalog));
   }
 }

@@ -36,15 +36,34 @@ final class CaseRepair {
                 + ". Uncited values will be unknown.");
         continue;
       }
-      repaired
-          .path(0)
-          .path("fields")
-          .properties()
-          .forEach(
-              entry -> {
-                if (!fields.path(entry.getKey()).isObject() && entry.getValue().isObject())
-                  fields.set(entry.getKey(), entry.getValue());
-              });
+      var source = Evidence.index(text);
+      for (var entry : repaired.path(0).path("fields").properties()) {
+        var original = fields.path(entry.getKey());
+        if (original.isMissingNode() || original.isNull() || original.isObject()) continue;
+        if (!(entry.getValue() instanceof ObjectNode grounded)) continue;
+        fields.set(entry.getKey(), reconcile(original, grounded, source));
+      }
     }
+  }
+
+  private static JsonNode reconcile(JsonNode original, ObjectNode grounded, Evidence source) {
+    if (original.equals(grounded.path("value"))) return grounded;
+    var passages =
+        StreamSupport.stream(grounded.path("quotes").spliterator(), false)
+            .map(source::resolve)
+            .flatMap(java.util.Optional::stream)
+            .toList();
+    if ((original.isTextual() || original.isArray())
+        && Confidence.direct(original, passages, "literal")) {
+      var result = grounded.deepCopy();
+      result.set("value", original);
+      result
+          .put("confidence", "low")
+          .put("note", "The readings differ. The original term is present in the cited passage.");
+      return result;
+    }
+    return Json.object()
+        .put("status", "unknown")
+        .put("note", "The two model readings disagree about this value.");
   }
 }

@@ -28,10 +28,11 @@ public class Intake {
           default -> throw new IllegalArgumentException("Use --mode=live or --mode=replay.");
         };
     new Pipeline(
-        Path.of(option(options,"docs","documents")),
-        Path.of(option(options,"catalog","catalog/field_catalog.json")),
-        Path.of(option(options,"fixtures","fixtures")),
-        Path.of(option(options,"out","out"))).run(mode, provider, option(options,"only",""));
+            Path.of(option(options, "docs", "documents")),
+            Path.of(option(options, "catalog", "catalog/field_catalog.json")),
+            Path.of(option(options, "fixtures", "fixtures")),
+            Path.of(option(options, "out", "out")))
+        .run(mode, provider, option(options, "only", ""));
   }
 
   private static String option(ApplicationArguments args, String name, String fallback) {

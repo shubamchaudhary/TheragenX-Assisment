@@ -31,11 +31,13 @@ The local recorder used the Windows CPU build of llama.cpp b6350 and the Q4_K_M 
 
 ## Development and AI use
 
+In D04 the initial response gave the infant's fields as bare values. The recorded recovery pass supplied citations, but also proposed a maternal regimen for the infant. The merge only repairs non-null proposals from the initial reading. A withheld dose, route or start date stays unknown. When the readings differ, a literal original term found in the second reading's cited passage can be retained at low confidence. Other disagreements become unknown. The infant's diagnosis is linked to the sentence naming neonatal adaptation syndrome. D04's primary recording also preserves one interrupted attempt without a response body when the batch worker restarted with a longer timeout.
+
 The confidence gate reserves high confidence for model-high proposals with direct lexical support in the cited passages. It compares numerical quantities, dates in unambiguous formats and each proposed list member. An indirectly supported code, an approximate date or a normalized abbreviation can still be extracted at medium confidence. The original model confidence is available in the fixture. A literal match can still refer to the wrong patient or medicine.
 
 Codex read the requirements, inspected the bundle, authored the implementation and tests, and exercised the local tools. Qwen runs only as the extraction model. The public answers are inputs to the supplied scorer.
 
-The UI design and critique prompt I used with Codex, distilled from the assignment:
+Codex distilled the assignment into this prompt for the UI design and screenshot review.
 
 > Design Folio as a working desk for a medicine-safety reviewer. Place the original report on the left and the active patient's catalog fields on the right. Make the evidence legible like a letter. Use a restrained green palette, a warm paper surface and an amber highlight for the selected quote. Keep status and confidence in text, keep unknown and conflict distinct, and offer a filter for fields needing attention. Put review actions beside the selected field. Make case switching, editable catalog types, keyboard navigation, review progress and empty states work on desktop and on a narrow screen. Use local assets so replay needs no internet.
 
