@@ -62,6 +62,46 @@ class ReviewApiTest {
   }
 
   @Test
+  void signsOnlyAFullyDecidedCaseAndThenLocksIt() throws Exception {
+    String sign = "/api/documents/X/cases/0/sign";
+    var signer = Json.object().put("revision", revision).put("reviewer", "Dr Reviewer");
+    api.perform(post(sign).contentType(MediaType.APPLICATION_JSON).content(signer.toString()))
+        .andExpect(status().isConflict())
+        .andExpect(status().reason(org.hamcrest.Matchers.containsString("1 field is still open")));
+    var accept = Json.object().put("action", "accepted").put("revision", revision);
+    String field = "/api/documents/X/cases/0/fields/size";
+    api.perform(patch(field).contentType(MediaType.APPLICATION_JSON).content(accept.toString()))
+        .andExpect(status().isOk());
+    api.perform(
+            post(sign)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(signer.deepCopy().put("reviewer", "  ").toString()))
+        .andExpect(status().isBadRequest());
+    api.perform(
+            post(sign)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(signer.deepCopy().put("revision", "stale").toString()))
+        .andExpect(status().isConflict());
+    api.perform(post(sign).contentType(MediaType.APPLICATION_JSON).content(signer.toString()))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$['0'].reviewer").value("Dr Reviewer"));
+    api.perform(get("/api/documents/X"))
+        .andExpect(jsonPath("$.signoffs['0'].reviewer").value("Dr Reviewer"))
+        .andExpect(jsonPath("$.checks[0][0].id").value("case_elements"));
+    api.perform(get("/api/documents")).andExpect(jsonPath("$[0].signed").value(1));
+    var change =
+        Json.object()
+            .put("action", "rejected")
+            .put("revision", revision)
+            .set("previous", Json.object().put("action", "accepted"));
+    api.perform(patch(field).contentType(MediaType.APPLICATION_JSON).content(change.toString()))
+        .andExpect(status().isConflict())
+        .andExpect(status().reason(org.hamcrest.Matchers.containsString("locked")));
+    api.perform(post(sign).contentType(MediaType.APPLICATION_JSON).content(signer.toString()))
+        .andExpect(status().isConflict());
+  }
+
+  @Test
   void invalidCatalogFailsLoudlyWithTheFieldName() throws Exception {
     Files.writeString(
         temp.resolve("catalog.json"),

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useRef } from "react";
 import type { Field, Span } from "./types";
+import { passageOf } from "./types";
 
 interface Props {
   text: string;
@@ -8,6 +9,8 @@ interface Props {
   passageIndex?: number;
   /** A passage cited by the assistant, outlined and scrolled into view. */
   cited?: Span;
+  /** Passage bounds; each cited passage gets its number as a superscript where it ends. */
+  passages?: [number, number][];
   onSelect: (id: string) => void;
 }
 export function Source({
@@ -16,6 +19,7 @@ export function Source({
   selected,
   passageIndex = 0,
   cited,
+  passages,
   onSelect,
 }: Props) {
   const paper = useRef<HTMLDivElement>(null);
@@ -44,8 +48,19 @@ export function Source({
         .filter((s) => s.start <= start && s.end >= edges[i + 1])
         .map((s) => s.id),
       cited: !!cited && cited.start <= start && cited.end >= edges[i + 1],
+      // Passage numbers whose cited span ends here, each with the fields citing it.
+      ends: [
+        ...spans
+          .filter((s) => s.end === edges[i + 1])
+          .reduce((byPassage, s) => {
+            const n = passageOf(passages, s);
+            if (n !== undefined)
+              byPassage.set(n, [...(byPassage.get(n) ?? []), s.id]);
+            return byPassage;
+          }, new Map<number, string[]>()),
+      ],
     }));
-  }, [text, fields, cited]);
+  }, [text, fields, cited, passages]);
   const focusStart = cited ? cited.start : focus?.start;
   useEffect(() => {
     const match = paper.current?.querySelector<HTMLElement>(
@@ -67,6 +82,28 @@ export function Source({
     <div className="paper-text" ref={paper}>
       {pieces.map((p) => {
         const focused = focusStart !== undefined && p.start === focusStart;
+        const numbers = p.ends.map(([n, ids]) => (
+          <sup
+            key={"n" + n}
+            className="src-num"
+            data-active={ids.includes(selected)}
+            title={`Passage ${n}`}
+            onClick={() => onSelect(ids.includes(selected) ? selected : ids[0])}
+          >
+            {n}
+          </sup>
+        ));
+        return (
+          <Fragment key={p.start}>
+            {piece(p, focused)}
+            {numbers}
+          </Fragment>
+        );
+      })}
+    </div>
+  );
+
+  function piece(p: (typeof pieces)[number], focused: boolean) {
         if (!p.ids.length)
           return p.cited ? (
             <mark className="cited" data-cited="true" data-focus={focused} key={p.start}>
@@ -95,7 +132,5 @@ export function Source({
             {p.text}
           </mark>
         );
-      })}
-    </div>
-  );
+  }
 }

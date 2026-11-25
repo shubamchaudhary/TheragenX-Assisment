@@ -20,6 +20,7 @@ import { WorkspaceDialog, type DialogName } from "./WorkspaceDialog";
 import type { Pair } from "./Comparison";
 import { Fields } from "./Fields";
 import { AskPanel } from "./AskPanel";
+import { ReviewFlow } from "./ReviewFlow";
 import type { Catalog, Detail, Review, Span, Summary, Value } from "./types";
 import { fieldFor, needsAttention } from "./types";
 
@@ -153,8 +154,43 @@ export function App() {
           ?.scrollIntoView({ block: "nearest", behavior: "instant" }),
       );
   }
+  const signoff = patient && data?.signoffs?.[String(patient.case_index)];
+  async function sign(reviewer: string) {
+    if (!data || !patient || busy) return false;
+    const sourceId = data.id;
+    setBusy(true);
+    setSaveError("");
+    try {
+      const signoffs = await request<Detail["signoffs"]>(
+        `/api/documents/${encodeURIComponent(sourceId)}/cases/${patient.case_index}/sign`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ revision: data.revision, reviewer }),
+        },
+      );
+      setData((d) => (d?.id === sourceId ? { ...d, signoffs } : d));
+      setDocs((list) =>
+        list.map((d) =>
+          d.id === sourceId
+            ? { ...d, signed: Object.keys(signoffs ?? {}).length }
+            : d,
+        ),
+      );
+      return true;
+    } catch (e) {
+      setSaveError(describe(e));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
   async function save(action: Review["action"], value?: Value) {
     if (!data || !patient || !selected || busy) return false;
+    if (signoff) {
+      setSaveError("This case is signed, so its decisions are locked.");
+      return false;
+    }
     if (!patient.fields[selected]) {
       setSaveError(
         "This field is not in the extraction yet. Replay with the active catalog, then review it.",
@@ -340,6 +376,20 @@ export function App() {
         ) : (
           data &&
           catalog && (
+            <>
+            {patient && (
+              <ReviewFlow
+                key={data.id + "-" + patientNo}
+                catalog={catalog}
+                patient={patient}
+                checks={data.checks?.[patientNo] ?? []}
+                reviews={data.reviews}
+                signoff={signoff || undefined}
+                provenance={`Extracted by ${data.extraction.model ?? "the model"} · catalog ${data.extraction.catalog_version ?? catalog.catalog_version}`}
+                busy={busy}
+                sign={sign}
+              />
+            )}
             <div className={"workbench" + (asking ? " asking" : "")}>
               <section className="panel source-panel">
                 <div className="panel-title">
@@ -388,6 +438,7 @@ export function App() {
                       selected={selected}
                       passageIndex={passageIndex}
                       cited={cited}
+                      passages={data.passages}
                       onSelect={(k) => pickField(k, true)}
                     />
                   ) : (
@@ -508,6 +559,8 @@ export function App() {
                         save={save}
                         busy={busy}
                         ask={() => setAsking(true)}
+                        passages={data.passages}
+                        locked={!!signoff}
                       />
                     </div>
                     <div className="progress">
@@ -559,6 +612,7 @@ export function App() {
                 />
               )}
             </div>
+            </>
           )
         )}
       </main>

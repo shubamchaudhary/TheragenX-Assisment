@@ -96,6 +96,7 @@ export function WorkspaceDialog({
                   <small>
                     {d.caseCount} {d.caseCount === 1 ? "case" : "cases"} ·{" "}
                     {d.reviewed} reviewed
+                    {d.signed ? ` · ${d.signed} signed` : ""}
                   </small>
                 </span>
                 {selectedId === d.id && <Check size={16} />}

@@ -82,7 +82,8 @@ public class ReviewApi {
               .put("id", id)
               .put("title", detail.get("title").asText())
               .put("caseCount", cases.size())
-              .put("reviewed", detail.path("reviews").size());
+              .put("reviewed", detail.path("reviews").size())
+              .put("signed", detail.path("signoffs").size());
       summary.set("flags", detail.at("/extraction/flags"));
     }
     return list;
@@ -123,7 +124,63 @@ public class ReviewApi {
     detail.set("extraction", extraction);
     Path file = reviews.resolve(fingerprint + ".json");
     detail.set("reviews", Files.exists(file) ? Json.read(file) : Json.object());
+    // Passage boundaries, so the desk numbers evidence with the same IDs the assistant cites.
+    var passages = detail.putArray("passages");
+    for (var span : Evidence.index(text).passages())
+      passages.addArray().add(span.start()).add(span.end());
+    var catalog = catalog();
+    var duplicates = duplicates();
+    var checks = detail.putArray("checks");
+    for (var c : extraction.path("cases"))
+      checks.add(Checks.forCase(id, catalog, c, text, extraction.path("flags"), duplicates));
+    Path signed = reviews.resolve(fingerprint + ".signoff.json");
+    detail.set("signoffs", Files.exists(signed) ? Json.read(signed) : Json.object());
     return detail;
+  }
+
+  /**
+   * Records that a named reviewer signed one case of the current revision. Every field of the case
+   * needs a decision first, and a signed case cannot be signed again or have decisions changed.
+   */
+  @PostMapping("/documents/{id}/cases/{caseIndex}/sign")
+  synchronized JsonNode sign(
+      @PathVariable String id, @PathVariable int caseIndex, @RequestBody JsonNode body)
+      throws IOException {
+    var detail = detail(id, source(id));
+    if (!detail.get("revision").asText().equals(body.path("revision").asText()))
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "Source or catalog changed; reload the document.");
+    var c = detail.at("/extraction/cases").path(caseIndex);
+    if (c.isMissingNode()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown case");
+    String reviewer = body.path("reviewer").isTextual() ? body.get("reviewer").asText().strip() : "";
+    int length = reviewer.codePointCount(0, reviewer.length());
+    if (length == 0 || length > 80)
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, "Sign with a reviewer name of 1 to 80 characters.");
+    var signoffs = (ObjectNode) detail.required("signoffs");
+    String key = String.valueOf(caseIndex);
+    if (signoffs.has(key))
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "This case is already signed.");
+    var decisions = detail.required("reviews");
+    int open = 0;
+    for (var field : c.path("fields").properties())
+      if (!decisions.has(caseIndex + "/" + field.getKey())) open++;
+    if (open > 0)
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT,
+          "Decide every field before signing: " + open + (open == 1 ? " field is" : " fields are")
+              + " still open.");
+    var checks = detail.at("/checks").path(caseIndex);
+    int passed = 0;
+    for (var check : checks) if (check.path("status").asText().equals("pass")) passed++;
+    signoffs
+        .putObject(key)
+        .put("reviewer", reviewer)
+        .put("signedAt", java.time.Instant.now().truncatedTo(java.time.temporal.ChronoUnit.SECONDS).toString())
+        .put("checksPassed", passed)
+        .put("checksTotal", checks.size());
+    Json.write(reviews.resolve(detail.get("revision").asText() + ".signoff.json"), signoffs);
+    return signoffs;
   }
 
   @PatchMapping("/documents/{id}/cases/{caseIndex}/fields/{fieldId}")
@@ -140,6 +197,9 @@ public class ReviewApi {
     var c = detail.at("/extraction/cases").path(caseIndex);
     if (!c.path("fields").has(fieldId))
       throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown case or field");
+    if (detail.path("signoffs").has(String.valueOf(caseIndex)))
+      throw new ResponseStatusException(
+          HttpStatus.CONFLICT, "This case is signed, so its decisions are locked.");
     String action = body.path("action").asText();
     if (!Set.of("accepted", "rejected", "edited").contains(action))
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported review action");

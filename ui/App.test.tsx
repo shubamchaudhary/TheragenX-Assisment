@@ -126,3 +126,21 @@ it("marks a transcribed scan and links to the original", async () => {
     screen.getByText("Open the scan").getAttribute("href"),
   ).toBe("/api/documents/DEMO/original");
 });
+it("locks a signed case and says who signed it", async () => {
+  mockApi([doc], {
+    ...data,
+    signoffs: {
+      "0": {
+        reviewer: "Dr Reviewer",
+        signedAt: "2026-11-25T10:00:00Z",
+        checksPassed: 5,
+        checksTotal: 5,
+      },
+    },
+    checks: [[]],
+  });
+  render(<App />);
+  expect(await screen.findByText(/Signed by Dr Reviewer/)).toBeTruthy();
+  expect(screen.getByText(/Decisions on this case are locked/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+});

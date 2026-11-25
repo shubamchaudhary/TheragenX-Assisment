@@ -50,6 +50,7 @@ export interface Summary {
   caseCount: number;
   flags: string[];
   reviewed: number;
+  signed?: number;
 }
 export interface Detail {
   format: "TXT" | "PDF";
@@ -59,8 +60,41 @@ export interface Detail {
   /** The text is a vision model's transcript of a scanned report. */
   transcribed?: boolean;
   revision: string;
-  extraction: { flags: string[]; cases: Patient[]; catalog_version?: string };
+  extraction: {
+    flags: string[];
+    cases: Patient[];
+    catalog_version?: string;
+    model?: string;
+  };
   reviews: Record<string, Review>;
+  /** Deterministic checks per case, in case order. */
+  checks?: Check[][];
+  /** Sign-off per case index. */
+  signoffs?: Record<string, Signoff>;
+  /** [start, end) code-point bounds of each numbered passage, passage 1 first. */
+  passages?: [number, number][];
+}
+export interface Check {
+  id: string;
+  label: string;
+  status: "pass" | "warn" | "fail";
+  detail: string;
+}
+export interface Signoff {
+  reviewer: string;
+  signedAt: string;
+  checksPassed: number;
+  checksTotal: number;
+}
+/** The 1-based passage containing a span's start, or undefined when none does. */
+export function passageOf(
+  passages: [number, number][] | undefined,
+  span: { start: number },
+): number | undefined {
+  const i = (passages ?? []).findIndex(
+    ([start, end]) => start <= span.start && span.start < end,
+  );
+  return i < 0 ? undefined : i + 1;
 }
 export const needsAttention = (f: Field) =>
   f.status !== "extracted" || f.confidence !== "high";

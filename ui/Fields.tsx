@@ -4,10 +4,12 @@ import {
   ChevronRight,
   Link2,
   MessageSquareText,
+  Lock,
   Pencil,
+  TextQuote,
   X,
 } from "lucide-react";
-import { displayValue, fieldFor, needsAttention } from "./types";
+import { displayValue, fieldFor, needsAttention, passageOf } from "./types";
 import type {
   Catalog,
   Field,
@@ -33,6 +35,10 @@ interface Props {
   busy: boolean;
   /** Opens the assistant about the selected field. */
   ask?: () => void;
+  /** Passage bounds, so each row names the passages it cites. */
+  passages?: [number, number][];
+  /** The case is signed: decisions are locked. */
+  locked?: boolean;
 }
 export function Fields({
   catalog,
@@ -44,8 +50,17 @@ export function Fields({
   save,
   busy,
   ask,
+  passages,
+  locked = false,
 }: Props) {
   const [editing, setEditing] = useState("");
+  const sources = (f: { provenance?: { start: number }[] }) => [
+    ...new Set(
+      (f.provenance ?? [])
+        .map((span) => passageOf(passages, span))
+        .filter((n): n is number => n !== undefined),
+    ),
+  ];
   const renderRow = (s: FieldSpec) => {
     const f = fieldFor(patient, s);
     const review = reviews[patient.case_index + "/" + s.id];
@@ -80,6 +95,16 @@ export function Fields({
             {review?.action === "edited"
               ? displayValue(s, review.value)
               : label}
+            {sources(f).length > 0 && (
+              <span
+                className="src-pill"
+                title={`Cited passage${sources(f).length === 1 ? "" : "s"} ${sources(f).join(", ")}`}
+              >
+                <TextQuote size={10} />
+                {sources(f)[0]}
+                {sources(f).length > 1 ? ` +${sources(f).length - 1}` : ""}
+              </span>
+            )}
           </span>
           <span
             className={"signal " + (f.confidence ?? f.status)}
@@ -107,7 +132,11 @@ export function Fields({
             </div>
             {f.note && <p>{f.note}</p>}
             {review?.action === "edited" && <p>Model value · {label}</p>}
-            {f.notEvaluated ? null : editing === s.id ? (
+            {locked ? (
+              <p className="locked-note">
+                <Lock size={12} /> Signed. Decisions on this case are locked.
+              </p>
+            ) : f.notEvaluated ? null : editing === s.id ? (
               <FieldEditor
                 spec={s}
                 initial={review?.action === "edited" ? review.value : f.value}
