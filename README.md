@@ -110,6 +110,7 @@ For the optional real-browser regression, install Python Playwright and its Chro
 | GET | `/api/documents` | Summaries with titles, case counts, flags and review counts |
 | GET | `/api/documents/{id}` | Source text, extraction, revision and reviewer decisions |
 | PATCH | `/api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Updated decision map |
+| POST | `/api/documents/{id}/cases/{caseIndex}/sign` | Sign-off map, once every field of the case is decided |
 | GET | `/api/assistant` | Whether a live model answers new questions |
 | POST | `/api/documents/{id}/ask` | A cited answer to a reviewer's question, with follow-ups |
 | POST | `/api/documents/{id}/ask/stream` | The same answer as server-sent `delta`, `done` or `error` events |
@@ -117,6 +118,21 @@ For the optional real-browser regression, install Python Playwright and its Chro
 PATCH a JSON object with `action` (`accepted`, `rejected` or `edited`), the document `revision`, the field's `previous` decision (initially null), and a typed `value` for an edit. The server revalidates edits. A stale revision or competing field decision returns HTTP 409. Decisions survive restarts under the ignored `review-state/` directory. The model output remains available for comparison.
 
 The pipeline and the API both check the catalog's structure before using it: unique field IDs, one of the seven types, a listed section, options only on coded types, and `pattern` only on strings and `min`/`max` only on numbers. A broken edit fails with the field's name instead of producing silent unknowns. When the served outputs predate the active catalog, the desk names the fields that were not evaluated and asks for a replay.
+
+## Draft, check, review and sign
+
+Above the report, each case shows its progress through three steps:
+1. **Draft:** how many catalog values the model proposed, and how many are unknown or conflicting. Hover to see the model and catalog version.
+2. **Check:** deterministic checks computed by `Checks.java`, with a count such as "4 of 5 checks passed". Click to list them. Every check reads the catalog, so none names a field:
+   - minimum case elements (each catalog section has an extracted value);
+   - values pass the active catalog;
+   - every value cites the report exactly;
+   - the duplicate search;
+   - report text treated as data;
+   - a warning when the source is a machine transcription.
+3. **Review and sign:** fields decided out of the total. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
+
+Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen.
 
 ## Ask the report
 
