@@ -2,6 +2,8 @@
 
 Folio turns synthetic medicine-safety reports into reviewable cases. Select a field to see its supporting passages. Mark a decision, correct a value, or filter to uncertainty. The committed review desk works from local files.
 
+**Working with a coding agent?** Start at [AGENTS.md](AGENTS.md): it maps every file, lists the contracts that must not break, and gives recipes for catalog changes, new reports, checks, endpoints and UI features. After any change, run `npm run verify`: tests, type check, an offline replay compared with `out/`, and the public score, without a key and without modifying `out/`.
+
 ## Start the review desk
 
 Requirements: JDK **21**, Node **22.12+** (or a newer supported Node release) and npm. Set `JAVA_HOME` to the JDK directory. The first build needs internet access for Maven and npm dependencies. Run from the repository root.

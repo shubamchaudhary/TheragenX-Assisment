@@ -9,6 +9,7 @@
     "test": "vitest run",
     "start": "node scripts/start.mjs",
     "live": "node --env-file=.env scripts/start.mjs",
+    "verify": "node scripts/verify.mjs",
     "model": "node scripts/model.mjs"
   },
   "dependencies": {

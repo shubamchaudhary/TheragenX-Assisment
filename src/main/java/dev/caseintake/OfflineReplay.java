@@ -7,7 +7,9 @@ public final class OfflineReplay {
   public static void main(String[] args) throws Exception {
     if (args.length > 1) throw new IllegalArgumentException("Usage: ./replay.sh [catalog-path]");
     Path catalog = Path.of(args.length == 1 ? args[0] : "catalog/field_catalog.json");
-    new Pipeline(Path.of("documents"), catalog, Path.of("fixtures"), Path.of("out"))
+    // -Dreplay.out=<dir> writes elsewhere, so a check can compare without touching out/.
+    Path out = Path.of(System.getProperty("replay.out", "out"));
+    new Pipeline(Path.of("documents"), catalog, Path.of("fixtures"), out)
         .run("replay", new Recording(), "");
   }
 }

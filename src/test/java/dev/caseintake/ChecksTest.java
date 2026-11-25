@@ -48,15 +48,36 @@ class ChecksTest {
                 TEXT,
                 Json.parse("[]"),
                 Json.parse("{\"groups\":[]}")));
-    assertThat(checks.keySet())
-        .containsExactly("case_elements", "catalog_rules", "provenance", "duplicates", "instructions");
-    assertThat(checks.values()).allSatisfy(c -> assertThat(c.path("status").asText()).isEqualTo("pass"));
+    // Additive: a new check may join Checks.ALL without breaking this test.
+    var known = List.of("case_elements", "catalog_rules", "provenance", "duplicates", "instructions");
+    assertThat(checks.keySet()).containsSubsequence(known).doesNotContain("transcription");
+    known.forEach(id -> assertThat(checks.get(id).path("status").asText()).as(id).isEqualTo("pass"));
     assertThat(checks.get("provenance").path("detail").asText()).isEqualTo("2 quotes matched word for word");
     assertThat(checks.get("case_elements").path("label").asText())
         .isEqualTo("Patient and Drug details are all present");
     assertThat(checks.get("duplicates").path("label").asText()).isEqualTo("No duplicate reports found");
     assertThat(checks.get("instructions").path("label").asText())
         .isEqualTo("No hidden instructions in the report");
+  }
+
+  @Test
+  void everyListedCheckHasAUniqueIdAStatusAndAPlainLabel() {
+    var checks =
+        Checks.forCase(
+            "A",
+            catalog,
+            patient("{\"status\":\"unknown\"}"),
+            TEXT,
+            Json.parse("[\"machine_transcribed\"]"),
+            Json.parse("{\"groups\":[]}"));
+    assertThat(checks).hasSize(Checks.ALL.size());
+    var ids = new HashSet<String>();
+    checks.forEach(
+        c -> {
+          assertThat(ids.add(c.path("id").asText())).as("unique id").isTrue();
+          assertThat(c.path("status").asText()).isIn("pass", "warn", "fail");
+          assertThat(c.path("label").asText()).isNotBlank();
+        });
   }
 
   @Test
