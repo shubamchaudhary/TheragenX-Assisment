@@ -479,7 +479,9 @@ export function App() {
                 </div>
                 <div className="source-footer">
                   <span className="legend-mark" />
-                  Selected evidence
+                  To judge
+                  <span className="legend-mark done" />
+                  Judged
                   {passageCount > 1 && (
                     <div className="passage-nav">
                       <button

@@ -1,6 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
 
 interface Line {
+  /** The selected field is already decided, so the line is drawn green. */
+  judged: boolean;
   d: string;
   x1: number;
   y1: number;
@@ -59,6 +61,7 @@ export function Connector({
       const y2r = y2 - outer.top;
       const bend = Math.max(40, (x2 - x1) / 2);
       return {
+        judged: mark.hasAttribute("data-decision"),
         d: `M ${x1} ${y1r} C ${x1 + bend} ${y1r}, ${x2 - bend} ${y2r}, ${x2} ${y2r}`,
         x1,
         y1: y1r,
@@ -70,9 +73,10 @@ export function Connector({
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => setLine(measure()));
     };
-    draw();
+    // Measure at once for a new selection; scrolling and resizing are throttled to frames.
+    setLine(measure());
     // The source pane scrolls the evidence into view after it renders; measure again after that.
-    const settle = window.setTimeout(draw, 120);
+    const settle = window.setTimeout(() => setLine(measure()), 120);
     box.addEventListener("scroll", draw, true);
     window.addEventListener("resize", draw);
     const observer =
@@ -88,7 +92,7 @@ export function Connector({
   }, [root, selected, redraw]);
   if (!line) return null;
   return (
-    <svg className="connector" aria-hidden="true">
+    <svg className={"connector" + (line.judged ? " judged" : "")} aria-hidden="true">
       <path d={line.d} />
       <circle cx={line.x1} cy={line.y1} r={3.5} />
       <circle cx={line.x2} cy={line.y2} r={3.5} />
