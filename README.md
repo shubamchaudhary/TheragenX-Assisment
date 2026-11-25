@@ -12,6 +12,8 @@ npm start
 
 Open [the review desk](http://127.0.0.1:8080). This command installs frontend dependencies if absent, builds React and the Spring Boot jar, then serves both from the same local port. Stop with Ctrl+C. On a prepared machine, `java -jar target/case-intake.jar` starts the built version entirely offline. The jar reads the adjacent `dist/`, `catalog/`, `documents/` and `out/` directories. On Windows use `npm.cmd` if PowerShell blocks npm scripts.
 
+`npm start` keeps **Ask the report** offline: it replays recorded answers and never calls a network. To ask new questions, use `npm run live` instead. It loads the ignored `.env` (see [`.env.example`](.env.example)) into the server's environment, and the console prints which model answers. The application itself never reads `.env`.
+
 ![The infant case in D04 with two highlighted passages supporting the selected reaction](docs/review-desk.png)
 
 ## Replay the recordings

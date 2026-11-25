@@ -33,9 +33,15 @@ if (Number(/version "(\d+)/.exec(javaVersion)?.[1] ?? 0) < 21) {
 }
 if (!existsSync("node_modules/vite")) run(win ? "npm.cmd" : "npm", ["ci"]);
 run(win ? "npm.cmd" : "npm", ["run", "build"]);
-run(win ? "mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"]);
+// An explicit path: Windows may be configured not to search the current folder.
+run(win ? ".\\mvnw.cmd" : "./mvnw", ["-q", "-DskipTests", "package"]);
 console.log(
   `Starting the review desk at http://127.0.0.1:${env.SERVER_PORT || "8080"}`,
+);
+console.log(
+  env.MODEL_ENDPOINT
+    ? `Ask the report: live via ${env.MODEL_PROVIDER || "provider"}/${env.MODEL_NAME || "model"}`
+    : "Ask the report: offline, recorded answers only. Use npm run live to load .env.",
 );
 const service = spawn(java, ["-jar", "target/case-intake.jar"], {
   stdio: "inherit",
