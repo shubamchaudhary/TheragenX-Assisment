@@ -1377,18 +1377,6 @@ mark[role="button"][data-cited="true"] {
   background: #e3eefa;
   box-shadow: inset 0 0 0 1.5px #5a87b8;
 }
-.connector.accepted path,
-.connector.accepted circle {
-  stroke: #4f9a68;
-}
-.connector.edited path,
-.connector.edited circle {
-  stroke: #6a55c2;
-}
-.connector.rejected path,
-.connector.rejected circle {
-  stroke: #b5473a;
-}
 .connector {
   position: absolute;
   inset: 0;
@@ -1398,16 +1386,45 @@ mark[role="button"][data-cited="true"] {
   pointer-events: none;
   z-index: 3;
 }
-.connector path {
+/* One arrow per field citing the selected passage, in that field's colour. */
+.connector .line {
   fill: none;
-  stroke: #c9a24a;
-  stroke-width: 1.6;
+  stroke-width: 1.4;
   stroke-dasharray: 5 4;
-  opacity: 0.9;
+  opacity: 0.85;
 }
-.connector circle {
-  fill: #fff;
+.connector .line.primary {
+  stroke-width: 2.1;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.connector .line.pending {
   stroke: #c9a24a;
+}
+.connector .line.accepted {
+  stroke: #4f9a68;
+}
+.connector .line.edited {
+  stroke: #6a55c2;
+}
+.connector .line.rejected {
+  stroke: #b5473a;
+}
+.connector .tip.pending {
+  fill: #c9a24a;
+}
+.connector .tip.accepted {
+  fill: #4f9a68;
+}
+.connector .tip.edited {
+  fill: #6a55c2;
+}
+.connector .tip.rejected {
+  fill: #b5473a;
+}
+.connector .start {
+  fill: #fff;
+  stroke: #8f8466;
   stroke-width: 1.6;
 }
 @media (max-width: 1250px) {

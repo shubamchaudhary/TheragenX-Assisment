@@ -132,13 +132,13 @@ A slim strip above the report shows each case moving through three steps:
    - a warning when the text was read from a scan.
 3. **Review and sign:** fields decided so far. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
 
-Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Selecting a field, or clicking a highlighted line in the report, draws a dashed line from that passage to its field; it follows both panes as they scroll. Colour shows what is left and what was decided:
+Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Citations stay at sentence level, so one sentence can support several fields; in D02 one sentence gives the drug, dose, unit, route and start date. Selecting a field, or clicking a highlighted sentence, draws an arrow from that sentence to **every** field that cites it, so they can be judged one by one. The selected field's arrow is solid, and the arrows follow both panes as they scroll. Colour shows what is left and what was decided:
 - **Yellow:** still to judge.
 - **Green:** accepted.
 - **Violet:** edited. Blue already marks passages the assistant cites.
 - **Red:** rejected.
 
-Field rows take their own decision's colour. A passage changes colour once every field citing it is decided, and a rejection outweighs an edit, which outweighs an acceptance. The selected field's evidence shows that field's own colour in a stronger shade, and so does the connector. The footer legend lists all four. The desk fits the browser window: only the panes scroll.
+Each field row and each arrow takes its own field's colour. A sentence stays yellow until every field citing it is decided, then shows the strongest decision among them: a rejection outweighs an edit, which outweighs an acceptance. The selected sentence is a stronger shade of that colour. The footer legend lists all four. The desk fits the browser window: only the panes scroll.
 
 ## Ask the report
 

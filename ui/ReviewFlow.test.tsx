@@ -135,7 +135,7 @@ it("colours evidence whose fields are all decided", () => {
   ).toBeNull();
 });
 
-it("colours selected evidence by the selected field's own decision", () => {
+it("shows the strongest decision once every field citing a passage is decided", () => {
   render(
     <Source
       text="Age 67, male."
@@ -148,7 +148,7 @@ it("colours selected evidence by the selected field's own decision", () => {
       }}
     />,
   );
-  expect(
-    screen.getByRole("button", { name: "Age 67, male." }).getAttribute("data-decision"),
-  ).toBe("edited");
+  const shared = screen.getByRole("button", { name: "Age 67, male." });
+  expect(shared.getAttribute("data-decision")).toBe("rejected");
+  expect(shared.getAttribute("data-fields")).toBe("age sex");
 });

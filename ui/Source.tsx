@@ -25,9 +25,11 @@ export function Source({
   decisions = {},
   onSelect,
 }: Props) {
-  /** The selected field's own decision colours its evidence; otherwise every citing field counts. */
+  /**
+   * A passage stays "to judge" until every field citing it is decided, then shows the strongest
+   * decision among them: rejected, then edited, then accepted.
+   */
   const decisionOf = (ids: string[]) => {
-    if (selected && ids.includes(selected)) return decisions[selected];
     const actions = ids.map((id) => decisions[id]);
     if (!ids.length || actions.some((a) => !a)) return undefined;
     if (actions.includes("rejected")) return "rejected";
@@ -131,6 +133,7 @@ export function Source({
             tabIndex={0}
             data-active={active}
             data-decision={decisionOf(p.ids)}
+            data-fields={p.ids.join(" ")}
             data-cited={p.cited}
             data-focus={focused}
             key={p.start}
