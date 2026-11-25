@@ -24,13 +24,15 @@ const sse = (name: string, data: unknown) =>
   `event:${name}\ndata:${JSON.stringify(data)}\n\n`;
 const encode = (text: string) => new TextEncoder().encode(text);
 const answer = {
-  answer: "It conflicts. The header says 54 [9] but the narrative says 45 [22, 40].",
+  answer:
+    "**Yes**, the age conflicts [9].\n- Header says 54 [9]\n- ==Narrative says 45== [22, 40]",
   citations: [
     { start: 1, end: 8, quote: "Age: 54", passage: 9 },
     { start: 30, end: 60, quote: "This 45-year-old man.", passage: 22 },
   ],
   dropped: 1,
   unresolved: [40],
+  unverified: ["12"],
   followups: ["Which age does the referral letter give?", "Who reported it?"],
   model: "provider/model",
   recorded: true,
@@ -47,10 +49,12 @@ function streamingFetch() {
     calls.push({ path, body: JSON.parse(String(init?.body)) });
     const stream = new ReadableStream({
       async start(controller) {
-        controller.enqueue(encode(sse("delta", { text: "It conflicts. The hea" })));
+        controller.enqueue(
+          encode(sse("delta", { text: "**Yes**, the age conflicts [9]." })),
+        );
         await gate;
         controller.enqueue(
-          encode(sse("delta", { text: answer.answer.slice(21) }) + sse("done", answer)),
+          encode(sse("delta", { text: answer.answer.slice(31) }) + sse("done", answer)),
         );
         controller.close();
       },
@@ -80,15 +84,20 @@ it("writes the answer live, then links inline citations and offers follow-ups", 
   fireEvent.click(
     screen.getByText("Does anything in the report contradict this Reading?"),
   );
-  expect(await screen.findByText("It conflicts. The hea")).toBeTruthy();
+  expect((await screen.findByText("Yes")).tagName).toBe("STRONG");
+  expect(document.querySelector(".ref-chip.pending")?.textContent).toBe("9");
   expect(screen.getByRole("button", { name: "Stop the answer" })).toBeTruthy();
   release();
-  const chip = await screen.findByRole("button", { name: "¶22" });
+  const chip = await screen.findByRole("button", { name: "Passage 22" });
   fireEvent.click(chip);
   expect(onCite).toHaveBeenCalledWith(expect.objectContaining({ start: 30 }));
-  expect(screen.getByText("¶40?")).toBeTruthy();
-  expect(screen.getByText(/1 citation could not be located/)).toBeTruthy();
-  expect(screen.getByText(/Recorded answer · provider\/model/)).toBeTruthy();
+  expect(chip.getAttribute("title")).toBe("This 45-year-old man.");
+  expect(screen.getByText("40?")).toBeTruthy();
+  expect(screen.getByText("Narrative says 45").className).toBe("ask-hl");
+  expect(document.querySelectorAll(".ask-text li")).toHaveLength(2);
+  expect(screen.getByText(/Not found in the report: 12/)).toBeTruthy();
+  expect(screen.queryByText(/provider\/model/)).toBeNull();
+  expect(screen.getByText("Offline · recorded answers")).toBeTruthy();
   expect(calls[0].path).toBe("/api/documents/DEMO/ask/stream");
   expect(calls[0].body).toEqual({
     question: "Does anything in the report contradict this Reading?",
@@ -174,4 +183,44 @@ it("outlines and focuses a cited passage outside any field's evidence", () => {
   expect(
     screen.getByRole("button", { name: "One." }).getAttribute("data-focus"),
   ).toBe("false");
+});
+
+it("shows a guarded refusal plainly and leaves it out of the history", async () => {
+  const bodies: unknown[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string, init?: RequestInit) => {
+      if (path === "/api/assistant")
+        return new Response(JSON.stringify({ live: true }));
+      bodies.push(JSON.parse(String(init?.body)));
+      return new Response(
+        sse("done", {
+          answer: "I can only answer questions about this report and its extracted fields.",
+          guard: "out_of_scope",
+          citations: [],
+          dropped: 0,
+          followups: [],
+          model: "m",
+          recorded: false,
+        }),
+        { headers: { "Content-Type": "text/event-stream" } },
+      );
+    }),
+  );
+  render(<AskPanel documentId="DEMO" onCite={vi.fn()} close={vi.fn()} />);
+  expect(await screen.findByText("Live")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Question"), {
+    target: { value: "What is the capital of France?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+  const refusal = await screen.findByText(/only answer questions about this report/);
+  expect(refusal.closest("[data-guard]")?.getAttribute("data-guard")).toBe(
+    "out_of_scope",
+  );
+  fireEvent.change(screen.getByLabelText("Question"), {
+    target: { value: "Who reported it?" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Send question" }));
+  await waitFor(() => expect(bodies).toHaveLength(2));
+  expect((bodies[1] as { history: unknown[] }).history).toEqual([]);
 });

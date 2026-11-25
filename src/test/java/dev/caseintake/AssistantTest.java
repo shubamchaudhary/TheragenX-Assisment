@@ -214,6 +214,52 @@ class AssistantTest {
   }
 
   @Test
+  void guardrailsRefuseOffTopicReplaceUncitedAndFlagUnknownNumbers() throws Exception {
+    var evidence = Evidence.index("Age: 54\n\nThis 45-year-old man had a rash.");
+    var record = Json.parse("{\"provider\":\"p\",\"request\":{\"model\":\"m\"}}");
+    String ground = "Age: 54\n\nThis 45-year-old man had a rash.";
+
+    var offTopic = Assistant.answer("OUT_OF_SCOPE", evidence, record, false, ground);
+    assertThat(offTopic.path("answer").asText()).isEqualTo(Assistant.REFUSAL);
+    assertThat(offTopic.path("guard").asText()).isEqualTo("out_of_scope");
+    assertThat(offTopic.path("followups")).isEmpty();
+
+    var uncited =
+        Assistant.answer(
+            "He is **30**.\nFollow-ups:\n- Why?", evidence, record, false, ground);
+    assertThat(uncited.path("answer").asText()).isEqualTo(Assistant.UNGROUNDED);
+    assertThat(uncited.path("guard").asText()).isEqualTo("uncited");
+
+    var silent = Assistant.answer("The report does not say.", evidence, record, false, ground);
+    assertThat(silent.path("answer").asText()).isEqualTo("The report does not say.");
+    assertThat(silent.has("guard")).isFalse();
+
+    var invented =
+        Assistant.answer(
+            "**45**, not 54 [2]. The dose was 75 mg [1].", evidence, record, false, ground);
+    assertThat(invented.path("unverified").toString()).isEqualTo("[\"75\"]");
+    assertThat(invented.path("citations")).hasSize(2);
+
+    var ranged =
+        Assistant.answer(
+            "The report does not say. Neither passage mentions weight [1-2].",
+            evidence,
+            record,
+            false,
+            ground);
+    assertThat(ranged.path("answer").asText()).endsWith("[1, 2].");
+    assertThat(ranged.path("citations")).hasSize(2);
+    assertThat(ranged.path("unverified")).isEmpty();
+    assertThat(Assistant.expandRanges("see [3-40] and [5–7, 9]")).isEqualTo("see [3, 40] and [5, 6, 7, 9]");
+
+    var shown = new StringBuilder();
+    var stream = new Assistant.VisibleText(shown::append);
+    for (String piece : List.of(" OUT_", "OF_SCO", "PE")) stream.accept(piece);
+    stream.finish();
+    assertThat(shown.toString()).isEmpty();
+  }
+
+  @Test
   void withholdsTheFollowUpBlockOnlyAtTheStartOfALine() {
     var shown = new StringBuilder();
     var text = new Assistant.VisibleText(shown::append);

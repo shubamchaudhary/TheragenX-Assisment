@@ -1,10 +1,12 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Ban,
   CornerDownLeft,
   CornerDownRight,
   MessageSquareText,
-  Quote,
+  ShieldAlert,
   Square,
+  TextQuote,
   X,
 } from "lucide-react";
 import type { Field, FieldSpec, Span } from "./types";
@@ -17,7 +19,9 @@ export interface Answer {
   citations: Citation[];
   dropped: number;
   unresolved?: number[];
+  unverified?: string[];
   followups?: string[];
+  guard?: "out_of_scope" | "uncited";
   model: string;
   recorded: boolean;
 }
@@ -97,59 +101,106 @@ export function parseEvents(buffer: string): {
   return { events, rest };
 }
 
-/** Answer text with each inline [n] or [n, m] reference turned into a passage chip. */
-function AnswerText({
-  text,
-  answer,
-  cited,
-  onCite,
-}: {
-  text: string;
+interface Rich {
   answer?: Answer;
   cited?: Span;
   onCite: (span: Span) => void;
-}) {
+}
+const INLINE = /(\*\*[^*\n]+\*\*|==[^=\n]+==|\[\d+(?:\s*,\s*\d+)*\])/g;
+
+/** **bold**, ==highlight== and [n] passage chips. Everything else stays plain text. */
+function Inline({ text, answer, cited, onCite }: Rich & { text: string }) {
   const byPassage = new Map(
     (answer?.citations ?? []).map((c) => [c.passage, c]),
   );
-  const parts = text.split(/(\[\d+(?:\s*,\s*\d+)*\])/g);
   return (
-    <p className="ask-text">
-      {parts.map((part, i) => {
-        const ref = /^\[(.+)\]$/.exec(part);
-        if (!ref || !answer) return <Fragment key={i}>{part}</Fragment>;
+    <>
+      {text.split(INLINE).map((part, i) => {
+        if (/^\*\*[^*]+\*\*$/.test(part))
+          return <strong key={i}>{part.slice(2, -2)}</strong>;
+        if (/^==[^=]+==$/.test(part))
+          return (
+            <span key={i} className="ask-hl">
+              {part.slice(2, -2)}
+            </span>
+          );
+        const ref = /^\[([\d,\s]+)\]$/.exec(part);
+        if (!ref) return <Fragment key={i}>{part}</Fragment>;
         return (
           <Fragment key={i}>
             {ref[1].split(",").map((n) => {
               const passage = Number(n.trim());
               const c = byPassage.get(passage);
+              if (!answer)
+                return (
+                  <span key={n} className="ref-chip pending">
+                    <TextQuote size={10} />
+                    {passage}
+                  </span>
+                );
               return c ? (
                 <button
                   key={n}
                   className="ref-chip"
+                  aria-label={`Passage ${passage}`}
                   aria-pressed={
                     cited?.start === c.start && cited?.end === c.end
                   }
                   title={c.quote}
                   onClick={() => onCite(c)}
                 >
-                  ¶{passage}
+                  <TextQuote size={10} />
+                  {passage}
                 </button>
               ) : (
                 <span
                   key={n}
                   className="ref-chip missing"
-                  title="This citation could not be located in the report"
+                  title="Not found in the report, so not linked"
                 >
-                  ¶{passage}?
+                  {passage}?
                 </span>
               );
             })}
           </Fragment>
         );
       })}
-    </p>
+    </>
   );
+}
+
+/** Paragraphs and "- " bullet lists, each line rendered with {@link Inline}. */
+function RichText({ text, ...rich }: Rich & { text: string }) {
+  const blocks: ReactNode[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length)
+      blocks.push(
+        <ul key={blocks.length}>
+          {bullets.map((b, i) => (
+            <li key={i}>
+              <Inline text={b} {...rich} />
+            </li>
+          ))}
+        </ul>,
+      );
+    bullets = [];
+  };
+  for (const line of text.split("\n")) {
+    const bullet = /^\s*[-•*]\s+(.*)$/.exec(line);
+    if (bullet) bullets.push(bullet[1]);
+    else {
+      flush();
+      if (line.trim())
+        blocks.push(
+          <p key={blocks.length}>
+            <Inline text={line} {...rich} />
+          </p>,
+        );
+    }
+  }
+  flush();
+  return <div className="ask-text">{blocks}</div>;
 }
 
 export function AskPanel({
@@ -162,7 +213,7 @@ export function AskPanel({
   onCite,
   close,
 }: Props) {
-  const [status, setStatus] = useState<{ live: boolean; model?: string }>();
+  const [status, setStatus] = useState<{ live: boolean }>();
   const [thread, setThread] = useState<Turn[]>([]);
   const [draft, setDraft] = useState("");
   const [scoped, setScoped] = useState(true);
@@ -173,7 +224,7 @@ export function AskPanel({
     const abort = new AbortController();
     fetch("/api/assistant", { signal: abort.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((s) => !abort.signal.aborted && setStatus(s))
+      .then((s) => !abort.signal.aborted && setStatus({ live: !!s.live }))
       .catch(() => !abort.signal.aborted && setStatus({ live: false }));
     return () => {
       abort.abort();
@@ -191,7 +242,7 @@ export function AskPanel({
     const text = question.trim();
     if (!text || pending) return;
     const history = thread
-      .filter((t) => t.answer)
+      .filter((t) => t.answer && !t.answer.guard)
       .slice(-MAX_HISTORY)
       .map((t) => ({ question: t.question, answer: t.answer!.answer }));
     setThread((all) => [...all, { question: text, about, scope, live: "" }]);
@@ -286,10 +337,10 @@ export function AskPanel({
       <div className="ask-status" role="status">
         <i data-live={!!status?.live} />
         {status === undefined
-          ? "Checking the model…"
+          ? "Connecting…"
           : status.live
-            ? `Live · ${status.model}`
-            : "Offline · recorded answers only"}
+            ? "Live"
+            : "Offline · recorded answers"}
         {thread.length > 0 && !pending && (
           <button className="ask-clear" onClick={() => setThread([])}>
             New conversation
@@ -299,98 +350,81 @@ export function AskPanel({
       <div className="ask-thread" aria-live="polite">
         {thread.length === 0 && (
           <div className="ask-intro">
-            <p>
-              Ask about this report. Answers come only from its numbered
-              passages and cite them inline, so you can check each one on the
-              left. Follow-up questions keep the conversation's context.
-            </p>
-            <p className="ask-caution">
-              The assistant can be wrong and never changes a field. Your review
-              decision stays yours.
-            </p>
+            <p>Ask about this report. Every answer cites its passages.</p>
+            <p className="ask-caution">Advisory only. It never changes a field.</p>
           </div>
         )}
-        {thread.map((t, i) => (
-          <article className="ask-turn" key={i}>
-            <p className="ask-question">
-              <span>{t.about}</span>
-              {t.question}
-            </p>
-            {t.answer || t.live ? (
-              <div className="ask-answer" data-streaming={!t.answer}>
-                <AnswerText
-                  text={t.answer?.answer ?? t.live}
-                  answer={t.answer}
-                  cited={cited}
-                  onCite={onCite}
-                />
-                {!t.answer && !t.error && !t.stopped && (
-                  <span className="ask-caret" aria-hidden="true" />
-                )}
-                {t.answer && t.answer.citations.length > 0 && (
-                  <ul className="ask-sources" aria-label="Cited passages">
-                    {t.answer.citations.map((c) => (
-                      <li key={c.start}>
-                        <button
-                          aria-pressed={
-                            cited?.start === c.start && cited?.end === c.end
-                          }
-                          onClick={() => onCite(c)}
-                        >
-                          <Quote size={11} />
-                          {c.passage ? <b>¶{c.passage}</b> : null}
-                          <span>{c.quote}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {t.answer && t.answer.dropped > 0 && (
-                  <p className="ask-meta">
-                    {t.answer.dropped} citation
-                    {t.answer.dropped === 1 ? "" : "s"} could not be located in
-                    the report and {t.answer.dropped === 1 ? "was" : "were"}{" "}
-                    not linked.
-                  </p>
-                )}
-                {t.answer && (
-                  <p className="ask-meta">
-                    {t.answer.recorded ? "Recorded answer" : "Live answer"} ·{" "}
-                    {t.answer.model}
-                  </p>
-                )}
-              </div>
-            ) : (
-              !t.error &&
-              !t.stopped && (
-                <p className="ask-meta">
-                  Reading the report
-                  <span className="ask-caret" aria-hidden="true" />
-                </p>
-              )
-            )}
-            {t.stopped && <p className="ask-meta">Stopped.</p>}
-            {t.error && (
-              <p role="alert" className="ask-error">
-                {t.error}
+        {thread.map((t, i) => {
+          const a = t.answer;
+          return (
+            <article className="ask-turn" key={i}>
+              <p className="ask-question">
+                <span>{t.about}</span>
+                {t.question}
               </p>
-            )}
-            {t === last && t.answer?.followups?.length ? (
-              <div className="ask-followups" aria-label="Suggested follow-ups">
-                {t.answer.followups.map((q) => (
-                  <button
-                    key={q}
-                    disabled={pending}
-                    onClick={() => ask(q, t.scope, t.about)}
-                  >
-                    <CornerDownRight size={12} />
-                    {q}
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </article>
-        ))}
+              {a?.guard ? (
+                <div className="ask-answer guarded" data-guard={a.guard}>
+                  {a.guard === "out_of_scope" ? (
+                    <Ban size={14} />
+                  ) : (
+                    <ShieldAlert size={14} />
+                  )}
+                  <p>{a.answer}</p>
+                </div>
+              ) : a || t.live ? (
+                <div className="ask-answer" data-streaming={!a}>
+                  <RichText
+                    text={a?.answer ?? t.live}
+                    answer={a}
+                    cited={cited}
+                    onCite={onCite}
+                  />
+                  {!a && !t.error && !t.stopped && (
+                    <span className="ask-caret" aria-hidden="true" />
+                  )}
+                  {a?.unverified?.length ? (
+                    <p className="ask-warning">
+                      <ShieldAlert size={12} />
+                      Not found in the report: {a.unverified.join(", ")}. Check
+                      before relying on it.
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                !t.error &&
+                !t.stopped && (
+                  <p className="ask-meta">
+                    Reading the report
+                    <span className="ask-caret" aria-hidden="true" />
+                  </p>
+                )
+              )}
+              {t.stopped && <p className="ask-meta">Stopped.</p>}
+              {t.error && (
+                <p role="alert" className="ask-error">
+                  {t.error}
+                </p>
+              )}
+              {t === last && a?.followups?.length ? (
+                <div
+                  className="ask-followups"
+                  aria-label="Suggested follow-ups"
+                >
+                  {a.followups.map((q) => (
+                    <button
+                      key={q}
+                      disabled={pending}
+                      onClick={() => ask(q, t.scope, t.about)}
+                    >
+                      <CornerDownRight size={12} />
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </article>
+          );
+        })}
         <div ref={end} />
       </div>
       <div className="ask-compose">
