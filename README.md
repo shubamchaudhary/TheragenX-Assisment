@@ -121,18 +121,18 @@ The pipeline and the API both check the catalog's structure before using it: uni
 
 ## Draft, check, review and sign
 
-Above the report, each case shows its progress through three steps:
-1. **Draft:** how many catalog values the model proposed, and how many are unknown or conflicting. Hover to see the model and catalog version.
-2. **Check:** deterministic checks computed by `Checks.java`, with a count such as "4 of 5 checks passed". Click to list them. Every check reads the catalog, so none names a field:
-   - minimum case elements (each catalog section has an extracted value);
-   - values pass the active catalog;
-   - every value cites the report exactly;
-   - the duplicate search;
-   - report text treated as data;
-   - a warning when the source is a machine transcription.
-3. **Review and sign:** fields decided out of the total. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
+A slim strip above the report shows each case moving through three steps:
+1. **Draft:** the model's proposal. Hover to see the model and catalog version.
+2. **Check:** "All clear", or how many checks need attention. Click to read them. Each check, computed by `Checks.java`, is written as an outcome a reviewer understands, and none names a field because every check reads the catalog:
+   - "Patient, Suspect drug, Adverse event and Report details are all present"
+   - "All values are in the expected form"
+   - "Every value is backed by a quote from the report"
+   - "No duplicate reports found"
+   - "No hidden instructions in the report"
+   - a warning when the text was read from a scan.
+3. **Review and sign:** fields decided so far. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
 
-Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen.
+Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Selecting a field, or clicking a highlighted line in the report, draws a dashed line from that passage to its field; it follows both panes as they scroll. Once every field citing a passage is decided, the passage takes the decision's colour (green accepted, violet edited, red rejected), and so does the field row's edge, so finished parts of the report stand out. The desk fits the browser window: only the panes scroll.
 
 ## Ask the report
 
