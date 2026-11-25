@@ -82,6 +82,48 @@ final class Recording implements LanguageModel {
     return Json.parse(content(record, fixture));
   }
 
+  /** The text delta of one server-sent event line, or null when the line carries none. */
+  static String delta(String line) {
+    if (!line.startsWith("data:")) return null;
+    String data = line.substring(5).strip();
+    if (data.isEmpty() || data.equals("[DONE]")) return null;
+    try {
+      var content = Json.parse(data).at("/choices/0/delta/content");
+      return content.isTextual() ? content.asText() : null;
+    } catch (IllegalArgumentException notJson) {
+      return null;
+    }
+  }
+
+  /**
+   * The text deltas of a recorded stream, in order, after checking that it finished normally. A
+   * recording made without streaming yields its whole content as one delta.
+   */
+  static java.util.List<String> deltas(JsonNode record, Path fixture) throws IOException {
+    var attempts = record.required("attempts");
+    var last = attempts.path(attempts.size() - 1);
+    var body = last.path("body");
+    if (last.path("status").asInt() != 200 || !body.isTextual()
+        || !body.asText().startsWith("data:"))
+      return java.util.List.of(content(record, fixture));
+    var deltas = new java.util.ArrayList<String>();
+    String finish = "";
+    for (String line : body.asText().split("\n")) {
+      String delta = delta(line);
+      if (delta != null) deltas.add(delta);
+      if (line.startsWith("data:") && !line.contains("[DONE]")) {
+        try {
+          var reason = Json.parse(line.substring(5).strip()).at("/choices/0/finish_reason");
+          if (reason.isTextual()) finish = reason.asText();
+        } catch (IllegalArgumentException ignored) {
+        }
+      }
+    }
+    if (finish.equals("length")) throw new IOException("Model response exceeded token budget");
+    if (finish.isEmpty()) throw new IOException("The recorded stream did not finish: " + fixture);
+    return deltas;
+  }
+
   /** The text content of the final successful chat completion in a recording. */
   static String content(JsonNode record, Path fixture) throws IOException {
     var attempts = record.required("attempts");
@@ -89,6 +131,8 @@ final class Recording implements LanguageModel {
     if (last.path("status").asInt() != 200)
       throw new IOException("Recording has no successful final response: " + fixture);
     var body = last.required("body");
+    if (body.isTextual() && body.asText().startsWith("data:"))
+      return String.join("", deltas(record, fixture));
     var envelope = body.isTextual() ? Json.parse(body.asText()) : body;
     var choice = envelope.required("choices").required(0);
     if ("length".equals(choice.path("finish_reason").asText()))

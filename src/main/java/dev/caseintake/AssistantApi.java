@@ -3,11 +3,16 @@ package dev.caseintake;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.*;
+import java.time.Duration;
+import java.util.*;
+import java.util.function.Consumer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /** Questions about one report, answered from its passages with resolved citations. */
 @RestController
@@ -27,7 +32,7 @@ public class AssistantApi {
         docs,
         outputs,
         definitions,
-        new Assistant(recordings, Assistant.liveFromEnvironment()),
+        new Assistant(recordings, Assistant.liveFromEnvironment(), 12),
         fixtures);
   }
 
@@ -48,14 +53,89 @@ public class AssistantApi {
     return assistant.status();
   }
 
+  /** A validated question, ready to send. */
+  private record Question(
+      String id,
+      Sources.SourceText source,
+      JsonNode catalog,
+      JsonNode extraction,
+      Integer caseIndex,
+      String fieldId,
+      String text,
+      List<Assistant.Turn> history) {}
+
+  /** The whole answer at once. */
   @PostMapping("/documents/{id}/ask")
   JsonNode ask(@PathVariable String id, @RequestBody JsonNode body) throws Exception {
-    String question = body.path("question").isTextual() ? body.get("question").asText().strip() : "";
-    int length = question.codePointCount(0, question.length());
-    if (length == 0 || length > Assistant.MAX_QUESTION)
-      throw new ResponseStatusException(
-          HttpStatus.BAD_REQUEST,
-          "Ask a question of 1 to " + Assistant.MAX_QUESTION + " characters.");
+    var q = question(id, body);
+    try {
+      return run(q, text -> {});
+    } catch (Assistant.Unavailable offline) {
+      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, offline.getMessage());
+    } catch (IOException | IllegalArgumentException failed) {
+      throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, failed.getMessage());
+    }
+  }
+
+  /**
+   * The answer as server-sent events: "delta" events carry text as it is written, then one "done"
+   * event carries the resolved answer, or one "error" event carries a status and message. Request
+   * problems are ordinary HTTP errors before the stream starts.
+   */
+  @PostMapping(value = "/documents/{id}/ask/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  SseEmitter stream(@PathVariable String id, @RequestBody JsonNode body) throws Exception {
+    var q = question(id, body);
+    var emitter = new SseEmitter(Duration.ofMinutes(3).toMillis());
+    var open = new boolean[] {true};
+    Consumer<Object[]> send =
+        event -> {
+          if (!open[0]) return;
+          try {
+            emitter.send(
+                SseEmitter.event()
+                    .name((String) event[0])
+                    .data(event[1], MediaType.APPLICATION_JSON));
+          } catch (IOException | IllegalStateException gone) {
+            open[0] = false; // The reviewer left; the model call still finishes and is recorded.
+          }
+        };
+    Thread.ofVirtual()
+        .start(
+            () -> {
+              try {
+                var result =
+                    run(q, text -> send.accept(new Object[] {"delta", Json.object().put("text", text)}));
+                send.accept(new Object[] {"done", result});
+              } catch (Assistant.Unavailable offline) {
+                send.accept(new Object[] {"error", failure(503, offline.getMessage())});
+              } catch (Exception failed) {
+                send.accept(new Object[] {"error", failure(502, failed.getMessage())});
+              } finally {
+                emitter.complete();
+              }
+            });
+    return emitter;
+  }
+
+  private static JsonNode failure(int status, String message) {
+    return Json.object().put("status", status).put("message", Objects.toString(message, "Failed"));
+  }
+
+  private JsonNode run(Question q, Consumer<String> onText) throws Exception {
+    return assistant.ask(
+        q.id(),
+        q.source(),
+        q.catalog(),
+        q.extraction(),
+        q.caseIndex(),
+        q.fieldId(),
+        q.text(),
+        q.history(),
+        onText);
+  }
+
+  private Question question(String id, JsonNode body) throws IOException {
+    String question = text(body.path("question"), Assistant.MAX_QUESTION, "Ask a question");
     Path path = Sources.discover(docs).get(id);
     Path output = outputs.resolve(id + ".json");
     if (path == null || !Files.isRegularFile(output))
@@ -87,12 +167,29 @@ public class AssistantApi {
       if (caseIndex == null || !known)
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown case or field");
     }
-    try {
-      return assistant.ask(id, source, catalog, extraction, caseIndex, fieldId, question);
-    } catch (Assistant.Unavailable offline) {
-      throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, offline.getMessage());
-    } catch (IOException | IllegalArgumentException failed) {
-      throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, failed.getMessage());
+    var history = new ArrayList<Assistant.Turn>();
+    var turns = body.path("history");
+    if (!turns.isMissingNode() && !turns.isNull()) {
+      if (!turns.isArray() || turns.size() > Assistant.MAX_TURNS)
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "history holds at most " + Assistant.MAX_TURNS + " earlier turns.");
+      for (var turn : turns)
+        history.add(
+            new Assistant.Turn(
+                text(turn.path("question"), Assistant.MAX_QUESTION, "Each earlier question"),
+                text(turn.path("answer"), Assistant.MAX_TURN_TEXT, "Each earlier answer")));
     }
+    return new Question(id, source, catalog, extraction, caseIndex, fieldId, question, history);
+  }
+
+  /** Trimmed text of 1 to {@code max} code points, or HTTP 400 naming {@code what}. */
+  private static String text(JsonNode node, int max, String what) {
+    String value = node.isTextual() ? node.asText().strip() : "";
+    int length = value.codePointCount(0, value.length());
+    if (length == 0 || length > max)
+      throw new ResponseStatusException(
+          HttpStatus.BAD_REQUEST, what + " must have 1 to " + max + " characters.");
+    return value;
   }
 }

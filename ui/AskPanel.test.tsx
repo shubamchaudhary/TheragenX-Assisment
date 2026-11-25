@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { AskPanel } from "./AskPanel";
+import { AskPanel, parseEvents } from "./AskPanel";
 import { Source } from "./Source";
 import type { FieldSpec } from "./types";
 
@@ -20,24 +20,51 @@ const spec: FieldSpec = {
   section: "group",
   type: "integer",
 };
-function mockAsk(response: unknown, status = 200) {
-  const fetch = vi.fn(async (path: string, _init?: RequestInit) =>
-    path === "/api/assistant"
-      ? new Response(JSON.stringify({ live: false, model: null }))
-      : new Response(JSON.stringify(response), { status }),
-  );
+const sse = (name: string, data: unknown) =>
+  `event:${name}\ndata:${JSON.stringify(data)}\n\n`;
+const encode = (text: string) => new TextEncoder().encode(text);
+const answer = {
+  answer: "It conflicts. The header says 54 [9] but the narrative says 45 [22, 40].",
+  citations: [
+    { start: 1, end: 8, quote: "Age: 54", passage: 9 },
+    { start: 30, end: 60, quote: "This 45-year-old man.", passage: 22 },
+  ],
+  dropped: 1,
+  unresolved: [40],
+  followups: ["Which age does the referral letter give?", "Who reported it?"],
+  model: "provider/model",
+  recorded: true,
+};
+
+/** A stream that sends the first delta, then waits for {@code release} before finishing. */
+function streamingFetch() {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => (release = resolve));
+  const calls: { path: string; body: unknown }[] = [];
+  const fetch = vi.fn(async (path: string, init?: RequestInit) => {
+    if (path === "/api/assistant")
+      return new Response(JSON.stringify({ live: false, model: null }));
+    calls.push({ path, body: JSON.parse(String(init?.body)) });
+    const stream = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(encode(sse("delta", { text: "It conflicts. The hea" })));
+        await gate;
+        controller.enqueue(
+          encode(sse("delta", { text: answer.answer.slice(21) }) + sse("done", answer)),
+        );
+        controller.close();
+      },
+    });
+    return new Response(stream, {
+      headers: { "Content-Type": "text/event-stream" },
+    });
+  });
   vi.stubGlobal("fetch", fetch);
-  return fetch;
+  return { calls, release };
 }
 
-it("asks about the selected field and turns citations into source links", async () => {
-  const fetch = mockAsk({
-    answer: "The header says 54 but the narrative says 45.",
-    citations: [{ start: 9, end: 40, quote: "This 45-year-old man.", passage: 2 }],
-    dropped: 1,
-    model: "provider/model",
-    recorded: true,
-  });
+it("writes the answer live, then links inline citations and offers follow-ups", async () => {
+  const { calls, release } = streamingFetch();
   const onCite = vi.fn();
   render(
     <AskPanel
@@ -50,36 +77,55 @@ it("asks about the selected field and turns citations into source links", async 
       close={vi.fn()}
     />,
   );
-  expect(
-    await screen.findByText("Offline · recorded answers only"),
-  ).toBeTruthy();
   fireEvent.click(
     screen.getByText("Does anything in the report contradict this Reading?"),
   );
-  expect(
-    await screen.findByText("The header says 54 but the narrative says 45."),
-  ).toBeTruthy();
-  const call = fetch.mock.calls.find(([path]) => path.endsWith("/ask"));
-  expect(call?.[0]).toBe("/api/documents/DEMO/ask");
-  expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+  expect(await screen.findByText("It conflicts. The hea")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Stop the answer" })).toBeTruthy();
+  release();
+  const chip = await screen.findByRole("button", { name: "¶22" });
+  fireEvent.click(chip);
+  expect(onCite).toHaveBeenCalledWith(expect.objectContaining({ start: 30 }));
+  expect(screen.getByText("¶40?")).toBeTruthy();
+  expect(screen.getByText(/1 citation could not be located/)).toBeTruthy();
+  expect(screen.getByText(/Recorded answer · provider\/model/)).toBeTruthy();
+  expect(calls[0].path).toBe("/api/documents/DEMO/ask/stream");
+  expect(calls[0].body).toEqual({
     question: "Does anything in the report contradict this Reading?",
     caseIndex: 0,
     fieldId: "reading",
+    history: [],
   });
-  expect(screen.getByText("Reading · Mr X")).toBeTruthy();
-  expect(screen.getByText(/1 citation could not be located/)).toBeTruthy();
-  expect(screen.getByText(/Recorded answer · provider\/model/)).toBeTruthy();
-  fireEvent.click(screen.getByText("This 45-year-old man."));
-  expect(onCite).toHaveBeenCalledWith(
-    expect.objectContaining({ start: 9, end: 40 }),
-  );
+
+  fireEvent.click(screen.getByText("Which age does the referral letter give?"));
+  await waitFor(() => expect(calls).toHaveLength(2));
+  expect(calls[1].body).toEqual({
+    question: "Which age does the referral letter give?",
+    caseIndex: 0,
+    fieldId: "reading",
+    history: [
+      {
+        question: "Does anything in the report contradict this Reading?",
+        answer: answer.answer,
+      },
+    ],
+  });
 });
 
-it("asks about the whole report and shows an offline refusal", async () => {
-  const fetch = mockAsk(
-    { message: "No recorded answer for this question." },
-    503,
-  );
+it("shows a refusal sent inside the stream and an HTTP error before it", async () => {
+  const fetch = vi.fn(async (path: string) => {
+    if (path === "/api/assistant")
+      return new Response(JSON.stringify({ live: false, model: null }));
+    return fetch.mock.calls.length < 3
+      ? new Response(
+          sse("error", { status: 503, message: "No recorded answer for this question." }),
+          { headers: { "Content-Type": "text/event-stream" } },
+        )
+      : new Response(JSON.stringify({ message: "Unknown case or field" }), {
+          status: 404,
+        });
+  });
+  vi.stubGlobal("fetch", fetch);
   render(
     <AskPanel
       documentId="DEMO"
@@ -95,13 +141,16 @@ it("asks about the whole report and shows an offline refusal", async () => {
   expect((await screen.findByRole("alert")).textContent).toContain(
     "No recorded answer",
   );
-  await waitFor(() => {
-    const call = fetch.mock.calls.find(([path]) => path.endsWith("/ask"));
-    expect(JSON.parse(String(call?.[1]?.body))).toMatchObject({
-      caseIndex: null,
-      fieldId: null,
-    });
-  });
+  fireEvent.click(screen.getByText("Why is Reading unknown?"));
+  expect(await screen.findByText("Unknown case or field")).toBeTruthy();
+});
+
+it("parses complete events and keeps a partial tail for the next chunk", () => {
+  const first = parseEvents('event:delta\ndata:{"text":"a"}\n\nevent:del');
+  expect(first.events).toEqual([{ name: "delta", data: '{"text":"a"}' }]);
+  const second = parseEvents(first.rest + 'ta\ndata: {"text":"b"}\n\n');
+  expect(second.events).toEqual([{ name: "delta", data: '{"text":"b"}' }]);
+  expect(second.rest).toBe("");
 });
 
 it("outlines and focuses a cited passage outside any field's evidence", () => {

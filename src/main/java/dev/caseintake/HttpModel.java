@@ -80,6 +80,16 @@ final class HttpModel implements LanguageModel {
    * already has a successful recording. Returns once the fixture ends with an HTTP 200 attempt.
    */
   void exchange(Path fixture, String digest, ObjectNode request) throws Exception {
+    exchange(fixture, digest, request, null);
+  }
+
+  /**
+   * As {@link #exchange(Path, String, ObjectNode)}, but a request with "stream": true forwards each
+   * text delta to {@code onDelta} as it arrives. The raw event stream is recorded as the body.
+   */
+  void exchange(
+      Path fixture, String digest, ObjectNode request, java.util.function.Consumer<String> onDelta)
+      throws Exception {
     var record = Json.object().put("source_sha256", digest).put("provider", provider);
     record.set("request", request);
     var attempts = record.putArray("attempts");
@@ -106,11 +116,14 @@ final class HttpModel implements LanguageModel {
       Json.write(fixture, record);
       HttpResponse<String> result;
       try {
-        result = client.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+        result =
+            onDelta == null
+                ? client.send(builder.build(), HttpResponse.BodyHandlers.ofString())
+                : streamed(builder.build(), onDelta);
       } catch (IOException failed) {
         entry.put("error", failed.getClass().getSimpleName());
         Json.write(fixture, record);
-        if (attempt == 2) throw failed;
+        if (attempt == 2 || failed instanceof StreamInterrupted) throw failed;
         Thread.sleep(1000L << attempt);
         continue;
       }
@@ -134,6 +147,69 @@ final class HttpModel implements LanguageModel {
       Thread.sleep(seconds * 1000);
     }
     throw new IOException("Model request failed after retries.");
+  }
+
+  /** A stream that broke after text was forwarded. Retrying would repeat that text. */
+  static final class StreamInterrupted extends IOException {
+    StreamInterrupted(Throwable cause) {
+      super("The model stream ended early", cause);
+    }
+  }
+
+  /** Reads a server-sent event stream line by line and returns it whole for the recording. */
+  private HttpResponse<String> streamed(
+      HttpRequest request, java.util.function.Consumer<String> onDelta) throws Exception {
+    var response = client.send(request, HttpResponse.BodyHandlers.ofLines());
+    var raw = new StringBuilder();
+    boolean forwarded = false;
+    try (var lines = response.body()) {
+      for (var line : (Iterable<String>) lines::iterator) {
+        raw.append(line).append('\n');
+        if (response.statusCode() != 200) continue;
+        String delta = Recording.delta(line);
+        if (delta != null && !delta.isEmpty()) {
+          onDelta.accept(delta);
+          forwarded = true;
+        }
+      }
+    } catch (java.io.UncheckedIOException broken) {
+      if (forwarded) throw new StreamInterrupted(broken.getCause());
+      throw broken.getCause();
+    }
+    String body = raw.toString();
+    return new HttpResponse<>() {
+      public int statusCode() {
+        return response.statusCode();
+      }
+
+      public HttpRequest request() {
+        return response.request();
+      }
+
+      public java.util.Optional<HttpResponse<String>> previousResponse() {
+        return java.util.Optional.empty();
+      }
+
+      public HttpHeaders headers() {
+        return response.headers();
+      }
+
+      public String body() {
+        return body;
+      }
+
+      public java.util.Optional<javax.net.ssl.SSLSession> sslSession() {
+        return response.sslSession();
+      }
+
+      public URI uri() {
+        return response.uri();
+      }
+
+      public HttpClient.Version version() {
+        return response.version();
+      }
+    };
   }
 
   static long retryDelay(String header, int attempt) {

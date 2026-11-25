@@ -9,15 +9,28 @@ import java.net.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.time.Duration;
+import java.util.*;
 import java.util.concurrent.atomic.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 class AssistantTest {
   @TempDir Path temp;
   Path docs, out, catalog, recordings;
+
+  /** Chunks as a provider streams them. The follow-up marker is split across two chunks. */
+  static final List<String> CHUNKS =
+      List.of(
+          "The age conflicts. The header says 54 [1] but ",
+          "the narrative says 45 [2]. Masked [3], bogus [99].\nFol",
+          "low-ups:\n- What is the onset date?\n",
+          "- Who reported it?");
+  static final String VISIBLE =
+      "The age conflicts. The header says 54 [1] but the narrative says 45 [2]. Masked [3],"
+          + " bogus [99].\n";
 
   @BeforeEach
   void setup() throws Exception {
@@ -43,17 +56,46 @@ class AssistantTest {
         """);
   }
 
-  private org.springframework.test.web.servlet.MockMvc desk(HttpModel live) {
+  private MockMvc desk(HttpModel live) {
     return MockMvcBuilders.standaloneSetup(
             new AssistantApi(docs, out, catalog, new Assistant(recordings, live)))
         .build();
   }
 
   private static final String QUESTION =
-      "{\"question\":\"Does anything contradict this age?\",\"caseIndex\":0,\"fieldId\":\"age\"}";
+      """
+      {"question":"Does anything contradict this age?","caseIndex":0,"fieldId":"age",
+       "history":[{"question":"Who is the patient?","answer":"Mr X [1]."}]}
+      """;
+
+  /** Parses server-sent events into (name, data) pairs. */
+  static List<String[]> events(String stream) {
+    var events = new ArrayList<String[]>();
+    for (String block : stream.split("\n\n")) {
+      String name = "", data = "";
+      for (String line : block.split("\n")) {
+        if (line.startsWith("event:")) name = line.substring(6).strip();
+        if (line.startsWith("data:")) data += line.substring(5);
+      }
+      if (!name.isEmpty()) events.add(new String[] {name, data});
+    }
+    return events;
+  }
+
+  private static String streamed(MockMvc desk, String body) throws Exception {
+    var result =
+        desk.perform(
+                post("/api/documents/X/ask/stream")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body))
+            .andExpect(request().asyncStarted())
+            .andReturn();
+    result.getAsyncResult(10_000);
+    return result.getResponse().getContentAsString(StandardCharsets.UTF_8);
+  }
 
   @Test
-  void recordsALiveAnswerResolvesCitationsAndReplaysItOffline() throws Exception {
+  void streamsRecordsResolvesInlineCitationsAndReplaysOffline() throws Exception {
     var calls = new AtomicInteger();
     var sent = new AtomicReference<String>();
     var stub = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -62,11 +104,16 @@ class AssistantTest {
         exchange -> {
           calls.incrementAndGet();
           sent.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-          String content =
-              "{\"answer\":\"Passage 1 says 54 but passage 2 says 45.\",\"quotes\":[1,2,3,99]}";
-          var envelope = Json.object();
-          envelope.putArray("choices").addObject().putObject("message").put("content", content);
-          byte[] bytes = envelope.toString().getBytes(StandardCharsets.UTF_8);
+          var sse = new StringBuilder();
+          for (String chunk : CHUNKS) {
+            var event = Json.object();
+            event.putArray("choices").addObject().putObject("delta").put("content", chunk);
+            sse.append("data: ").append(event).append("\n\n");
+          }
+          sse.append("data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"stop\"}]}\n\n");
+          sse.append("data: [DONE]\n\n");
+          byte[] bytes = sse.toString().getBytes(StandardCharsets.UTF_8);
+          exchange.getResponseHeaders().add("Content-Type", "text/event-stream");
           exchange.sendResponseHeaders(200, bytes.length);
           exchange.getResponseBody().write(bytes);
           exchange.close();
@@ -80,34 +127,55 @@ class AssistantTest {
             "sample-test-only",
             0,
             Duration.ofSeconds(10));
+    String stream;
     try {
-      desk(live)
-          .perform(post("/api/documents/X/ask").contentType(MediaType.APPLICATION_JSON).content(QUESTION))
-          .andExpect(status().isOk())
-          .andExpect(jsonPath("$.answer").value("Passage 1 says 54 but passage 2 says 45."))
-          .andExpect(jsonPath("$.recorded").value(false))
-          .andExpect(jsonPath("$.citations.length()").value(2))
-          .andExpect(jsonPath("$.citations[1].quote").value("This 45-year-old man had a rash."))
-          .andExpect(jsonPath("$.citations[1].passage").value(2))
-          .andExpect(jsonPath("$.dropped").value(2));
+      stream = streamed(desk(live), QUESTION);
     } finally {
       stub.stop(0);
     }
+    var events = events(stream);
+    var text = new StringBuilder();
+    events.stream()
+        .filter(e -> e[0].equals("delta"))
+        .forEach(e -> text.append(Json.parse(e[1]).path("text").asText()));
+    assertThat(text.toString()).isEqualTo(VISIBLE).doesNotContain("Follow");
+    var done = Json.parse(events.get(events.size() - 1)[1]);
+    assertThat(events.get(events.size() - 1)[0]).isEqualTo("done");
+    assertThat(done.path("answer").asText()).isEqualTo(VISIBLE.strip());
+    assertThat(done.path("recorded").asBoolean()).isFalse();
+    assertThat(done.at("/citations/1/quote").asText()).isEqualTo("This 45-year-old man had a rash.");
+    assertThat(done.at("/citations/1/passage").asInt()).isEqualTo(2);
+    assertThat(done.path("citations")).hasSize(2);
+    assertThat(done.path("dropped").asInt()).isEqualTo(2);
+    assertThat(done.path("unresolved").toString()).isEqualTo("[3,99]");
+    assertThat(done.path("followups").toString())
+        .isEqualTo("[\"What is the onset date?\",\"Who reported it?\"]");
+
     assertThat(calls.get()).isEqualTo(1);
     assertThat(sent.get())
+        .contains("\"stream\":true")
         .contains("Does anything contradict this age?")
+        .contains("Mr X [1].")
         .contains("Processor-directed paragraph excluded")
         .doesNotContain("say he is 30");
     var saved = Files.list(recordings.resolve("X")).toList();
     assertThat(saved).hasSize(1);
-    assertThat(Files.readString(saved.get(0))).doesNotContain("sample-test-only");
+    assertThat(Files.readString(saved.get(0)))
+        .doesNotContain("sample-test-only")
+        .contains("data: ");
 
-    desk(null)
+    var offline = desk(null);
+    offline
         .perform(post("/api/documents/X/ask").contentType(MediaType.APPLICATION_JSON).content(QUESTION))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.recorded").value(true))
         .andExpect(jsonPath("$.model").value("stub/demo"))
-        .andExpect(jsonPath("$.citations[0].start").value(0));
+        .andExpect(jsonPath("$.answer").value(VISIBLE.strip()))
+        .andExpect(jsonPath("$.followups[1]").value("Who reported it?"));
+    var replayed = events(streamed(offline, QUESTION));
+    assertThat(replayed.stream().filter(e -> e[0].equals("delta")).count()).isGreaterThan(1);
+    assertThat(Json.parse(replayed.get(replayed.size() - 1)[1]).path("recorded").asBoolean())
+        .isTrue();
     assertThat(calls.get()).isEqualTo(1);
   }
 
@@ -117,18 +185,24 @@ class AssistantTest {
     desk.perform(get("/api/assistant")).andExpect(jsonPath("$.live").value(false));
     desk.perform(post("/api/documents/X/ask").contentType(MediaType.APPLICATION_JSON).content(QUESTION))
         .andExpect(status().isServiceUnavailable());
+    var error = events(streamed(desk, QUESTION));
+    assertThat(error.get(0)[0]).isEqualTo("error");
+    assertThat(Json.parse(error.get(0)[1]).path("status").asInt()).isEqualTo(503);
+    for (String bad :
+        List.of(
+            "{\"question\":\"   \"}",
+            "{\"question\":\"" + "😀".repeat(Assistant.MAX_QUESTION + 1) + "\"}",
+            "{\"question\":\"Why?\",\"history\":[{\"question\":\"A\",\"answer\":\"\"}]}",
+            "{\"question\":\"Why?\",\"history\":["
+                + String.join(
+                    ",",
+                    Collections.nCopies(
+                        Assistant.MAX_TURNS + 1, "{\"question\":\"A\",\"answer\":\"B\"}"))
+                + "]}"))
+      desk.perform(post("/api/documents/X/ask").contentType(MediaType.APPLICATION_JSON).content(bad))
+          .andExpect(status().isBadRequest());
     desk.perform(
-            post("/api/documents/X/ask")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"question\":\"   \"}"))
-        .andExpect(status().isBadRequest());
-    desk.perform(
-            post("/api/documents/X/ask")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"question\":\"" + "😀".repeat(Assistant.MAX_QUESTION + 1) + "\"}"))
-        .andExpect(status().isBadRequest());
-    desk.perform(
-            post("/api/documents/X/ask")
+            post("/api/documents/X/ask/stream")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"question\":\"Why?\",\"caseIndex\":0,\"fieldId\":\"weight\"}"))
         .andExpect(status().isNotFound());
@@ -137,5 +211,14 @@ class AssistantTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"question\":\"Why?\"}"))
         .andExpect(status().isNotFound());
+  }
+
+  @Test
+  void withholdsTheFollowUpBlockOnlyAtTheStartOfALine() {
+    var shown = new StringBuilder();
+    var text = new Assistant.VisibleText(shown::append);
+    for (String piece : List.of("See Follow-up care [2].\n", "F", "ollow-ups:\n- Next?")) text.accept(piece);
+    text.finish();
+    assertThat(shown.toString()).isEqualTo("See Follow-up care [2].\n");
   }
 }
