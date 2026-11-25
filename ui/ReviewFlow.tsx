@@ -11,8 +11,11 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import type { Catalog, Check, Patient, Review, Signoff } from "./types";
+import { SignDialog } from "./SignDialog";
 
 interface Props {
+  documentId: string;
+  title: string;
   catalog: Catalog;
   patient: Patient;
   checks: Check[];
@@ -23,7 +26,6 @@ interface Props {
   sign: (reviewer: string) => Promise<boolean>;
 }
 
-const NAME_KEY = "folio.reviewer";
 const icons = {
   pass: <CircleCheck size={14} />,
   warn: <TriangleAlert size={14} />,
@@ -32,6 +34,8 @@ const icons = {
 
 /** Draft, then Check, then Review and sign, for the selected case, in one slim row. */
 export function ReviewFlow({
+  documentId,
+  title,
   catalog,
   patient,
   checks,
@@ -42,9 +46,7 @@ export function ReviewFlow({
   sign,
 }: Props) {
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState(
-    () => globalThis.localStorage?.getItem(NAME_KEY) ?? "",
-  );
+  const [summary, setSummary] = useState(false);
   const failed = checks.filter((c) => c.status === "fail").length;
   const warned = checks.filter((c) => c.status === "warn").length;
   const reviewable = catalog.fields.filter((s) => patient.fields[s.id]);
@@ -89,33 +91,24 @@ export function ReviewFlow({
           </span>
           <b>Review and sign</b>
           {signoff ? (
-            <span className="flow-note">
-              <Lock size={11} /> Signed by {signoff.reviewer},{" "}
-              {new Date(signoff.signedAt).toLocaleString()}
-            </span>
-          ) : ready ? (
-            <form
-              className="flow-sign"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const reviewer = name.trim();
-                if (!reviewer) return;
-                globalThis.localStorage?.setItem(NAME_KEY, reviewer);
-                await sign(reviewer);
-              }}
-            >
-              <input
-                aria-label="Reviewer name"
-                placeholder="Your name"
-                value={name}
-                maxLength={80}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <button className="solid" disabled={busy || !name.trim()}>
-                <PenLine size={12} />
-                Sign case
+            <>
+              <span className="flow-note">
+                <Lock size={11} /> Signed by {signoff.reviewer},{" "}
+                {new Date(signoff.signedAt).toLocaleString()}
+              </span>
+              <button className="flow-link" onClick={() => setSummary(true)}>
+                View summary
               </button>
-            </form>
+            </>
+          ) : ready ? (
+            <button
+              className="solid flow-sign-button"
+              disabled={busy}
+              onClick={() => setSummary(true)}
+            >
+              <PenLine size={12} />
+              Review and sign…
+            </button>
           ) : (
             <span className="flow-note">
               {decided}/{reviewable.length} decided
@@ -135,6 +128,20 @@ export function ReviewFlow({
             </li>
           ))}
         </ul>
+      )}
+      {summary && (
+        <SignDialog
+          documentId={documentId}
+          title={title}
+          catalog={catalog}
+          patient={patient}
+          reviews={reviews}
+          checks={checks}
+          signoff={signoff}
+          busy={busy}
+          sign={signoff ? undefined : sign}
+          close={() => setSummary(false)}
+        />
       )}
     </section>
   );

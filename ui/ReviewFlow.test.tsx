@@ -29,6 +29,8 @@ const checks: Check[] = [
 it("shows a slim flow with plain-language checks and review progress", () => {
   render(
     <ReviewFlow
+      documentId="D99"
+      title="Example report"
       catalog={catalog}
       patient={patient}
       checks={checks}
@@ -40,6 +42,7 @@ it("shows a slim flow with plain-language checks and review progress", () => {
   );
   expect(screen.queryByText(/proposed/)).toBeNull();
   expect(screen.getByText("1/2 decided")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Review and sign/ })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /1 to look at/ }));
   const duplicate = screen.getByText("May be the same case as report B");
   expect(duplicate.closest("li")?.getAttribute("data-status")).toBe("warn");
@@ -47,32 +50,48 @@ it("shows a slim flow with plain-language checks and review progress", () => {
   expect(screen.getByText("All values are in the expected form")).toBeTruthy();
 });
 
-it("signs once every field is decided, then shows who signed", async () => {
+it("summarizes the case and asks for agreement before signing", async () => {
   const sign = vi.fn(async () => true);
   const view = render(
     <ReviewFlow
+      documentId="D99"
+      title="Example report"
       catalog={catalog}
       patient={patient}
       checks={checks}
-      reviews={{ "0/a": { action: "accepted" }, "0/b": { action: "rejected" } }}
+      reviews={{
+        "0/a": { action: "edited", value: 2 },
+        "0/b": { action: "rejected" },
+      }}
       provenance=""
       busy={false}
       sign={sign}
     />,
   );
-  const send = screen.getByRole("button", { name: "Sign case" });
-  expect(send.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: /Review and sign/ }));
+  const dialog = screen.getByRole("dialog", { name: "Sign this case" });
+  expect(dialog.textContent).toContain("D99 · Example report · Case");
+  expect(dialog.textContent).toContain("First: 2");
+  expect(dialog.textContent).toContain("0 accepted1 edited1 rejected");
+  expect(screen.getByText("May be the same case as report B")).toBeTruthy();
+  const agree = screen.getByRole("button", { name: /Agree and sign/ });
   fireEvent.change(screen.getByLabelText("Reviewer name"), {
     target: { value: "Dr A" },
   });
-  fireEvent.click(send);
-  expect(sign).toHaveBeenCalledWith("Dr A");
+  expect(agree.hasAttribute("disabled")).toBe(true);
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(agree.hasAttribute("disabled")).toBe(false);
+  fireEvent.click(agree);
+  await vi.waitFor(() => expect(sign).toHaveBeenCalledWith("Dr A"));
+
   view.rerender(
     <ReviewFlow
+      documentId="D99"
+      title="Example report"
       catalog={catalog}
       patient={patient}
       checks={checks}
-      reviews={{}}
+      reviews={{ "0/a": { action: "accepted" }, "0/b": { action: "accepted" } }}
       signoff={{
         reviewer: "Dr A",
         signedAt: "2026-11-25T10:00:00Z",
@@ -85,7 +104,10 @@ it("signs once every field is decided, then shows who signed", async () => {
     />,
   );
   expect(screen.getByText(/Signed by Dr A/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Sign case" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "View summary" }));
+  const record = screen.getByRole("dialog", { name: "Signed case summary" });
+  expect(record.textContent).toContain("Decisions on this case are locked");
+  expect(screen.queryByRole("button", { name: /Agree and sign/ })).toBeNull();
 });
 
 it("numbers each cited passage where it ends, and selects its field", () => {

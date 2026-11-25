@@ -397,6 +397,8 @@ export function App() {
               {patient && (
                 <ReviewFlow
                   key={data.id + "-" + patientNo}
+                  documentId={data.id}
+                  title={data.title}
                   catalog={catalog}
                   patient={patient}
                   checks={data.checks?.[patientNo] ?? []}

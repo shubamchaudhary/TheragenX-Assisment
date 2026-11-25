@@ -130,7 +130,12 @@ A slim strip above the report shows each case moving through three steps:
    - "No duplicate reports found"
    - "No hidden instructions in the report"
    - a warning when the text was read from a scan.
-3. **Review and sign:** fields decided so far. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
+3. **Review and sign:** fields decided so far. Once all are decided, **Review and sign…** opens a summary of the case as it will leave the desk:
+   - what the report is about: final values, grouped by catalog section;
+   - the reviewer's decisions: accepted, edited and rejected counts, with every edit shown as before → after;
+   - what the checks found.
+
+   Signing needs a name and a ticked agreement ("I have checked every field against the report"). The summary is built from the catalog, extraction and decisions, with no model involved, so it works offline. After signing, **View summary** reopens it as a read-only record. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
 
 Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Citations stay at sentence level, so one sentence can support several fields; in D02 one sentence gives the drug, dose, unit, route and start date. Selecting a field, or clicking a highlighted sentence, draws an arrow from that sentence to **every** field that cites it, so they can be judged one by one. The selected field's arrow is solid, and the arrows follow both panes as they scroll. Colour shows what is left and what was decided:
 - **Yellow:** still to judge.

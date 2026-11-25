@@ -1465,3 +1465,137 @@ mark[role="button"][data-cited="true"] {
     overflow: visible;
   }
 }
+.flow-sign-button {
+  font-size: 12px;
+  padding: 4px 11px;
+}
+.sign-dialog {
+  width: min(600px, 94vw);
+}
+.sign-body {
+  padding: 14px 20px 18px;
+  max-height: 74vh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.sign-body h3 {
+  margin: 16px 0 6px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #5f7366;
+}
+.sign-doc {
+  color: var(--muted);
+}
+.sign-doc b {
+  color: var(--ink);
+}
+.sign-about {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.sign-about > div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+}
+.sign-about dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.sign-about dd {
+  margin: 0;
+}
+.sign-counts {
+  display: flex;
+  gap: 6px;
+}
+.sign-counts span {
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  border: 1px solid;
+}
+.sign-counts [data-state="accepted"] {
+  color: #2f6b49;
+  background: #f1f8f3;
+  border-color: #c3e0cc;
+}
+.sign-counts [data-state="edited"] {
+  color: #4e3fa0;
+  background: #f5f3fc;
+  border-color: #d2cbef;
+}
+.sign-counts [data-state="rejected"] {
+  color: #9a3f33;
+  background: #fcf2f0;
+  border-color: #efcbc4;
+}
+.sign-changes {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 3px;
+}
+.sign-changes s {
+  color: #8a958d;
+}
+.sign-changes [data-state="edited"]::marker {
+  color: #8576c9;
+}
+.sign-changes [data-state="rejected"]::marker {
+  color: #c06a5d;
+}
+.sign-check {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 3px 0;
+}
+.sign-check[data-status="pass"] svg {
+  color: #2f7a52;
+}
+.sign-check[data-status="warn"] svg {
+  color: #c08a2a;
+}
+.sign-check[data-status="fail"] svg {
+  color: #b5473a;
+}
+.sign-done {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f1f8f3;
+  color: #2f6b49;
+}
+.sign-form {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+}
+.sign-agree {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12.5px;
+}
+.sign-agree input {
+  margin-top: 3px;
+}
+.sign-actions {
+  display: flex;
+  gap: 8px;
+}
+.sign-actions input {
+  flex: 1;
+  border: 1px solid #bacaba;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 13px;
+}
