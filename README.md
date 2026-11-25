@@ -123,8 +123,9 @@ The pipeline and the API both check the catalog's structure before using it: uni
 **Ask the report** opens a third column, a short conversation about the open report. Ask about the selected field or the whole report, or pick a suggested question such as *Does anything in the report contradict this Age (years)?*
 
 - **Live writing.** The provider streams its answer, and the desk relays it as server-sent events and writes it out as it arrives. **Stop** cancels the wait, and the model call still finishes and is recorded.
-- **Grounded, cited answers.** The assistant sees the same numbered passages as extraction, with processor-directed paragraphs masked, plus the current extraction. It answers directly first, then gives the evidence with inline `[n]` citations. Java resolves each one to exact offsets. Each becomes a ¶ chip that outlines its passage in the source, and an unresolvable one is shown as unlinked.
-- **Follow-ups.** Each answer ends with two suggested follow-up questions. A follow-up carries the last three turns as context, so "Which age is authoritative?" knows what was asked before.
+- **Short, cited answers.** The assistant sees the same numbered passages as extraction, with processor-directed paragraphs masked, plus the current extraction. It answers in under 70 words: one direct sentence with the key value in **bold**, at most three evidence bullets, and a highlight only for a contradiction or risk. Each inline `[n]` citation is resolved by Java and becomes a small chip in the sentence. Hover shows the passage, and a click outlines it in the source. An unresolvable citation is shown as unlinked, and a short range such as `[7-9]` is expanded into single passages.
+- **Guardrails, enforced in code.** A question outside the report, a request for general knowledge or an attempt to change the rules gets a fixed refusal; the model's out-of-scope token is never shown. An answer that cites no passage, and does not say the report is silent, is replaced with "I couldn't find support for an answer in this report, so I won't guess." Any number of two or more digits that appears nowhere in the report, the extraction or the question is listed under "Not found in the report".
+- **Follow-ups.** Each answer ends with two suggested follow-up questions. A follow-up carries the last three turns as context, so "Which age is authoritative?" knows what was asked before. Refused or replaced answers are left out of that context.
 - The assistant never changes a field.
 
 Each exchange is recorded as the raw provider stream under `fixtures/assistant/<document>/`, keyed by a hash of the exact messages, including the earlier turns. A recorded answer therefore replays offline from the model's own recorded chunks, and a follow-up replays when it is asked after the same earlier turns. Without `MODEL_ENDPOINT` the desk serves recorded answers only and says so when a question has none; it never calls a network by default. To ask new questions, load the Groq settings from `.env` before starting the desk:
@@ -134,7 +135,7 @@ set -a; . ./.env; set +a
 java -jar target/case-intake.jar
 ```
 
-`ASSISTANT_TIMEOUT_SECONDS` bounds one answer (default 90). Answers are served one at a time, within a 500-token budget, respecting `MODEL_INTERVAL_MS` and provider rate limits. `python tools/record_assistant.py` re-asks the recorded demo questions against a running desk: live with a key, or as a replay check without one.
+`ASSISTANT_TIMEOUT_SECONDS` bounds one answer (default 90). Answers are served one at a time, within a 350-token budget, respecting `MODEL_INTERVAL_MS` and provider rate limits. `python tools/record_assistant.py` asks the demo questions against a running desk: live with a key to record them, or without one to check that they replay. The recordings are keyed by the exact prompt, so changing the assistant's instructions means recording the demos again. Answers made under earlier prompts are kept in `fixtures/history/`.
 
 ## Walkthrough and handoff
 
