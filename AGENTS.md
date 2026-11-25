@@ -104,6 +104,7 @@ Tests live in `src/test/java/dev/caseintake/`, one per area: `CatalogTest`, `Che
 | `.github/workflows/verify.yml` | CI: the same acceptance checks on every push. |
 | `review-state/`, `.local/`, `.env`, `dist/`, `target/` | Git-ignored: decisions, scratch work, key, builds. |
 | `README.md`, `NOTES.md`, `docs/LIVE.md` | How to run, measured results and decisions, the two live-session drills. |
+| `docs/system/` | Detailed system documentation: UI, architecture sequences, backend and frontend code walkthroughs, reference (formats, API, configuration). |
 
 ## 5. Contracts you must not break
 

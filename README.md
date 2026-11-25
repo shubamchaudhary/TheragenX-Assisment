@@ -168,6 +168,7 @@ java -jar target/case-intake.jar
 
 ## Walkthrough and handoff
 
+- [System documentation](docs/system/README.md) explains the whole system in five parts: the user interface, the architecture and what happens when, the backend code, the frontend code, and a reference.
 - [Live-session rehearsal](docs/LIVE.md) gives a code tour and the two practical drills.
 - [Evaluation and AI use](NOTES.md) records observed scores, design decisions and limitations.
 - [Agent handoff](AGENTS.md) maps source, commands and the verified checkpoint.
