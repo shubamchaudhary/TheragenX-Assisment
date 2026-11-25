@@ -138,7 +138,7 @@ Evidence is numbered by passage. Each cited passage carries a small superscript 
 - **Violet:** edited. Blue already marks passages the assistant cites.
 - **Red:** rejected.
 
-Each field row and each arrow takes its own field's colour. A sentence stays yellow until every field citing it is decided, then shows the strongest decision among them: a rejection outweighs an edit, which outweighs an acceptance. The selected sentence is a stronger shade of that colour. The footer legend lists all four. The desk fits the browser window: only the panes scroll.
+Each field row and each arrow takes its own field's colour. A sentence stays yellow until every field citing it is decided, then shows the strongest decision among them: a rejection outweighs an edit, which outweighs an acceptance. The selected sentence is a stronger shade of that colour. The footer legend lists all four. Tints and arrows are deliberately pale. **Highlights on/off** in the report header hides them, leaving the report as clean text with only the selected field's evidence marked; the choice is remembered in the browser. The desk fits the browser window: only the panes scroll.
 
 ## Ask the report
 

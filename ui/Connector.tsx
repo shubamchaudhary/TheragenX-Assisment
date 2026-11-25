@@ -51,7 +51,8 @@ export function Connector({
       if (l.left < p.right) return null; // stacked panes
       const rects = mark.getClientRects();
       const end = rects[rects.length - 1] ?? mark.getBoundingClientRect();
-      const y1 = end.top + end.height / 2;
+      // Leave along the underline, so the line never strikes through the words that follow.
+      const y1 = end.bottom - 1.5;
       if (y1 < p.top || y1 > p.bottom) return null;
       const x = Math.min(end.right, p.right - 4) - outer.left + 3;
       const y = y1 - outer.top;
@@ -112,8 +113,8 @@ export function Connector({
             viewBox="0 0 10 10"
             refX="9"
             refY="5"
-            markerWidth="7"
-            markerHeight="7"
+            markerWidth="5"
+            markerHeight="5"
             orient="auto"
           >
             <path className={"tip " + state} d="M 0 0 L 10 5 L 0 10 z" />
@@ -128,7 +129,7 @@ export function Connector({
           markerEnd={`url(#arrow-${a.state})`}
         />
       ))}
-      <circle className="start" cx={fan.x} cy={fan.y} r={3.5} />
+      <circle className="start" cx={fan.x} cy={fan.y} r={2.5} />
     </svg>
   );
 }

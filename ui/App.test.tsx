@@ -144,3 +144,18 @@ it("locks a signed case and says who signed it", async () => {
   expect(screen.getByText(/Decisions on this case are locked/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
 });
+it("turns the report highlights and arrows off and remembers it", async () => {
+  const stored = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => stored.get(k) ?? null,
+    setItem: (k: string, v: string) => void stored.set(k, v),
+  });
+  mockApi([doc]);
+  const view = render(<App />);
+  const toggle = await screen.findByRole("button", { name: /Highlights on/ });
+  expect(view.container.querySelector(".workbench.quiet")).toBeNull();
+  fireEvent.click(toggle);
+  expect(screen.getByRole("button", { name: /Highlights off/ })).toBeTruthy();
+  expect(view.container.querySelector(".workbench.quiet")).not.toBeNull();
+  expect(stored.get("folio.highlights")).toBe("off");
+});

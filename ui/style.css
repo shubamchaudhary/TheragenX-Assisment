@@ -470,53 +470,58 @@ mark {
 mark:hover {
   background: #edf0dc;
 }
-/* Still to judge: a soft yellow. */
+/* Still to judge: a pale yellow. */
 mark[role="button"] {
-  background: #fcf4d2;
-  box-shadow: inset 0 -1px 0 #e8d38a;
+  background: #fdf9e8;
+  box-shadow: inset 0 -1px 0 #efe3b6;
   box-decoration-break: clone;
 }
 mark[role="button"]:hover {
-  background: #f8eab3;
+  background: #faf1cf;
 }
-/* Judged: green accepted, violet edited, red rejected. */
+/* Judged: pale green accepted, violet edited, red rejected. */
 mark[role="button"][data-decision="accepted"] {
-  background: #e6f2e9;
-  box-shadow: inset 0 -1px 0 #9fcaab;
-}
-mark[role="button"][data-decision="accepted"]:hover {
-  background: #d8ecde;
+  background: #f1f8f3;
+  box-shadow: inset 0 -1px 0 #c3e0cc;
 }
 mark[role="button"][data-decision="edited"] {
-  background: #eeebfa;
-  box-shadow: inset 0 -1px 0 #b3a8e3;
-}
-mark[role="button"][data-decision="edited"]:hover {
-  background: #e2ddf6;
+  background: #f5f3fc;
+  box-shadow: inset 0 -1px 0 #d2cbef;
 }
 mark[role="button"][data-decision="rejected"] {
-  background: #fae9e6;
-  box-shadow: inset 0 -1px 0 #e2aaa0;
+  background: #fcf2f0;
+  box-shadow: inset 0 -1px 0 #efcbc4;
 }
-mark[role="button"][data-decision="rejected"]:hover {
-  background: #f5d9d4;
+mark[role="button"][data-decision]:hover {
+  filter: brightness(0.98);
 }
-/* Selected: the same colour, a shade stronger. */
+/* Selected: the same colour, one step stronger. */
 mark[role="button"][data-active="true"] {
-  background: #f5e298;
-  box-shadow: inset 0 -2px 0 #c39c3a;
+  background: #faf0cd;
+  box-shadow: inset 0 -1.5px 0 #d8bd68;
 }
 mark[role="button"][data-active="true"][data-decision="accepted"] {
-  background: #c9e6d1;
-  box-shadow: inset 0 -2px 0 #3f8a5c;
+  background: #e3f1e7;
+  box-shadow: inset 0 -1.5px 0 #7db590;
 }
 mark[role="button"][data-active="true"][data-decision="edited"] {
-  background: #d9d1f5;
-  box-shadow: inset 0 -2px 0 #6a55c2;
+  background: #ebe7f8;
+  box-shadow: inset 0 -1.5px 0 #9d91d6;
 }
 mark[role="button"][data-active="true"][data-decision="rejected"] {
-  background: #f3cdc6;
-  box-shadow: inset 0 -2px 0 #b5473a;
+  background: #f8e5e1;
+  box-shadow: inset 0 -1.5px 0 #d69085;
+}
+/* Highlights off: only the selected field's evidence stays marked. */
+.workbench.quiet mark[role="button"]:not([data-active="true"]) {
+  background: transparent;
+  box-shadow: none;
+}
+.workbench.quiet mark[role="button"]:not([data-active="true"]):hover {
+  background: #f4f6f1;
+}
+.workbench.quiet .src-num:not([data-active="true"]) {
+  opacity: 0.35;
 }
 .source-footer,
 .progress {
@@ -533,8 +538,8 @@ mark[role="button"][data-active="true"][data-decision="rejected"] {
 .legend-mark {
   width: 12px;
   height: 9px;
-  background: #fcf4d2;
-  border-bottom: 1px solid #e8d38a;
+  background: #fdf9e8;
+  border-bottom: 1px solid #e3d08f;
   border-radius: 2px;
 }
 .legend-mark.accepted,
@@ -543,15 +548,15 @@ mark[role="button"][data-active="true"][data-decision="rejected"] {
   margin-left: 8px;
 }
 .legend-mark.accepted {
-  background: #e6f2e9;
+  background: #f1f8f3;
   border-bottom-color: #9fcaab;
 }
 .legend-mark.edited {
-  background: #eeebfa;
+  background: #f5f3fc;
   border-bottom-color: #b3a8e3;
 }
 .legend-mark.rejected {
-  background: #fae9e6;
+  background: #fcf2f0;
   border-bottom-color: #e2aaa0;
 }
 .source-count {
@@ -622,37 +627,38 @@ mark[role="button"][data-active="true"][data-decision="rejected"] {
   border-radius: 3px;
 }
 .field {
-  border-bottom: 1px solid #e9ece5;
-  background: #fffcef;
+  border-bottom: 1px solid #edf0ea;
+  background: #fffdf6;
+  box-shadow: inset 2px 0 #f0dfa6;
   position: relative;
 }
 .field.active {
-  background: #fbf0c8;
-  box-shadow: inset 3px 0 #c39c3a;
+  background: #fcf6e1;
+  box-shadow: inset 3px 0 #d3b55c;
 }
 .field[data-decision="accepted"] {
-  background: #f3f9f4;
-  box-shadow: inset 3px 0 #7db58e;
+  background: #fafdfb;
+  box-shadow: inset 2px 0 #a9d2b5;
 }
 .field.active[data-decision="accepted"] {
-  background: #dcefe1;
-  box-shadow: inset 3px 0 #3f8a5c;
+  background: #eef7f1;
+  box-shadow: inset 3px 0 #5d9f74;
 }
 .field[data-decision="edited"] {
-  background: #f6f4fd;
-  box-shadow: inset 3px 0 #a297dc;
+  background: #fcfbfe;
+  box-shadow: inset 2px 0 #c2b9ea;
 }
 .field.active[data-decision="edited"] {
-  background: #e6e1f8;
-  box-shadow: inset 3px 0 #6a55c2;
+  background: #f3f1fb;
+  box-shadow: inset 3px 0 #8576c9;
 }
 .field[data-decision="rejected"] {
-  background: #fdf4f2;
-  box-shadow: inset 3px 0 #dc9a8e;
+  background: #fefaf9;
+  box-shadow: inset 2px 0 #e6b6ad;
 }
 .field.active[data-decision="rejected"] {
-  background: #f8e0db;
-  box-shadow: inset 3px 0 #b5473a;
+  background: #fbf0ee;
+  box-shadow: inset 3px 0 #c06a5d;
 }
 .field-row {
   display: grid;
@@ -1389,43 +1395,57 @@ mark[role="button"][data-cited="true"] {
 /* One arrow per field citing the selected passage, in that field's colour. */
 .connector .line {
   fill: none;
-  stroke-width: 1.4;
-  stroke-dasharray: 5 4;
-  opacity: 0.85;
+  stroke-width: 1.1;
+  stroke-dasharray: 4 4;
+  opacity: 0.75;
 }
 .connector .line.primary {
-  stroke-width: 2.1;
+  stroke-width: 1.5;
   stroke-dasharray: none;
-  opacity: 1;
+  opacity: 0.9;
 }
 .connector .line.pending {
-  stroke: #c9a24a;
+  stroke: #dcc27a;
 }
 .connector .line.accepted {
-  stroke: #4f9a68;
+  stroke: #94c7a3;
 }
 .connector .line.edited {
-  stroke: #6a55c2;
+  stroke: #b2a8e2;
 }
 .connector .line.rejected {
-  stroke: #b5473a;
+  stroke: #e0a99f;
 }
 .connector .tip.pending {
-  fill: #c9a24a;
+  fill: #dcc27a;
 }
 .connector .tip.accepted {
-  fill: #4f9a68;
+  fill: #94c7a3;
 }
 .connector .tip.edited {
-  fill: #6a55c2;
+  fill: #b2a8e2;
 }
 .connector .tip.rejected {
-  fill: #b5473a;
+  fill: #e0a99f;
 }
 .connector .start {
   fill: #fff;
-  stroke: #8f8466;
-  stroke-width: 1.6;
+  stroke: #b9b19a;
+  stroke-width: 1.2;
+}
+.highlight-toggle {
+  margin-left: auto;
+  gap: 5px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  color: #56645b;
+}
+.highlight-toggle[aria-pressed="false"] {
+  color: #8a958d;
+  background: #f6f7f4;
+}
+.highlight-toggle + .filetype {
+  margin-left: 0;
 }
 @media (max-width: 1250px) {
   .workbench.asking {

@@ -3,6 +3,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Eye,
+  EyeOff,
   ChevronDown,
   FileStack,
   FileText,
@@ -157,6 +159,14 @@ export function App() {
   }
   const signoff = patient && data?.signoffs?.[String(patient.case_index)];
   const bench = useRef<HTMLDivElement>(null);
+  const [highlights, setHighlights] = useState(
+    () => globalThis.localStorage?.getItem("folio.highlights") !== "off",
+  );
+  const toggleHighlights = () =>
+    setHighlights((on) => {
+      globalThis.localStorage?.setItem("folio.highlights", on ? "off" : "on");
+      return !on;
+    });
   const decisions = Object.fromEntries(
     Object.entries(data?.reviews ?? {})
       .filter(([key]) => patient && key.startsWith(patient.case_index + "/"))
@@ -384,264 +394,283 @@ export function App() {
           data &&
           catalog && (
             <>
-            {patient && (
-              <ReviewFlow
-                key={data.id + "-" + patientNo}
-                catalog={catalog}
-                patient={patient}
-                checks={data.checks?.[patientNo] ?? []}
-                reviews={data.reviews}
-                signoff={signoff || undefined}
-                provenance={`Extracted by ${data.extraction.model ?? "the model"} · catalog ${data.extraction.catalog_version ?? catalog.catalog_version}`}
-                busy={busy}
-                sign={sign}
-              />
-            )}
-            <div
-              className={"workbench" + (asking ? " asking" : "")}
-              ref={bench}
-            >
-              <Connector
-                root={bench}
-                selected={selected}
-                redraw={[
-                  id,
-                  patientNo,
-                  passageIndex,
-                  attention,
-                  asking,
-                  cited?.start,
-                  Object.keys(data.reviews).length,
-                ].join("|")}
-              />
-              <section className="panel source-panel">
-                <div className="panel-title">
-                  <span className="tile">
-                    <BookOpen size={18} />
-                  </span>
-                  <h2>Source document</h2>
-                  <span className="filetype">{data.format}</span>
-                </div>
-                <div className="source-meta">
-                  <FileText size={14} />
-                  <b>{id}</b>
-                  <span> / </span>
-                  {data.format === "PDF"
-                    ? data.transcribed
-                      ? "Machine transcription of a scan"
-                      : "Scanned document"
-                    : "Original report"}
-                  {data.transcribed && (
-                    <a
-                      className="scan-link"
-                      href={`/api/documents/${encodeURIComponent(data.id)}/original`}
-                      target="_blank"
-                      rel="noreferrer"
-                      title="A vision model transcribed this scan. Compare quotes with the original before accepting."
-                    >
-                      Open the scan
-                    </a>
-                  )}
-                  {data.extraction.flags.includes(
-                    "embedded_instruction_ignored",
-                  ) && (
-                    <span
-                      className="excluded-note"
-                      title="A paragraph addressed to automated systems was excluded from the model input. The original report is displayed below."
-                    >
-                      Instruction excluded
+              {patient && (
+                <ReviewFlow
+                  key={data.id + "-" + patientNo}
+                  catalog={catalog}
+                  patient={patient}
+                  checks={data.checks?.[patientNo] ?? []}
+                  reviews={data.reviews}
+                  signoff={signoff || undefined}
+                  provenance={`Extracted by ${data.extraction.model ?? "the model"} · catalog ${data.extraction.catalog_version ?? catalog.catalog_version}`}
+                  busy={busy}
+                  sign={sign}
+                />
+              )}
+              <div
+                className={
+                  "workbench" +
+                  (asking ? " asking" : "") +
+                  (highlights ? "" : " quiet")
+                }
+                ref={bench}
+              >
+                {highlights && (
+                  <Connector
+                    root={bench}
+                    selected={selected}
+                    redraw={[
+                      id,
+                      patientNo,
+                      passageIndex,
+                      attention,
+                      asking,
+                      cited?.start,
+                      Object.keys(data.reviews).length,
+                    ].join("|")}
+                  />
+                )}
+                <section className="panel source-panel">
+                  <div className="panel-title">
+                    <span className="tile">
+                      <BookOpen size={18} />
                     </span>
-                  )}
-                </div>
-                <div className="paper-scroll">
-                  {data.text ? (
-                    <Source
-                      text={data.text}
-                      fields={patient?.fields ?? {}}
-                      selected={selected}
-                      passageIndex={passageIndex}
-                      cited={cited}
-                      passages={data.passages}
-                      decisions={decisions}
-                      onSelect={(k) => pickField(k, true)}
-                    />
-                  ) : (
-                    <div className="empty">
-                      <ScanText />
-                      <h3>
-                        {data.format === "PDF"
-                          ? "Image-only report"
-                          : "No readable text"}
-                      </h3>
-                      <p>No text transcript is available.</p>
-                    </div>
-                  )}
-                </div>
-                <div className="source-footer">
-                  <span className="legend-mark" />
-                  To judge
-                  <span className="legend-mark accepted" />
-                  Accepted
-                  <span className="legend-mark edited" />
-                  Edited
-                  <span className="legend-mark rejected" />
-                  Rejected
-                  {passageCount > 1 && (
-                    <div className="passage-nav">
-                      <button
-                        aria-label="Previous evidence passage"
-                        disabled={passageIndex === 0}
-                        onClick={() =>
-                          setPassageIndex((i) => Math.max(0, i - 1))
-                        }
-                      >
-                        <ArrowLeft size={12} />
-                      </button>
-                      <span aria-live="polite">
-                        {passageIndex + 1} of {passageCount}
-                      </span>
-                      <button
-                        aria-label="Next evidence passage"
-                        disabled={passageIndex >= passageCount - 1}
-                        onClick={() =>
-                          setPassageIndex((i) =>
-                            Math.min(passageCount - 1, i + 1),
-                          )
-                        }
-                      >
-                        <ArrowRight size={12} />
-                      </button>
-                    </div>
-                  )}
-                  <span className="source-count">
-                    {Array.from(data.text).length.toLocaleString()} characters
-                  </span>
-                </div>
-              </section>
-              <section className="panel fields-panel">
-                <div className="panel-title">
-                  <span className="tile">
-                    <PanelRight size={18} />
-                  </span>
-                  <h2>Extracted fields</h2>
-                  {data.extraction.cases.length > 1 ? (
-                    <select
-                      aria-label="Select patient"
-                      value={patientNo}
-                      onChange={(e) => switchCase(Number(e.target.value))}
+                    <h2>Source document</h2>
+                    <button
+                      className="highlight-toggle"
+                      aria-pressed={highlights}
+                      title={
+                        highlights
+                          ? "Hide the highlight colours and arrows"
+                          : "Show the highlight colours and arrows"
+                      }
+                      onClick={toggleHighlights}
                     >
-                      {data.extraction.cases.map((c, i) => (
-                        <option key={i} value={i}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    patient && <span className="case-tag">Case 1 of 1</span>
-                  )}
-                </div>
-                {patient ? (
-                  <>
-                    <div className="filters">
-                      <button
-                        aria-pressed={!attention}
-                        onClick={() => switchFilter(false)}
+                      {highlights ? <Eye size={13} /> : <EyeOff size={13} />}
+                      Highlights {highlights ? "on" : "off"}
+                    </button>
+                    <span className="filetype">{data.format}</span>
+                  </div>
+                  <div className="source-meta">
+                    <FileText size={14} />
+                    <b>{id}</b>
+                    <span> / </span>
+                    {data.format === "PDF"
+                      ? data.transcribed
+                        ? "Machine transcription of a scan"
+                        : "Scanned document"
+                      : "Original report"}
+                    {data.transcribed && (
+                      <a
+                        className="scan-link"
+                        href={`/api/documents/${encodeURIComponent(data.id)}/original`}
+                        target="_blank"
+                        rel="noreferrer"
+                        title="A vision model transcribed this scan. Compare quotes with the original before accepting."
                       >
-                        All fields <b>{catalog.fields.length}</b>
-                      </button>
-                      <button
-                        aria-pressed={attention}
-                        onClick={() => switchFilter(true)}
+                        Open the scan
+                      </a>
+                    )}
+                    {data.extraction.flags.includes(
+                      "embedded_instruction_ignored",
+                    ) && (
+                      <span
+                        className="excluded-note"
+                        title="A paragraph addressed to automated systems was excluded from the model input. The original report is displayed below."
                       >
-                        <ListFilter size={14} />
-                        Needs attention <b>{riskCount}</b>
-                      </button>
-                    </div>
-                    {catalogDrift && (
-                      <div role="status" className="catalog-note">
-                        <b>Extraction predates the active catalog.</b>{" "}
-                        {extractedWith &&
-                          extractedWith !== catalog.catalog_version &&
-                          `It was validated with catalog ${extractedWith}; the desk shows ${catalog.catalog_version}. `}
-                        {notEvaluated.size > 0 &&
-                          `Not evaluated: ${[...notEvaluated].join(", ")}. `}
-                        Run replay with the active catalog to re-validate every
-                        field.
+                        Instruction excluded
+                      </span>
+                    )}
+                  </div>
+                  <div className="paper-scroll">
+                    {data.text ? (
+                      <Source
+                        text={data.text}
+                        fields={patient?.fields ?? {}}
+                        selected={selected}
+                        passageIndex={passageIndex}
+                        cited={cited}
+                        passages={data.passages}
+                        decisions={decisions}
+                        onSelect={(k) => pickField(k, true)}
+                      />
+                    ) : (
+                      <div className="empty">
+                        <ScanText />
+                        <h3>
+                          {data.format === "PDF"
+                            ? "Image-only report"
+                            : "No readable text"}
+                        </h3>
+                        <p>No text transcript is available.</p>
                       </div>
                     )}
-                    {saveError && (
-                      <div role="alert" className="save-error">
-                        {saveError}{" "}
-                        <button onClick={() => setRetry((v) => v + 1)}>
-                          Reload
+                  </div>
+                  <div className="source-footer">
+                    <span className="legend-mark" />
+                    To judge
+                    <span className="legend-mark accepted" />
+                    Accepted
+                    <span className="legend-mark edited" />
+                    Edited
+                    <span className="legend-mark rejected" />
+                    Rejected
+                    {passageCount > 1 && (
+                      <div className="passage-nav">
+                        <button
+                          aria-label="Previous evidence passage"
+                          disabled={passageIndex === 0}
+                          onClick={() =>
+                            setPassageIndex((i) => Math.max(0, i - 1))
+                          }
+                        >
+                          <ArrowLeft size={12} />
+                        </button>
+                        <span aria-live="polite">
+                          {passageIndex + 1} of {passageCount}
+                        </span>
+                        <button
+                          aria-label="Next evidence passage"
+                          disabled={passageIndex >= passageCount - 1}
+                          onClick={() =>
+                            setPassageIndex((i) =>
+                              Math.min(passageCount - 1, i + 1),
+                            )
+                          }
+                        >
+                          <ArrowRight size={12} />
                         </button>
                       </div>
                     )}
-                    <div className="fields-scroll">
-                      <Fields
-                        key={id + "-" + patientNo}
-                        catalog={catalog}
-                        patient={patient}
-                        selected={selected}
-                        select={select}
-                        attention={attention}
-                        reviews={data.reviews}
-                        save={save}
-                        busy={busy}
-                        ask={() => setAsking(true)}
-                        passages={data.passages}
-                        locked={!!signoff}
-                      />
-                    </div>
-                    <div className="progress">
-                      <ShieldCheck size={16} />
-                      <span>
-                        <b>
-                          {reviewed} / {total}
-                        </b>{" "}
-                        reviewed
-                      </span>
-                      <progress
-                        aria-label="Review progress"
-                        value={reviewed}
-                        max={total}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <div className="empty">
-                    <FileText />
-                    <h3>No case to review</h3>
-                    <p>
-                      {data.extraction.flags
-                        .map((f) => f.replaceAll("_", " "))
-                        .join(" · ") ||
-                        "The report did not establish the four case elements."}
-                    </p>
+                    <span className="source-count">
+                      {Array.from(data.text).length.toLocaleString()} characters
+                    </span>
                   </div>
+                </section>
+                <section className="panel fields-panel">
+                  <div className="panel-title">
+                    <span className="tile">
+                      <PanelRight size={18} />
+                    </span>
+                    <h2>Extracted fields</h2>
+                    {data.extraction.cases.length > 1 ? (
+                      <select
+                        aria-label="Select patient"
+                        value={patientNo}
+                        onChange={(e) => switchCase(Number(e.target.value))}
+                      >
+                        {data.extraction.cases.map((c, i) => (
+                          <option key={i} value={i}>
+                            {c.label}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      patient && <span className="case-tag">Case 1 of 1</span>
+                    )}
+                  </div>
+                  {patient ? (
+                    <>
+                      <div className="filters">
+                        <button
+                          aria-pressed={!attention}
+                          onClick={() => switchFilter(false)}
+                        >
+                          All fields <b>{catalog.fields.length}</b>
+                        </button>
+                        <button
+                          aria-pressed={attention}
+                          onClick={() => switchFilter(true)}
+                        >
+                          <ListFilter size={14} />
+                          Needs attention <b>{riskCount}</b>
+                        </button>
+                      </div>
+                      {catalogDrift && (
+                        <div role="status" className="catalog-note">
+                          <b>Extraction predates the active catalog.</b>{" "}
+                          {extractedWith &&
+                            extractedWith !== catalog.catalog_version &&
+                            `It was validated with catalog ${extractedWith}; the desk shows ${catalog.catalog_version}. `}
+                          {notEvaluated.size > 0 &&
+                            `Not evaluated: ${[...notEvaluated].join(", ")}. `}
+                          Run replay with the active catalog to re-validate
+                          every field.
+                        </div>
+                      )}
+                      {saveError && (
+                        <div role="alert" className="save-error">
+                          {saveError}{" "}
+                          <button onClick={() => setRetry((v) => v + 1)}>
+                            Reload
+                          </button>
+                        </div>
+                      )}
+                      <div className="fields-scroll">
+                        <Fields
+                          key={id + "-" + patientNo}
+                          catalog={catalog}
+                          patient={patient}
+                          selected={selected}
+                          select={select}
+                          attention={attention}
+                          reviews={data.reviews}
+                          save={save}
+                          busy={busy}
+                          ask={() => setAsking(true)}
+                          passages={data.passages}
+                          locked={!!signoff}
+                        />
+                      </div>
+                      <div className="progress">
+                        <ShieldCheck size={16} />
+                        <span>
+                          <b>
+                            {reviewed} / {total}
+                          </b>{" "}
+                          reviewed
+                        </span>
+                        <progress
+                          aria-label="Review progress"
+                          value={reviewed}
+                          max={total}
+                        />
+                      </div>
+                    </>
+                  ) : (
+                    <div className="empty">
+                      <FileText />
+                      <h3>No case to review</h3>
+                      <p>
+                        {data.extraction.flags
+                          .map((f) => f.replaceAll("_", " "))
+                          .join(" · ") ||
+                          "The report did not establish the four case elements."}
+                      </p>
+                    </div>
+                  )}
+                </section>
+                {asking && (
+                  <AskPanel
+                    key={data.id}
+                    documentId={data.id}
+                    caseIndex={patient?.case_index}
+                    caseLabel={patient?.label}
+                    spec={patient ? selectedSpec : undefined}
+                    field={
+                      patient && selectedSpec
+                        ? fieldFor(patient, selectedSpec)
+                        : undefined
+                    }
+                    cited={cited}
+                    onCite={setCited}
+                    close={() => {
+                      setAsking(false);
+                      setCited(undefined);
+                    }}
+                  />
                 )}
-              </section>
-              {asking && (
-                <AskPanel
-                  key={data.id}
-                  documentId={data.id}
-                  caseIndex={patient?.case_index}
-                  caseLabel={patient?.label}
-                  spec={patient ? selectedSpec : undefined}
-                  field={
-                    patient && selectedSpec
-                      ? fieldFor(patient, selectedSpec)
-                      : undefined
-                  }
-                  cited={cited}
-                  onCite={setCited}
-                  close={() => {
-                    setAsking(false);
-                    setCited(undefined);
-                  }}
-                />
-              )}
-            </div>
+              </div>
             </>
           )
         )}
