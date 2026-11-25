@@ -22,11 +22,11 @@ const patient: Patient = {
   },
 };
 const checks: Check[] = [
-  { id: "x", label: "Values pass the active catalog", status: "pass", detail: "All hold." },
-  { id: "y", label: "Duplicate search", status: "warn", detail: "Possible duplicate of B." },
+  { id: "x", label: "All values are in the expected form", status: "pass", detail: "" },
+  { id: "y", label: "May be the same case as report B", status: "warn", detail: "Compare the two before signing." },
 ];
 
-it("summarizes draft, checks and review progress, and lists the checks", () => {
+it("shows a slim flow with plain-language checks and review progress", () => {
   render(
     <ReviewFlow
       catalog={catalog}
@@ -38,14 +38,13 @@ it("summarizes draft, checks and review progress, and lists the checks", () => {
       sign={vi.fn()}
     />,
   );
-  expect(screen.getByText("1 of 2 values proposed · 1 unknown")).toBeTruthy();
-  expect(screen.getByText("1 of 2 fields decided")).toBeTruthy();
-  const toggle = screen.getByRole("button", { name: /1 of 2 checks passed · 1 to review/ });
-  fireEvent.click(toggle);
-  expect(screen.getByText("Possible duplicate of B.")).toBeTruthy();
-  expect(
-    screen.getByText("Duplicate search").closest("li")?.getAttribute("data-status"),
-  ).toBe("warn");
+  expect(screen.queryByText(/proposed/)).toBeNull();
+  expect(screen.getByText("1/2 decided")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /1 to look at/ }));
+  const duplicate = screen.getByText("May be the same case as report B");
+  expect(duplicate.closest("li")?.getAttribute("data-status")).toBe("warn");
+  expect(screen.getByText(/Compare the two before signing/)).toBeTruthy();
+  expect(screen.getByText("All values are in the expected form")).toBeTruthy();
 });
 
 it("signs once every field is decided, then shows who signed", async () => {
@@ -113,4 +112,25 @@ it("numbers each cited passage where it ends, and selects its field", () => {
   expect(screen.queryByTitle("Passage 1")).toBeNull();
   fireEvent.click(number);
   expect(onSelect).toHaveBeenCalledWith("later");
+});
+
+it("colours evidence whose fields are all decided", () => {
+  render(
+    <Source
+      text="One. Two."
+      selected=""
+      onSelect={() => {}}
+      decisions={{ first: "accepted", both: "edited" }}
+      fields={{
+        first: { status: "extracted", provenance: [{ start: 0, end: 4, quote: "One." }] },
+        open: { status: "extracted", provenance: [{ start: 5, end: 9, quote: "Two." }] },
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "One." }).getAttribute("data-decision"),
+  ).toBe("accepted");
+  expect(
+    screen.getByRole("button", { name: "Two." }).getAttribute("data-decision"),
+  ).toBeNull();
 });

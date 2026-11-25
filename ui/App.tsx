@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +21,7 @@ import type { Pair } from "./Comparison";
 import { Fields } from "./Fields";
 import { AskPanel } from "./AskPanel";
 import { ReviewFlow } from "./ReviewFlow";
+import { Connector } from "./Connector";
 import type { Catalog, Detail, Review, Span, Summary, Value } from "./types";
 import { fieldFor, needsAttention } from "./types";
 
@@ -155,6 +156,12 @@ export function App() {
       );
   }
   const signoff = patient && data?.signoffs?.[String(patient.case_index)];
+  const bench = useRef<HTMLDivElement>(null);
+  const decisions = Object.fromEntries(
+    Object.entries(data?.reviews ?? {})
+      .filter(([key]) => patient && key.startsWith(patient.case_index + "/"))
+      .map(([key, review]) => [key.slice(key.indexOf("/") + 1), review.action]),
+  );
   async function sign(reviewer: string) {
     if (!data || !patient || busy) return false;
     const sourceId = data.id;
@@ -390,7 +397,23 @@ export function App() {
                 sign={sign}
               />
             )}
-            <div className={"workbench" + (asking ? " asking" : "")}>
+            <div
+              className={"workbench" + (asking ? " asking" : "")}
+              ref={bench}
+            >
+              <Connector
+                root={bench}
+                selected={selected}
+                redraw={[
+                  id,
+                  patientNo,
+                  passageIndex,
+                  attention,
+                  asking,
+                  cited?.start,
+                  Object.keys(data.reviews).length,
+                ].join("|")}
+              />
               <section className="panel source-panel">
                 <div className="panel-title">
                   <span className="tile">
@@ -439,6 +462,7 @@ export function App() {
                       passageIndex={passageIndex}
                       cited={cited}
                       passages={data.passages}
+                      decisions={decisions}
                       onSelect={(k) => pickField(k, true)}
                     />
                   ) : (

@@ -77,6 +77,7 @@ export function Fields({
         className={"field" + (active ? " active" : "")}
         key={s.id}
         id={"field-" + s.id}
+        data-decision={review?.action}
       >
         <button
           className="field-row"

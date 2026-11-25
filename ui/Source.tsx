@@ -11,6 +11,8 @@ interface Props {
   cited?: Span;
   /** Passage bounds; each cited passage gets its number as a superscript where it ends. */
   passages?: [number, number][];
+  /** Reviewer decisions by field ID; evidence whose fields are all decided takes their colour. */
+  decisions?: Record<string, string>;
   onSelect: (id: string) => void;
 }
 export function Source({
@@ -20,8 +22,15 @@ export function Source({
   passageIndex = 0,
   cited,
   passages,
+  decisions = {},
   onSelect,
 }: Props) {
+  const decisionOf = (ids: string[]) => {
+    const actions = ids.map((id) => decisions[id]);
+    if (!ids.length || actions.some((a) => !a)) return undefined;
+    if (actions.includes("rejected")) return "rejected";
+    return actions.includes("edited") ? "edited" : "accepted";
+  };
   const paper = useRef<HTMLDivElement>(null);
   const selectedPassages = fields[selected]?.provenance ?? [];
   const focus = selectedPassages[passageIndex] ?? selectedPassages[0];
@@ -87,6 +96,7 @@ export function Source({
             key={"n" + n}
             className="src-num"
             data-active={ids.includes(selected)}
+            data-decision={decisionOf(ids)}
             title={`Passage ${n}`}
             onClick={() => onSelect(ids.includes(selected) ? selected : ids[0])}
           >
@@ -118,6 +128,7 @@ export function Source({
             role="button"
             tabIndex={0}
             data-active={active}
+            data-decision={decisionOf(p.ids)}
             data-cited={p.cited}
             data-focus={focused}
             key={p.start}

@@ -51,7 +51,12 @@ class ChecksTest {
     assertThat(checks.keySet())
         .containsExactly("case_elements", "catalog_rules", "provenance", "duplicates", "instructions");
     assertThat(checks.values()).allSatisfy(c -> assertThat(c.path("status").asText()).isEqualTo("pass"));
-    assertThat(checks.get("provenance").path("detail").asText()).startsWith("2 cited passages");
+    assertThat(checks.get("provenance").path("detail").asText()).isEqualTo("2 quotes matched word for word");
+    assertThat(checks.get("case_elements").path("label").asText())
+        .isEqualTo("Patient and Drug details are all present");
+    assertThat(checks.get("duplicates").path("label").asText()).isEqualTo("No duplicate reports found");
+    assertThat(checks.get("instructions").path("label").asText())
+        .isEqualTo("No hidden instructions in the report");
   }
 
   @Test
@@ -66,10 +71,10 @@ class ChecksTest {
                 TEXT.replace("54", "45"),
                 Json.parse("[\"embedded_instruction_ignored\",\"machine_transcribed\"]"),
                 Json.parse("{\"groups\":[{\"document_ids\":[\"A\",\"B\"]}]}")));
-    assertThat(checks.get("case_elements").path("detail").asText()).contains("Drug");
-    assertThat(checks.get("catalog_rules").path("detail").asText()).contains("Age");
+    assertThat(checks.get("case_elements").path("label").asText()).isEqualTo("Nothing was found for Drug");
+    assertThat(checks.get("catalog_rules").path("label").asText()).isEqualTo("Age is not in an allowed form");
     assertThat(checks.get("provenance").path("status").asText()).isEqualTo("fail");
-    assertThat(checks.get("duplicates").path("detail").asText()).contains("B");
+    assertThat(checks.get("duplicates").path("label").asText()).isEqualTo("May be the same case as report B");
     assertThat(checks.get("instructions").path("status").asText()).isEqualTo("warn");
     assertThat(checks.get("transcription").path("status").asText()).isEqualTo("warn");
   }
