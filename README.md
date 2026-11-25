@@ -109,7 +109,8 @@ For the optional real-browser regression, install Python Playwright and its Chro
 | GET | `/api/documents/{id}` | Source text, extraction, revision and reviewer decisions |
 | PATCH | `/api/documents/{id}/cases/{caseIndex}/fields/{fieldId}` | Updated decision map |
 | GET | `/api/assistant` | Whether a live model answers new questions |
-| POST | `/api/documents/{id}/ask` | A cited answer to a reviewer's question |
+| POST | `/api/documents/{id}/ask` | A cited answer to a reviewer's question, with follow-ups |
+| POST | `/api/documents/{id}/ask/stream` | The same answer as server-sent `delta`, `done` or `error` events |
 
 PATCH a JSON object with `action` (`accepted`, `rejected` or `edited`), the document `revision`, the field's `previous` decision (initially null), and a typed `value` for an edit. The server revalidates edits. A stale revision or competing field decision returns HTTP 409. Decisions survive restarts under the ignored `review-state/` directory. The model output remains available for comparison.
 
@@ -117,19 +118,21 @@ The pipeline and the API both check the catalog's structure before using it: uni
 
 ## Ask the report
 
-**Ask the report** opens a third column. Ask about the selected field or the whole report, or pick a suggested question such as *Does anything in the report contradict this Age (years)?* The assistant sees the same numbered passages as extraction, with processor-directed paragraphs masked, plus the current extraction. It answers in plain text and cites passage IDs. Java resolves each citation to exact offsets and drops any it cannot locate, reporting how many were dropped. Click a citation to outline that passage in the source. The assistant never changes a field.
+**Ask the report** opens a third column, a short conversation about the open report. Ask about the selected field or the whole report, or pick a suggested question such as *Does anything in the report contradict this Age (years)?*
 
-Each exchange is recorded under `fixtures/assistant/<document>/`, keyed by a hash of the exact messages, so a recorded answer replays offline. Without `MODEL_ENDPOINT` the desk serves recorded answers only and says so when a question has none. It never calls a network by default. To ask new questions, start the desk with the provider variables used for live extraction. For example, with Groq's OpenAI-compatible endpoint (check the current model ID in the Groq console):
+- **Live writing.** The provider streams its answer, and the desk relays it as server-sent events and writes it out as it arrives. **Stop** cancels the wait, and the model call still finishes and is recorded.
+- **Grounded, cited answers.** The assistant sees the same numbered passages as extraction, with processor-directed paragraphs masked, plus the current extraction. It answers directly first, then gives the evidence with inline `[n]` citations. Java resolves each one to exact offsets. Each becomes a ¶ chip that outlines its passage in the source, and an unresolvable one is shown as unlinked.
+- **Follow-ups.** Each answer ends with two suggested follow-up questions. A follow-up carries the last three turns as context, so "Which age is authoritative?" knows what was asked before.
+- The assistant never changes a field.
 
-```powershell
-$env:MODEL_ENDPOINT = 'https://api.groq.com/openai/v1/chat/completions'
-$env:MODEL_PROVIDER = 'groq'
-$env:MODEL_NAME = 'llama-3.3-70b-versatile'
-$env:MODEL_API_KEY = Read-Host 'Groq API key' -MaskInput
+Each exchange is recorded as the raw provider stream under `fixtures/assistant/<document>/`, keyed by a hash of the exact messages, including the earlier turns. A recorded answer therefore replays offline from the model's own recorded chunks, and a follow-up replays when it is asked after the same earlier turns. Without `MODEL_ENDPOINT` the desk serves recorded answers only and says so when a question has none; it never calls a network by default. To ask new questions, load the Groq settings from `.env` before starting the desk:
+
+```sh
+set -a; . ./.env; set +a
 java -jar target/case-intake.jar
 ```
 
-`ASSISTANT_TIMEOUT_SECONDS` bounds one answer (default 90). Answers are served one at a time, respecting `MODEL_INTERVAL_MS` and provider rate limits.
+`ASSISTANT_TIMEOUT_SECONDS` bounds one answer (default 90). Answers are served one at a time, within a 500-token budget, respecting `MODEL_INTERVAL_MS` and provider rate limits. `python tools/record_assistant.py` re-asks the recorded demo questions against a running desk: live with a key, or as a replay check without one.
 
 ## Walkthrough and handoff
 
