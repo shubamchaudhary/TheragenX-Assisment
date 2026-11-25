@@ -132,7 +132,13 @@ A slim strip above the report shows each case moving through three steps:
    - a warning when the text was read from a scan.
 3. **Review and sign:** fields decided so far. Once all are decided, the reviewer enters a name and signs. The sign-off is stored with the document revision under `review-state/`, and after signing the case's decisions are locked (HTTP 409).
 
-Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Selecting a field, or clicking a highlighted line in the report, draws a dashed line from that passage to its field; it follows both panes as they scroll. Colour shows what is left: evidence and field rows still to judge are soft yellow, and they turn soft green once judged (a passage only when every field citing it is decided). A selected item keeps its colour in a stronger shade, and the connector follows suit. The footer legend reads "To judge / Judged". The desk fits the browser window: only the panes scroll.
+Evidence is numbered by passage. Each cited passage carries a small superscript number in the report, and each field row shows a matching pill. These are the same passage IDs the assistant's citation chips use, so "22" means the same sentence everywhere on screen. Selecting a field, or clicking a highlighted line in the report, draws a dashed line from that passage to its field; it follows both panes as they scroll. Colour shows what is left and what was decided:
+- **Yellow:** still to judge.
+- **Green:** accepted.
+- **Violet:** edited. Blue already marks passages the assistant cites.
+- **Red:** rejected.
+
+Field rows take their own decision's colour. A passage changes colour once every field citing it is decided, and a rejection outweighs an edit, which outweighs an acceptance. The selected field's evidence shows that field's own colour in a stronger shade, and so does the connector. The footer legend lists all four. The desk fits the browser window: only the panes scroll.
 
 ## Ask the report
 

@@ -1,8 +1,8 @@
 import { useEffect, useState, type RefObject } from "react";
 
 interface Line {
-  /** The selected field is already decided, so the line is drawn green. */
-  judged: boolean;
+  /** The selected field's decision, which colours the line; absent while still to judge. */
+  decision: string | null;
   d: string;
   x1: number;
   y1: number;
@@ -61,7 +61,7 @@ export function Connector({
       const y2r = y2 - outer.top;
       const bend = Math.max(40, (x2 - x1) / 2);
       return {
-        judged: mark.hasAttribute("data-decision"),
+        decision: field?.getAttribute("data-decision") ?? null,
         d: `M ${x1} ${y1r} C ${x1 + bend} ${y1r}, ${x2 - bend} ${y2r}, ${x2} ${y2r}`,
         x1,
         y1: y1r,
@@ -92,7 +92,10 @@ export function Connector({
   }, [root, selected, redraw]);
   if (!line) return null;
   return (
-    <svg className={"connector" + (line.judged ? " judged" : "")} aria-hidden="true">
+    <svg
+      className={"connector" + (line.decision ? " " + line.decision : "")}
+      aria-hidden="true"
+    >
       <path d={line.d} />
       <circle cx={line.x1} cy={line.y1} r={3.5} />
       <circle cx={line.x2} cy={line.y2} r={3.5} />

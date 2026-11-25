@@ -134,3 +134,21 @@ it("colours evidence whose fields are all decided", () => {
     screen.getByRole("button", { name: "Two." }).getAttribute("data-decision"),
   ).toBeNull();
 });
+
+it("colours selected evidence by the selected field's own decision", () => {
+  render(
+    <Source
+      text="Age 67, male."
+      selected="age"
+      onSelect={() => {}}
+      decisions={{ age: "edited", sex: "rejected" }}
+      fields={{
+        age: { status: "extracted", provenance: [{ start: 0, end: 13, quote: "Age 67, male." }] },
+        sex: { status: "extracted", provenance: [{ start: 0, end: 13, quote: "Age 67, male." }] },
+      }}
+    />,
+  );
+  expect(
+    screen.getByRole("button", { name: "Age 67, male." }).getAttribute("data-decision"),
+  ).toBe("edited");
+});

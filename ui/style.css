@@ -479,22 +479,44 @@ mark[role="button"] {
 mark[role="button"]:hover {
   background: #f8eab3;
 }
-/* Judged: a soft green. */
-mark[role="button"][data-decision] {
+/* Judged: green accepted, violet edited, red rejected. */
+mark[role="button"][data-decision="accepted"] {
   background: #e6f2e9;
   box-shadow: inset 0 -1px 0 #9fcaab;
 }
-mark[role="button"][data-decision]:hover {
+mark[role="button"][data-decision="accepted"]:hover {
   background: #d8ecde;
+}
+mark[role="button"][data-decision="edited"] {
+  background: #eeebfa;
+  box-shadow: inset 0 -1px 0 #b3a8e3;
+}
+mark[role="button"][data-decision="edited"]:hover {
+  background: #e2ddf6;
+}
+mark[role="button"][data-decision="rejected"] {
+  background: #fae9e6;
+  box-shadow: inset 0 -1px 0 #e2aaa0;
+}
+mark[role="button"][data-decision="rejected"]:hover {
+  background: #f5d9d4;
 }
 /* Selected: the same colour, a shade stronger. */
 mark[role="button"][data-active="true"] {
   background: #f5e298;
   box-shadow: inset 0 -2px 0 #c39c3a;
 }
-mark[role="button"][data-active="true"][data-decision] {
+mark[role="button"][data-active="true"][data-decision="accepted"] {
   background: #c9e6d1;
   box-shadow: inset 0 -2px 0 #3f8a5c;
+}
+mark[role="button"][data-active="true"][data-decision="edited"] {
+  background: #d9d1f5;
+  box-shadow: inset 0 -2px 0 #6a55c2;
+}
+mark[role="button"][data-active="true"][data-decision="rejected"] {
+  background: #f3cdc6;
+  box-shadow: inset 0 -2px 0 #b5473a;
 }
 .source-footer,
 .progress {
@@ -515,10 +537,22 @@ mark[role="button"][data-active="true"][data-decision] {
   border-bottom: 1px solid #e8d38a;
   border-radius: 2px;
 }
-.legend-mark.done {
+.legend-mark.accepted,
+.legend-mark.edited,
+.legend-mark.rejected {
   margin-left: 8px;
+}
+.legend-mark.accepted {
   background: #e6f2e9;
   border-bottom-color: #9fcaab;
+}
+.legend-mark.edited {
+  background: #eeebfa;
+  border-bottom-color: #b3a8e3;
+}
+.legend-mark.rejected {
+  background: #fae9e6;
+  border-bottom-color: #e2aaa0;
 }
 .source-count {
   margin-left: auto;
@@ -596,13 +630,29 @@ mark[role="button"][data-active="true"][data-decision] {
   background: #fbf0c8;
   box-shadow: inset 3px 0 #c39c3a;
 }
-.field[data-decision] {
+.field[data-decision="accepted"] {
   background: #f3f9f4;
   box-shadow: inset 3px 0 #7db58e;
 }
-.field.active[data-decision] {
+.field.active[data-decision="accepted"] {
   background: #dcefe1;
   box-shadow: inset 3px 0 #3f8a5c;
+}
+.field[data-decision="edited"] {
+  background: #f6f4fd;
+  box-shadow: inset 3px 0 #a297dc;
+}
+.field.active[data-decision="edited"] {
+  background: #e6e1f8;
+  box-shadow: inset 3px 0 #6a55c2;
+}
+.field[data-decision="rejected"] {
+  background: #fdf4f2;
+  box-shadow: inset 3px 0 #dc9a8e;
+}
+.field.active[data-decision="rejected"] {
+  background: #f8e0db;
+  box-shadow: inset 3px 0 #b5473a;
 }
 .field-row {
   display: grid;
@@ -1313,17 +1363,31 @@ button.ref-chip:hover {
   font-size: 12px;
 }
 
-.src-num[data-decision] {
+.src-num[data-decision="accepted"] {
   color: #2f7a52;
+}
+.src-num[data-decision="edited"] {
+  color: #5b48b0;
+}
+.src-num[data-decision="rejected"] {
+  color: #a9483a;
 }
 /* A passage the assistant cited stays blue while it is shown. */
 mark[role="button"][data-cited="true"] {
   background: #e3eefa;
   box-shadow: inset 0 0 0 1.5px #5a87b8;
 }
-.connector.judged path,
-.connector.judged circle {
+.connector.accepted path,
+.connector.accepted circle {
   stroke: #4f9a68;
+}
+.connector.edited path,
+.connector.edited circle {
+  stroke: #6a55c2;
+}
+.connector.rejected path,
+.connector.rejected circle {
+  stroke: #b5473a;
 }
 .connector {
   position: absolute;

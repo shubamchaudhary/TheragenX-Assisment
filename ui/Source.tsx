@@ -25,7 +25,9 @@ export function Source({
   decisions = {},
   onSelect,
 }: Props) {
+  /** The selected field's own decision colours its evidence; otherwise every citing field counts. */
   const decisionOf = (ids: string[]) => {
+    if (selected && ids.includes(selected)) return decisions[selected];
     const actions = ids.map((id) => decisions[id]);
     if (!ids.length || actions.some((a) => !a)) return undefined;
     if (actions.includes("rejected")) return "rejected";

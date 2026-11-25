@@ -480,8 +480,12 @@ export function App() {
                 <div className="source-footer">
                   <span className="legend-mark" />
                   To judge
-                  <span className="legend-mark done" />
-                  Judged
+                  <span className="legend-mark accepted" />
+                  Accepted
+                  <span className="legend-mark edited" />
+                  Edited
+                  <span className="legend-mark rejected" />
+                  Rejected
                   {passageCount > 1 && (
                     <div className="passage-nav">
                       <button
