@@ -1,6 +1,6 @@
 """Ask the running desk a fixed set of reviewer questions so their answers are recorded.
 
-Start the desk with a live model first (see README, "Ask the report"), then run:
+Start the desk with a live model first (npm run live), then run:
     python tools/record_assistant.py [--desk http://127.0.0.1:8080]
 
 Each question is phrased exactly as the desk's suggestion chip, so a reviewer who clicks the
