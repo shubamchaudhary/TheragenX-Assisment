@@ -11,6 +11,12 @@ import java.util.regex.Pattern;
 final class Canonicalization {
   private static final Pattern DOTTED = Pattern.compile("(?:\\p{L}\\.)+\\p{L}\\.?");
 
+  /**
+   * Rewrites a dotted abbreviation such as "M.K." as "MK" when the catalog pattern accepts only the
+   * compact form and a cited passage contains the dotted form. Changes {@code reply} in place.
+   *
+   * @param originalFields the catalog fields that were sent to the model in the recording
+   */
   static void apply(JsonNode reply, JsonNode originalFields, Evidence source) {
     for (var c : reply.path("cases")) {
       for (var spec : originalFields) {

@@ -16,12 +16,14 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def java_path():
+    """The java executable from JAVA_HOME or .local/java-home, otherwise java on the PATH."""
     local = Path(".local/java-home")
     home = os.environ.get("JAVA_HOME") or (local.read_text().strip() if local.exists() else None)
     return str(Path(home) / "bin" / ("java.exe" if os.name == "nt" else "java")) if home else "java"
 
 
 def select_report(page, report_id):
+    """Open a report through the document library and wait until it is shown."""
     page.get_by_role("button", name="Document library", exact=True).click()
     page.get_by_role("textbox", name="Find a report").fill(report_id)
     page.locator(".doc-list button").first.click()
@@ -29,6 +31,12 @@ def select_report(page, report_id):
 
 
 def exercise(base):
+    """Drive the desk in Chromium against a running server.
+
+    It checks the evidence highlight, an accepted and an edited decision that survive a reload, the
+    J and R shortcuts, the attention filter, switching patients, a report with no case, the
+    duplicate comparison and a narrow screen, and fails on any page error.
+    """
     summaries = json.load(urlopen(base + "/api/documents"))
     pairs = json.load(urlopen(base + "/api/duplicates"))["groups"]
     single = next(d for d in summaries if d["caseCount"] == 1)
@@ -84,6 +92,7 @@ def exercise(base):
 
 
 def main():
+    """Start the jar on a free port with throwaway review state, run the checks, stop it."""
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]

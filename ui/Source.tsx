@@ -15,6 +15,11 @@ interface Props {
   decisions?: Record<string, string>;
   onSelect: (id: string) => void;
 }
+/**
+ * The report text with every cited passage highlighted in its review colour, a
+ * passage number after each cited passage, and the selected field's evidence
+ * scrolled into view.
+ */
 export function Source({
   text,
   fields,
@@ -38,6 +43,11 @@ export function Source({
   const paper = useRef<HTMLDivElement>(null);
   const selectedPassages = fields[selected]?.provenance ?? [];
   const focus = selectedPassages[passageIndex] ?? selectedPassages[0];
+  /**
+   * The text cut at every citation boundary. Each piece knows which fields
+   * cover it, whether the assistant cited it, and which passage numbers end
+   * there, so overlapping citations never need nested highlights.
+   */
   const pieces = useMemo(() => {
     const chars = Array.from(text);
     const spans = Object.entries(fields).flatMap(([id, f]) =>
@@ -75,6 +85,10 @@ export function Source({
     }));
   }, [text, fields, cited, passages]);
   const focusStart = cited ? cited.start : focus?.start;
+  /**
+   * Scrolls only the report pane, and only when the focused passage is near or
+   * past its edge.
+   */
   useEffect(() => {
     const match = paper.current?.querySelector<HTMLElement>(
       '[data-focus="true"]',
@@ -117,6 +131,10 @@ export function Source({
     </div>
   );
 
+  /**
+   * One piece of text: plain, outlined because the assistant cited it, or a
+   * highlight that selects a field citing it when clicked.
+   */
   function piece(p: (typeof pieces)[number], focused: boolean) {
         if (!p.ids.length)
           return p.cited ? (

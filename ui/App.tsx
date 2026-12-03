@@ -27,6 +27,10 @@ import { Connector } from "./Connector";
 import type { Catalog, Detail, Review, Span, Summary, Value } from "./types";
 import { fieldFor, needsAttention } from "./types";
 
+/**
+ * Calls the API and parses its JSON reply. A failed request throws an Error
+ * carrying the server's message, so the desk can show the real reason.
+ */
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(path, options);
   if (!response.ok) {
@@ -37,8 +41,15 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
   return response.json();
 }
+/** A readable message for anything that was thrown. */
 const describe = (err: unknown) =>
   err instanceof Error ? err.message : "Request failed";
+/**
+ * The review desk. Loads the catalog, the report list and the duplicate pairs,
+ * then the selected report's detail; holds the selection, filter and dialog
+ * state; and saves decisions and sign-offs through the REST API. Everything
+ * else on screen is derived from that state on each render.
+ */
 export function App() {
   const [catalog, setCatalog] = useState<Catalog>(),
     [docs, setDocs] = useState<Summary[]>([]);
@@ -118,17 +129,25 @@ export function App() {
     setCited(undefined);
   }, [id, patientNo, selected]);
   const selectedSpec = catalog?.fields.find((s) => s.id === selected);
+  /** Catalog fields shown under the current filter, in catalog order. */
   const visible =
     (patient &&
       catalog?.fields.filter(
         (s) => !attention || needsAttention(fieldFor(patient, s)),
       )) ||
     [];
+  /**
+   * How many fields need attention: not extracted, or below high confidence.
+   */
   const riskCount =
     (patient &&
       catalog?.fields.filter((s) => needsAttention(fieldFor(patient, s)))
         .length) ||
     0;
+  /**
+   * Labels of catalog fields missing from the extraction (the catalog changed
+   * after the run).
+   */
   const notEvaluated = new Set(
     (data?.extraction.cases ?? []).flatMap((c) =>
       (catalog?.fields ?? [])
@@ -146,6 +165,11 @@ export function App() {
     0,
   );
   const reviewed = Object.keys(data?.reviews ?? {}).length;
+  /**
+   * Selects a field. When the selection comes from the report or the keyboard,
+   * its row is scrolled into view, and the attention filter is cleared if it
+   * would hide that row.
+   */
   function pickField(key: string, fromPaper = false) {
     if (fromPaper && patient && !needsAttention(patient.fields[key]))
       setAttention(false);
@@ -162,16 +186,24 @@ export function App() {
   const [highlights, setHighlights] = useState(
     () => globalThis.localStorage?.getItem("folio.highlights") !== "off",
   );
+  /** Turns highlight colours and arrows on or off and remembers the choice. */
   const toggleHighlights = () =>
     setHighlights((on) => {
       globalThis.localStorage?.setItem("folio.highlights", on ? "off" : "on");
       return !on;
     });
+  /**
+   * The selected case's decisions keyed by field ID, used to colour the report.
+   */
   const decisions = Object.fromEntries(
     Object.entries(data?.reviews ?? {})
       .filter(([key]) => patient && key.startsWith(patient.case_index + "/"))
       .map(([key, review]) => [key.slice(key.indexOf("/") + 1), review.action]),
   );
+  /**
+   * Signs the selected case under the reviewer's name. Returns true when the
+   * server accepted the sign-off.
+   */
   async function sign(reviewer: string) {
     if (!data || !patient || busy) return false;
     const sourceId = data.id;
@@ -202,6 +234,12 @@ export function App() {
       setBusy(false);
     }
   }
+  /**
+   * Saves a decision for the selected field. It sends the report revision and
+   * the decision the reviewer last saw, so a stale page gets a 409 instead of
+   * overwriting someone else's change; the server's reply then replaces the
+   * local decisions. Returns true when saved.
+   */
   async function save(action: Review["action"], value?: Value) {
     if (!data || !patient || !selected || busy) return false;
     if (signoff) {
@@ -249,6 +287,10 @@ export function App() {
     }
   }
   useEffect(() => {
+    /**
+     * Keyboard shortcuts: J and K move between visible fields, A accepts, R
+     * rejects, ? shows help. Ignored while typing, saving or in a dialog.
+     */
     const press = (e: KeyboardEvent) => {
       if (
         dialog ||
@@ -278,11 +320,16 @@ export function App() {
     window.addEventListener("keydown", press);
     return () => window.removeEventListener("keydown", press);
   });
+  /** Shows another patient of the same report and selects its first field. */
   const switchCase = (n: number) => {
     setPatientNo(n);
     setAttention(false);
     select(catalog?.fields[0]?.id ?? "");
   };
+  /**
+   * Switches between all fields and fields needing attention, keeping a visible
+   * field selected.
+   */
   const switchFilter = (risk: boolean) => {
     setAttention(risk);
     if (!patient) return;

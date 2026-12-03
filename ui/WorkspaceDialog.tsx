@@ -4,6 +4,7 @@ import { Comparison } from "./Comparison";
 import type { Pair } from "./Comparison";
 import type { Catalog, Summary } from "./types";
 
+/** Which face of the workspace dialog is open. */
 export type DialogName = "library" | "keys" | "compare";
 interface Props {
   name: DialogName;
@@ -16,6 +17,10 @@ interface Props {
   choose: (id: string) => void;
   close: () => void;
 }
+/**
+ * One modal for the document library (search and duplicate pairs), the keyboard
+ * shortcuts, and the duplicate comparison.
+ */
 export function WorkspaceDialog({
   name,
   catalog,

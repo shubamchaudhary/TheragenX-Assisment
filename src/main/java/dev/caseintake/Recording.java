@@ -9,6 +9,14 @@ import java.nio.file.Path;
  * catalog.
  */
 final class Recording implements LanguageModel {
+  /**
+   * Replays an extraction from its fixture. It checks that the source digest and every numbered
+   * passage still match the recording, so a citation can never point at different text, then
+   * returns the last successful reply with fields keyed by ID and dotted initials made compact.
+   *
+   * @throws IOException when the source, the passages or the repair selector differ from the
+   *     recording, or the recording has no successful answer
+   */
   public Prediction predict(
       Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws IOException {
@@ -40,6 +48,12 @@ final class Recording implements LanguageModel {
         reply);
   }
 
+  /**
+   * The recorded transcript of a scanned report.
+   *
+   * @throws java.nio.file.NoSuchFileException when there is no recording, which the caller treats
+   *     as "no text"
+   */
   @Override
   public String transcribe(Path fixture, String digest, java.util.List<byte[]> pages)
       throws IOException {

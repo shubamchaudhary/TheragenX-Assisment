@@ -3,7 +3,12 @@ package dev.caseintake;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+/** Builds the chat-completions request that asks the model for every catalog field of a report. */
 final class Prompt {
+  /**
+   * The extra user message of a repair request: re-extract only the selected patient. Replay
+   * compares a repair recording against this exact text.
+   */
   static String focusMessage(LanguageModel.Selector selector) {
     return """
     Re-extract only the selected patient from the preceding report. Return exactly one case,
@@ -15,6 +20,7 @@ final class Prompt {
         + Json.object().put("case_index", selector.index()).put("label", selector.label());
   }
 
+  /** Appends the repair message for {@code selector} to an extraction request. */
   static void focus(ObjectNode request, LanguageModel.Selector selector) {
     request
         .withArray("messages")
@@ -26,10 +32,22 @@ final class Prompt {
   /** The completion budget of the committed recordings. Providers may need a smaller one. */
   static final int DEFAULT_MAX_TOKENS = 3800;
 
+  /** The extraction request with the default completion budget. */
   static ObjectNode request(String model, JsonNode catalog, String text) {
     return request(model, catalog, text, DEFAULT_MAX_TOKENS);
   }
 
+  /**
+   * The extraction request: the system rules, then one user message holding the catalog fields and
+   * the numbered passages as JSON data, so report text never mixes with instructions. Temperature
+   * is 0 and the reply must be a JSON object.
+   *
+   * @param model the provider's model ID
+   * @param catalog the active catalog; its {@code fields} are sent
+   * @param text the source text, cut into passages by {@link Evidence}
+   * @param maxTokens the completion budget
+   * @return the request body, ready to send and to record
+   */
   static ObjectNode request(String model, JsonNode catalog, String text, int maxTokens) {
     String instructions =
         """

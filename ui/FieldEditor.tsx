@@ -8,6 +8,11 @@ interface Props {
   cancel: () => void;
   busy: boolean;
 }
+/**
+ * An editor chosen by the catalog type: text, number, date, select,
+ * multi-select, or one value per line. It hands `save` a value of the right
+ * JSON type; the server validates it again.
+ */
 export function FieldEditor({ spec, initial, save, cancel, busy }: Props) {
   const id = useId();
   const [draft, setDraft] = useState<string>(

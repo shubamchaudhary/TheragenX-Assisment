@@ -9,8 +9,10 @@ import java.util.regex.*;
  * problem names the field, so a live catalog edit fails at the point of the mistake.
  */
 final class CatalogCheck {
+  /** The seven field types the pipeline and the desk support. */
   static final Set<String> TYPES =
       Set.of("string", "integer", "number", "date", "coded", "coded_multi", "string_list");
+  /** Each validation key and the field types it may be used with. */
   private static final Map<String, Set<String>> RULES_BY_TYPE =
       Map.of(
           "pattern", Set.of("string"),
@@ -20,6 +22,11 @@ final class CatalogCheck {
 
   private CatalogCheck() {}
 
+  /**
+   * Returns the catalog unchanged when it is valid.
+   *
+   * @throws IllegalArgumentException listing every problem, each naming its field
+   */
   static JsonNode verified(JsonNode catalog) {
     var problems = problems(catalog);
     if (!problems.isEmpty())
@@ -27,6 +34,7 @@ final class CatalogCheck {
     return catalog;
   }
 
+  /** Every structural problem in the catalog, in plain words; empty when it is valid. */
   static List<String> problems(JsonNode catalog) {
     var problems = new ArrayList<String>();
     if (catalog.path("catalog_version").asText().isBlank())
@@ -72,6 +80,7 @@ final class CatalogCheck {
     return problems;
   }
 
+  /** Coded fields need at least one option, each with a unique code and a label. */
   private static void options(JsonNode field, String name, List<String> problems) {
     var options = field.path("options");
     if (!options.isArray() || options.isEmpty()) {
@@ -87,6 +96,10 @@ final class CatalogCheck {
     }
   }
 
+  /**
+   * Validation may use only {@code pattern} on strings and {@code min} or {@code max} on numbers,
+   * with values that make sense.
+   */
   private static void rules(JsonNode field, String type, String name, List<String> problems) {
     if (!field.has("validation")) return;
     var validation = field.path("validation");

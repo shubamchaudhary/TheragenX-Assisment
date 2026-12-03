@@ -20,6 +20,7 @@ delete env.MODEL_ENDPOINT; // never call a model while verifying
 const python = win ? "python" : "python3";
 const sep = win ? ";" : ":";
 
+/** Runs one command and returns whether it succeeded, with its output. */
 function run(command, args) {
   if (win && /\.(cmd|bat)$/.test(command)) {
     args = ["/d", "/c", command, ...args];

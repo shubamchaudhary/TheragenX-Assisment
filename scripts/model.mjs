@@ -1,3 +1,5 @@
+// npm run model: starts a local llama.cpp server for Qwen2.5-7B on port 8931,
+// from MODEL_FILE and LLAMA_SERVER or .local/model.json.
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

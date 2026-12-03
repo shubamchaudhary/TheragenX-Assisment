@@ -7,6 +7,14 @@ import java.util.stream.StreamSupport;
 
 /** One scoped retry for a case whose model values were emitted without field envelopes. */
 final class CaseRepair {
+  /**
+   * Finds cases whose fields arrived as bare values without citations, asks the model once more for
+   * that patient only (recorded as {@code repairs/<id>/case-<i>.json}), and merges the answer
+   * conservatively. Well-formed cases are left untouched.
+   *
+   * @param reply the model reply, changed in place
+   * @param fixtures the folder holding the {@code repairs/} recordings
+   */
   static void apply(
       LanguageModel model,
       JsonNode reply,
@@ -46,6 +54,10 @@ final class CaseRepair {
     }
   }
 
+  /**
+   * Merges one bare value with its cited re-reading: the cited field when both agree; the original
+   * value at low confidence when its words appear in the cited passage; otherwise unknown.
+   */
   private static JsonNode reconcile(JsonNode original, ObjectNode grounded, Evidence source) {
     if (original.equals(grounded.path("value"))) return grounded;
     var passages =

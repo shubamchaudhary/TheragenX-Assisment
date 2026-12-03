@@ -8,10 +8,20 @@ import java.util.regex.Pattern;
 
 /** A lexical gate for high confidence. It cannot establish clinical correctness. */
 final class Confidence {
+  /** A number token that is not part of a word or a longer number. */
   private static final Pattern NUMBER =
       Pattern.compile(
           "(?<![\\p{L}\\p{N}.])[-+]?\\d+(?:,\\d{3})*(?:\\.\\d+)?(?![\\p{L}\\p{N}]|\\.\\d)");
 
+  /**
+   * True when the value appears literally in the cited passages: an equal number, every list member
+   * as a whole word, a date in a common format without a hedge such as "about", or the text itself
+   * as a whole word.
+   *
+   * @param value the proposed value
+   * @param spans the cited passages
+   * @param type the catalog type, used to recognize dates
+   */
   static boolean direct(JsonNode value, Collection<Evidence.Span> spans, String type) {
     String source =
         String.join(" ", spans.stream().map(Evidence.Span::quote).toList())
@@ -43,6 +53,7 @@ final class Confidence {
     return contains(source, value.asText());
   }
 
+  /** Whole-word, case-insensitive match; underscores in codes count as spaces. */
   private static boolean contains(String source, String value) {
     String literal = value.replace('_', ' ').toLowerCase(Locale.ROOT);
     return Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(literal) + "(?![\\p{L}\\p{N}])")

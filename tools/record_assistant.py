@@ -37,6 +37,10 @@ MAX_HISTORY = 3
 
 
 def ask(desk, doc, question, case, field, history):
+    """Ask the running desk one question and print the answer, its citations and follow-ups.
+
+    Returns the answer object, or None when the desk refuses the question.
+    """
     body = json.dumps(
         {"question": question, "caseIndex": case, "fieldId": field, "history": history}
     ).encode()
@@ -66,6 +70,7 @@ def ask(desk, doc, question, case, field, history):
 
 
 def main() -> None:
+    """Ask each demo question and its first follow-ups, so the answers are recorded."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--desk", default="http://127.0.0.1:8080")
     parser.add_argument("--catalog", default="catalog/field_catalog.json")

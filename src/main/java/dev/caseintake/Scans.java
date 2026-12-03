@@ -29,6 +29,7 @@ final class Scans {
 
   private Scans() {}
 
+  /** Where the transcript recording of report {@code id} is kept. */
   static Path fixture(Path fixtures, String id) {
     return fixtures.resolve("transcripts").resolve(id + ".json");
   }
@@ -51,6 +52,10 @@ final class Scans {
     return pages;
   }
 
+  /**
+   * The vision request: the transcription rules, then the page images as base64 data URLs. It asks
+   * for plain text, not JSON.
+   */
   static ObjectNode request(String model, List<byte[]> pages, int maxTokens) {
     // Plain text: JSON mode spent the whole budget on one laid-out page without closing the string.
     var request = Json.object().put("model", model).put("temperature", 0).put("max_tokens", maxTokens);

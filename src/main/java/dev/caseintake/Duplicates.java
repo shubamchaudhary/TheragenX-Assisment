@@ -11,10 +11,19 @@ import java.util.*;
  * sections.
  */
 final class Duplicates {
+  /** A catalog field on which two reports agree, with the shared value. */
   record Match(String section, String type, String label, JsonNode spec, JsonNode value) {}
 
+  /** A single-case report and its fields. */
   record Candidate(String id, JsonNode fields) {}
 
+  /**
+   * Decides whether two cases look like the same patient. Using catalog types and sections only, it
+   * needs agreement on an identifier with a pattern plus an age in the same section, a free-text
+   * drug in another section, and a shared list item (a reaction) in a third.
+   *
+   * @return the reason in words, or empty when the evidence is not enough
+   */
   static Optional<String> reason(JsonNode catalog, JsonNode left, JsonNode right) {
     List<Match> matches = new ArrayList<>();
     for (var spec : catalog.required("fields")) {
@@ -69,6 +78,10 @@ final class Duplicates {
     return Optional.empty();
   }
 
+  /**
+   * The shared value: equal scalars, or one item present in both lists (ignoring case); otherwise
+   * null.
+   */
   private static JsonNode commonValue(JsonNode a, JsonNode b) {
     if (!a.isArray() && !b.isArray()) return a.equals(b) ? a : null;
     if (!a.isArray() || !b.isArray()) return null;
@@ -78,6 +91,12 @@ final class Duplicates {
     return null;
   }
 
+  /**
+   * Compares every pair of single-case outputs once and lists the pairs that match. Pairs are never
+   * chained, so a match between A and B and between B and C does not join A and C.
+   *
+   * @return the content of {@code out/duplicates.json}
+   */
   static ObjectNode find(Path directory, Set<String> documentIds, JsonNode catalog)
       throws IOException {
     var candidates = new ArrayList<Candidate>();

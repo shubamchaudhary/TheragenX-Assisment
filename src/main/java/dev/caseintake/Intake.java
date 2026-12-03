@@ -7,8 +7,20 @@ import java.util.*;
 import org.springframework.boot.*;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
+/**
+ * Entry point of the single jar. With {@code --mode=live} or {@code --mode=replay} it runs the
+ * extraction pipeline once and exits; without {@code --mode} it starts the Spring Boot server that
+ * serves the review API and the UI.
+ */
 @SpringBootApplication
 public class Intake {
+  /**
+   * Chooses what to run. Live mode builds an {@link HttpModel} from the {@code MODEL_*} environment
+   * variables; replay mode uses {@link Recording}. Both then run the same {@link Pipeline}.
+   *
+   * @param args {@code --mode}, and optionally {@code --only}, {@code --docs}, {@code --catalog},
+   *     {@code --fixtures} and {@code --out}
+   */
   public static void main(String[] args) throws Exception {
     var options = new DefaultApplicationArguments(args);
     if (!options.containsOption("mode")) {
@@ -39,6 +51,10 @@ public class Intake {
         .run(mode, provider, option(options, "only", ""));
   }
 
+  /**
+   * The single value of a command-line option, or {@code fallback} when the option is absent. An
+   * empty or repeated value is an error.
+   */
   private static String option(ApplicationArguments args, String name, String fallback) {
     if (!args.containsOption(name)) return fallback;
     var values = args.getOptionValues(name);
@@ -47,6 +63,7 @@ public class Intake {
     return values.getFirst();
   }
 
+  /** An environment variable, or {@code fallback} when it is not set. */
   private static String env(String key, String fallback) {
     return System.getenv().getOrDefault(key, fallback);
   }

@@ -14,6 +14,10 @@ import type { Field, FieldSpec, Span } from "./types";
 export interface Citation extends Span {
   passage?: number;
 }
+/**
+ * The server's final answer: the text with [n] citations, the resolved
+ * passages, suggested follow-ups, and any guardrail that applied.
+ */
 export interface Answer {
   answer: string;
   citations: Citation[];
@@ -29,6 +33,10 @@ interface Scope {
   caseIndex: number | null;
   fieldId: string | null;
 }
+/**
+ * One question in the thread: what was asked and about which field, the text
+ * streamed so far, and the final answer or error.
+ */
 interface Turn {
   question: string;
   about: string;
@@ -203,6 +211,11 @@ function RichText({ text, ...rich }: Rich & { text: string }) {
   return <div className="ask-text">{blocks}</div>;
 }
 
+/**
+ * The "Ask the report" column: a short conversation about the open report.
+ * Answers are written out as they stream, cite passages as clickable chips, and
+ * end with suggested follow-up questions.
+ */
 export function AskPanel({
   documentId,
   caseIndex,
@@ -235,9 +248,15 @@ export function AskPanel({
     end.current?.scrollIntoView?.({ block: "nearest" });
   }, [thread]);
   const fieldScope = scoped && spec && caseIndex !== undefined;
+  /** Applies a change to the newest turn. */
   const update = (patch: (t: Turn) => Turn) =>
     setThread((all) => [...all.slice(0, -1), patch(all[all.length - 1])]);
 
+  /**
+   * Sends a question with up to three earlier answered turns, then reads the
+   * server-sent events: `delta` text as it arrives, then the final `done`
+   * answer, or an `error`.
+   */
   async function ask(question: string, scope: Scope, about: string) {
     const text = question.trim();
     if (!text || pending) return;
@@ -304,6 +323,10 @@ export function AskPanel({
     }
   }
 
+  /**
+   * Asks about the selected field, or about the whole report when the scope is
+   * off or the question is a whole-report one.
+   */
   const askNew = (question: string, wholeReport = false) => {
     const useField = !wholeReport && fieldScope;
     ask(

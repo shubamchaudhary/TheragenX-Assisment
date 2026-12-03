@@ -1,3 +1,6 @@
+// npm start: builds the UI and the jar, then starts the review desk on
+// http://127.0.0.1:8080 (SERVER_PORT to change it). npm run live does the same
+// with .env loaded, so Ask the report can answer new questions.
 import { spawnSync, spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,6 +19,10 @@ const env = {
   ...process.env,
   ...(configured ? { JAVA_HOME: configured } : {}),
 };
+/**
+ * Runs a command in the foreground and exits with its code when it fails. On
+ * Windows, a .cmd file runs through cmd.exe.
+ */
 function run(command, args) {
   if (win && command.endsWith(".cmd")) {
     args = ["/d", "/c", command, ...args];

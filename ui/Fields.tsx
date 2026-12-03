@@ -20,6 +20,10 @@ import type {
 } from "./types";
 import { FieldEditor } from "./FieldEditor";
 
+/**
+ * "high confidence", "medium confidence", "unknown" or "conflict", for
+ * tooltips.
+ */
 export const statusLabel = (field: Field) =>
   field.status === "extracted"
     ? field.confidence + " confidence"
@@ -40,6 +44,10 @@ interface Props {
   /** The case is signed: decisions are locked. */
   locked?: boolean;
 }
+/**
+ * The fields of one case, grouped by catalog section. The selected row opens to
+ * show its evidence, its note and the Accept, Reject, Edit and Ask actions.
+ */
 export function Fields({
   catalog,
   patient,
@@ -54,6 +62,7 @@ export function Fields({
   locked = false,
 }: Props) {
   const [editing, setEditing] = useState("");
+  /** The distinct passage numbers a field cites, for its source pill. */
   const sources = (f: { provenance?: { start: number }[] }) => [
     ...new Set(
       (f.provenance ?? [])
@@ -61,6 +70,10 @@ export function Fields({
         .filter((n): n is number => n !== undefined),
     ),
   ];
+  /**
+   * One field row: label, value (the reviewer's edit when there is one), cited
+   * passages, confidence and decision.
+   */
   const renderRow = (s: FieldSpec) => {
     const f = fieldFor(patient, s);
     const review = reviews[patient.case_index + "/" + s.id];

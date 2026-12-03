@@ -10,6 +10,12 @@ import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.Set;
 
+/**
+ * Talks to any OpenAI-compatible chat-completions endpoint. Each attempt is written to the fixture
+ * before and after it is sent, with the key and account IDs redacted. Requests are spaced, and 429
+ * and 5xx responses are retried using Retry-After. The answer is then read back through
+ * {@link Recording}, so live and replay parse replies the same way.
+ */
 final class HttpModel implements LanguageModel {
   private final HttpClient client =
       HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
@@ -23,10 +29,22 @@ final class HttpModel implements LanguageModel {
   private static final java.util.regex.Pattern ACCOUNT =
       java.util.regex.Pattern.compile("\\borg_[A-Za-z0-9]{16,}\\b");
 
+  /** As the full constructor, with the default completion budget. */
   HttpModel(URI endpoint, String provider, String model, String key, long spacingMs, Duration timeout) {
     this(endpoint, provider, model, key, spacingMs, timeout, Prompt.DEFAULT_MAX_TOKENS);
   }
 
+  /**
+   * Validates the settings and prepares the HTTP client.
+   *
+   * @param endpoint chat-completions URL; must be HTTPS unless it is on this machine
+   * @param provider label stored in recordings, for example "groq"
+   * @param model the provider's model ID
+   * @param key API key sent as a Bearer header; empty for a local server
+   * @param spacingMs minimum milliseconds between request starts
+   * @param timeout per-request timeout
+   * @param maxTokens completion budget for extraction and transcription
+   */
   HttpModel(
       URI endpoint,
       String provider,
@@ -51,14 +69,20 @@ final class HttpModel implements LanguageModel {
     this.timeout = timeout;
   }
 
+  /** The provider label, for example "groq". */
   String provider() {
     return provider;
   }
 
+  /** The provider's model ID. */
   String model() {
     return model;
   }
 
+  /**
+   * Sends the extraction request (plus the repair message when {@code selector} is set), records
+   * every attempt, and returns the recorded answer through {@link Recording}.
+   */
   public Prediction predict(
       Path fixture, String digest, JsonNode catalog, String text, Selector selector)
       throws Exception {
@@ -68,6 +92,7 @@ final class HttpModel implements LanguageModel {
     return new Recording().predict(fixture, digest, catalog, text, selector);
   }
 
+  /** Sends scanned pages to a vision model, records the exchange and returns the transcript. */
   @Override
   public String transcribe(Path fixture, String digest, java.util.List<byte[]> pages)
       throws Exception {
@@ -212,6 +237,12 @@ final class HttpModel implements LanguageModel {
     };
   }
 
+  /**
+   * Seconds to wait before retrying.
+   *
+   * @param header the Retry-After value: seconds or an HTTP date; may be empty
+   * @param attempt 0-based attempt number, for the fallback of 1, 2 or 4 seconds
+   */
   static long retryDelay(String header, int attempt) {
     try {
       return Math.max(0, Long.parseLong(header));

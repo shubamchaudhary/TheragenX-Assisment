@@ -96,6 +96,10 @@ export function passageOf(
   );
   return i < 0 ? undefined : i + 1;
 }
+/**
+ * True for fields a reviewer should look at first: unknown, in conflict, or
+ * extracted below high confidence.
+ */
 export const needsAttention = (f: Field) =>
   f.status !== "extracted" || f.confidence !== "high";
 /** A catalog field missing from the extraction is shown, never hidden. */
@@ -105,6 +109,10 @@ export const fieldFor = (patient: Patient, spec: FieldSpec): Field =>
     notEvaluated: true,
     note: "This field is in the active catalog but not in this extraction. Replay with the active catalog to evaluate it.",
   };
+/**
+ * A value as the reviewer reads it: option codes become catalog labels, lists
+ * are joined, and an empty list reads "None reported".
+ */
 export function displayValue(spec: FieldSpec, value?: Value): string {
   const name = (v: string | number) =>
     spec.options?.find((o) => o.code === v)?.label ?? String(v);

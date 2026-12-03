@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import type { Catalog, Detail, Field, FieldSpec } from "./types";
 import { displayValue } from "./types";
 
+/** A candidate duplicate pair from `duplicates.json`. */
 export interface Pair {
   document_ids: string[];
   confidence: string;
   reason: string;
 }
+/** A field's value as shown in the comparison table. */
 function result(spec: FieldSpec, field?: Field) {
   if (!field) return "Missing field";
   return field.status === "extracted"
@@ -15,6 +17,10 @@ function result(spec: FieldSpec, field?: Field) {
       ? "Conflict"
       : "Unknown";
 }
+/**
+ * A normalized form used for Match or Differs: status, value (lists sorted) and
+ * the note of a conflict.
+ */
 function comparable(field?: Field) {
   if (!field) return "";
   const value = Array.isArray(field.value)
@@ -26,6 +32,10 @@ function comparable(field?: Field) {
     field.status === "conflict" ? field.note : "",
   ]);
 }
+/**
+ * Two reports side by side, with a table of every catalog field marked Match or
+ * Differs.
+ */
 export function Comparison({
   pair,
   catalog,

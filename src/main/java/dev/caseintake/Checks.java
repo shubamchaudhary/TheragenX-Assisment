@@ -23,14 +23,17 @@ final class Checks {
       String text,
       JsonNode flags,
       JsonNode duplicates) {
+    /** This case's fields, keyed by catalog ID. */
     JsonNode fields() {
       return patient.path("fields");
     }
 
+    /** The field for a catalog entry; a missing node when absent. */
     JsonNode field(JsonNode spec) {
       return fields().path(spec.path("id").asText());
     }
 
+    /** True when the field has an extracted value. */
     boolean extracted(JsonNode spec) {
       return field(spec).path("status").asText().equals("extracted");
     }
@@ -55,6 +58,11 @@ final class Checks {
           Checks::instructions,
           Checks::transcription);
 
+  /**
+   * Runs every check in {@link #ALL} for one case.
+   *
+   * @return one {@code {id, label, status, detail}} object per check that applies
+   */
   static ArrayNode forCase(
       String documentId,
       JsonNode catalog,

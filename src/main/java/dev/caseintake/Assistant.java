@@ -19,11 +19,16 @@ import java.util.regex.Pattern;
  * a hash of the exact messages, so a recorded answer replays offline chunk by chunk.
  */
 final class Assistant {
+  /** Longest question accepted, in characters. */
   static final int MAX_QUESTION = 500;
+  /** Earlier turns sent with a follow-up question. */
   static final int MAX_TURNS = 3;
+  /** Longest earlier answer sent back as context. */
   static final int MAX_TURN_TEXT = 1500;
+  /** Completion budget for one answer. */
   static final int MAX_TOKENS = 350;
 
+  /** One earlier question and its answer, sent as context for a follow-up. */
   record Turn(String question, String answer) {}
 
   /** No recording exists for this question and no live model is configured. */
@@ -86,6 +91,7 @@ final class Assistant {
   private final HttpModel live;
   private final long replayDelayMs;
 
+  /** For tests: replayed answers are not paced. */
   Assistant(Path recordings, HttpModel live) {
     this(recordings, live, 0);
   }
@@ -111,6 +117,7 @@ final class Assistant {
         Duration.ofSeconds(Long.parseLong(env.getOrDefault("ASSISTANT_TIMEOUT_SECONDS", "90"))));
   }
 
+  /** {@code {live, model}} for the desk's status line. */
   ObjectNode status() {
     var status = Json.object().put("live", live != null);
     if (live != null) status.put("model", live.provider() + "/" + live.model());
@@ -174,12 +181,19 @@ final class Assistant {
     return answer(Recording.content(record, file), evidence, record, recorded, ground);
   }
 
+  /** True when the recording exists and its last attempt returned 200. */
   private static boolean succeeded(Path file) throws IOException {
     if (!Files.exists(file)) return false;
     var attempts = Json.read(file).path("attempts");
     return attempts.path(attempts.size() - 1).path("status").asInt() == 200;
   }
 
+  /**
+   * The streaming chat request: the assistant rules, then one user message holding the earlier
+   * turns, the question, a compact copy of every case, the selected field's proposal with its
+   * passage IDs, and the masked numbered passages. Temperature 0, at most {@link #MAX_TOKENS}
+   * tokens.
+   */
   static ObjectNode request(
       String model,
       JsonNode catalog,
@@ -371,6 +385,7 @@ final class Assistant {
       this.sink = sink;
     }
 
+    /** Adds a streamed piece and forwards whatever can no longer turn into hidden text. */
     void accept(String delta) {
       if (closed) return;
       pending.append(delta);
@@ -394,6 +409,7 @@ final class Assistant {
       pending.delete(0, pending.length() - keep);
     }
 
+    /** Forwards the rest once the stream ends, unless it is the out-of-scope token. */
     void finish() {
       if (!closed && !OUT_OF_SCOPE.startsWith(pending.toString().stripLeading()))
         emit(pending.toString());

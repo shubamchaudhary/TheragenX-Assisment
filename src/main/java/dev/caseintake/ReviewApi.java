@@ -12,16 +12,23 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+/**
+ * The review desk's REST API under {@code /api}. It reads the catalog, reports, outputs and review
+ * state from disk on every request, so a replay or a catalog edit shows on the next refresh.
+ */
 @RestController
 @RequestMapping("/api")
 public class ReviewApi {
   private final Path docs, outputs, definitions, reviews, fixtures;
+  /** A "Subject:" or "Re:" line, used as the report title. */
   private static final Pattern HEADING = Pattern.compile("(?im)^(?:Subject|Re):\\s*(.+)$");
 
+  /** For tests: folders given directly, with the default fixtures folder. */
   ReviewApi(Path docs, Path outputs, Path definitions, Path reviews) {
     this(docs, outputs, definitions, reviews, Path.of("fixtures"));
   }
 
+  /** Folders come from the {@code intake.*} properties, with the repository layout as defaults. */
   @org.springframework.beans.factory.annotation.Autowired
   ReviewApi(
       @Value("${intake.docs:documents}") Path docs,
@@ -43,6 +50,7 @@ public class ReviewApi {
     return text.isPresent() ? text : Scans.recorded(fixtures, id, source);
   }
 
+  /** The original report file: the PDF for a scan, otherwise the UTF-8 text. 404 when unknown. */
   @GetMapping("/documents/{id}/original")
   org.springframework.http.ResponseEntity<byte[]> original(@PathVariable String id)
       throws IOException {
@@ -54,6 +62,7 @@ public class ReviewApi {
     return org.springframework.http.ResponseEntity.ok().contentType(type).body(Files.readAllBytes(file));
   }
 
+  /** The active catalog after checking it; 500 with the problems when it is broken. */
   @GetMapping("/catalog")
   JsonNode catalog() throws IOException {
     try {
@@ -63,12 +72,17 @@ public class ReviewApi {
     }
   }
 
+  /** The duplicate index, or no groups when replay has not written one. */
   @GetMapping("/duplicates")
   JsonNode duplicates() throws IOException {
     Path file = outputs.resolve("duplicates.json");
     return Files.exists(file) ? Json.read(file) : Json.parse("{\"groups\":[]}");
   }
 
+  /**
+   * One summary per report that has an output: ID, title, number of cases, flags, decided fields
+   * and signed cases.
+   */
   @GetMapping("/documents")
   JsonNode documents() throws IOException {
     var list = Json.array();
@@ -89,11 +103,13 @@ public class ReviewApi {
     return list;
   }
 
+  /** Everything the desk needs for one report. 404 when the report or its output is missing. */
   @GetMapping("/documents/{id}")
   JsonNode document(@PathVariable String id) throws IOException {
     return detail(id, source(id));
   }
 
+  /** The report file for {@code id}; 404 unless both the report and its output exist. */
   private Path source(String id) throws IOException {
     Path source = Sources.discover(docs).get(id);
     if (source == null || !Files.isRegularFile(outputs.resolve(id + ".json")))
@@ -101,6 +117,12 @@ public class ReviewApi {
     return source;
   }
 
+  /**
+   * Builds one report's detail: title, text (or scan transcript), the extraction, the revision,
+   * this revision's decisions and sign-offs, the passage bounds, and the checks for each case. The
+   * revision is the SHA-256 of text, extraction and catalog, so decisions never carry over to
+   * changed values.
+   */
   private ObjectNode detail(String id, Path source) throws IOException {
     boolean scanned = Sources.read(source).isEmpty();
     String text = readable(source, fixtures, id).map(Sources.SourceText::text).orElse("");
@@ -183,6 +205,13 @@ public class ReviewApi {
     return signoffs;
   }
 
+  /**
+   * Saves one reviewer decision: accepted, rejected, or edited with a value that must pass the
+   * catalog. The request carries the revision and the decision the reviewer last saw; a stale
+   * revision or a changed decision is refused with 409, and a signed case is locked.
+   *
+   * @return all decisions for this revision
+   */
   @PatchMapping("/documents/{id}/cases/{caseIndex}/fields/{fieldId}")
   synchronized JsonNode review(
       @PathVariable String id,

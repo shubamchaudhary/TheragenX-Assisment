@@ -4,7 +4,23 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.util.LinkedHashSet;
 
+/**
+ * Turns a model reply into the output file. Every catalog field appears in every case; each
+ * proposed value is checked against the catalog, its citations become exact code-point spans, and
+ * anything doubtful becomes {@code unknown} with a note that says why.
+ */
 final class Extraction {
+  /**
+   * Builds {@code out/<id>.json}.
+   *
+   * @param id the document ID
+   * @param text the source text the citations point into
+   * @param catalog the active catalog; its fields decide what appears
+   * @param model "provider/model", stored in the output
+   * @param reply the model reply, with fields keyed by ID
+   * @return the output, matching {@code schema/extraction.schema.json}
+   * @throws IllegalArgumentException when the reply lacks the cases or flags arrays
+   */
   static ObjectNode build(String id, String text, JsonNode catalog, String model, JsonNode reply) {
     if (!reply.path("cases").isArray() || !reply.path("flags").isArray())
       throw new IllegalArgumentException("Model reply requires cases and flags arrays");
@@ -40,10 +56,17 @@ final class Extraction {
     return out;
   }
 
+  /** An unknown field with the reason a reviewer will see. */
   private static ObjectNode unknown(String note) {
     return Json.object().put("status", "unknown").put("note", note);
   }
 
+  /**
+   * Decides one field. It is {@code extracted} only with citations that resolve, a value that
+   * passes the catalog and a valid confidence; {@code conflict} when the model reports one with
+   * evidence; otherwise {@code unknown}. "High" is lowered to "medium" when the value does not
+   * appear literally in the cited text.
+   */
   private static ObjectNode validate(
       JsonNode raw, JsonNode spec, JsonNode catalog, Evidence evidence) {
     if (raw.isMissingNode()) return unknown("No value for this field in the recording.");

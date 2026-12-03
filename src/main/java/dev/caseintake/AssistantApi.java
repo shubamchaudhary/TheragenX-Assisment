@@ -21,6 +21,10 @@ public class AssistantApi {
   private final Path docs, outputs, definitions, fixtures;
   private final Assistant assistant;
 
+  /**
+   * Folders come from the {@code intake.*} properties; answers are live only when
+   * {@code MODEL_ENDPOINT} is set.
+   */
   @Autowired
   AssistantApi(
       @Value("${intake.docs:documents}") Path docs,
@@ -36,10 +40,12 @@ public class AssistantApi {
         fixtures);
   }
 
+  /** For tests: a given assistant and the default fixtures folder. */
   AssistantApi(Path docs, Path outputs, Path definitions, Assistant assistant) {
     this(docs, outputs, definitions, assistant, Path.of("fixtures"));
   }
 
+  /** For tests: a given assistant and folders. */
   AssistantApi(Path docs, Path outputs, Path definitions, Assistant assistant, Path fixtures) {
     this.fixtures = fixtures;
     this.docs = docs;
@@ -48,6 +54,7 @@ public class AssistantApi {
     this.assistant = assistant;
   }
 
+  /** Whether new questions are answered live, and by which model. */
   @GetMapping("/assistant")
   JsonNode status() {
     return assistant.status();
@@ -117,10 +124,15 @@ public class AssistantApi {
     return emitter;
   }
 
+  /** The data of an {@code error} event: an HTTP-style status and a message. */
   private static JsonNode failure(int status, String message) {
     return Json.object().put("status", status).put("message", Objects.toString(message, "Failed"));
   }
 
+  /**
+   * Asks the assistant, passing visible text to {@code onText} as it streams; returns the final
+   * answer.
+   */
   private JsonNode run(Question q, Consumer<String> onText) throws Exception {
     return assistant.ask(
         q.id(),
@@ -134,6 +146,12 @@ public class AssistantApi {
         onText);
   }
 
+  /**
+   * Validates a request before any answer starts: question length, a known report with text, a
+   * valid catalog, an existing case and catalog field, and at most three earlier turns.
+   *
+   * @throws ResponseStatusException 400, 404 or 500 naming the problem
+   */
   private Question question(String id, JsonNode body) throws IOException {
     String question = text(body.path("question"), Assistant.MAX_QUESTION, "Ask a question");
     Path path = Sources.discover(docs).get(id);

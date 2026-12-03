@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 def load(path):
+    """Parse a UTF-8 JSON file."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -26,6 +27,13 @@ def transcript(fixtures, pdf):
 
 
 def verify(outputs, docs, catalog, fixtures=Path("fixtures")):
+    """Check every output against the catalog and its source text.
+
+    Every report needs an output; every case must list every catalog field; an extracted field needs
+    a value, a confidence and provenance; and each quote must equal the source at its code-point
+    offsets (the recorded transcript for a scanned PDF). Returns the counts printed in the summary
+    line and stops with an AssertionError naming the document and field at the first problem.
+    """
     fields = {spec["id"] for spec in load(catalog)["fields"]}
     paths = {p.stem: p for p in docs.rglob("*.pdf")}
     paths.update({p.stem: p for p in docs.rglob("*.txt")})
@@ -69,6 +77,7 @@ def verify(outputs, docs, catalog, fixtures=Path("fixtures")):
 
 
 def main():
+    """Run the checks, optionally compare with a second output folder, and print the counts."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("out"))
     parser.add_argument("--docs", type=Path, default=Path("documents"))
